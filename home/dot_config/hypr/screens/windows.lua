@@ -209,7 +209,15 @@ hl.on("window.open", function(w)
   W.arrive(w)
 end)
 
-hl.on("window.move_to_workspace", function(w) W.arrive(w) end)
+-- Hyprland carries a floating window's relative position to the new monitor after this event, so place it once that's done.
+hl.on("window.move_to_workspace", function(w)
+  local address = w and w.address
+  if not address then return end
+  hl.timer(function()
+    local now = hl.get_window("address:" .. address)
+    if now and now.mapped then W.arrive(now) end
+  end, { timeout = 120, type = "oneshot" })
+end)
 
 -- Only the late "Main" title moves a window; other titles change with every tab and must not undo a manual move.
 hl.on("window.title", function(w)
