@@ -52,7 +52,7 @@ o.window({
 }, { fullscreen = true, idle_inhibit = "fullscreen", tag = "+game", suppress_event = "fullscreen maximize", render_unfocused = true })
 
 o.window({ modal = true }, { tag = "+dialog" })
-o.window("^(xdg-desktop-portal-gtk|zenity)$", { tag = "+dialog" })
+o.window("^(xdg-desktop-portal-gtk|hyprland-share-picker|zenity)$", { tag = "+dialog" })
 -- pinentry-gnome3 prompts through gcr-prompter; neither is modal to any window, so pin them to stay on the visible workspace.
 o.window(C.password_prompt_rule, { tag = "+dialog", pin = true })
 o.window({ tag = "dialog" }, { float = true, center = true, pin = true })
