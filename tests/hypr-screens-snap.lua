@@ -67,6 +67,12 @@ local function window(monitor, workspace)
   }
 end
 
+active = window(monitors[1])
+active.class, active.fullscreen = "wow.exe", 2
+local before_move = #calls
+M.send_to("10")()
+assert(#calls == before_move, "sending fullscreen WoW must not move it")
+
 local function close(actual, expected, message)
   assert(math.abs(actual - expected) <= 1, message .. ": " .. actual .. " ~= " .. expected)
 end

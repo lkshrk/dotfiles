@@ -3,6 +3,7 @@ local C = require("hypr.screens.config")
 local U = require("hypr.screens.util")
 local T = require("hypr.screens.top")
 local S = require("hypr.screens.snap")
+local P = require("hypr.screens.wow_protection")
 
 local M = {}
 
@@ -56,6 +57,7 @@ local function neighbour(from, dir)
 end
 
 local function relocate(w, workspace)
+  if P.is_wow(w) and w.fullscreen == 2 then return end
   local from_side = U.on_side(w)
   if w.group then hl.dispatch(hl.dsp.window.move({ out_of_group = true, window = w })) end
   hl.dispatch(hl.dsp.window.move({ workspace = workspace, window = w }))

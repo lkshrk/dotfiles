@@ -1,4 +1,5 @@
 local C = require("hypr.screens.config")
+local P = require("hypr.screens.wow_protection")
 -- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
 local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
 require("hypr.screens.fullscreen")
@@ -148,13 +149,16 @@ note("Apps", HYPER .. " + SHIFT + app key", "Send window to that app's workspace
 
 hyper("Windows", "W", "Close window", hl.dsp.window.close())
 bind("Windows", "SUPER + Q", "Quit app (all its windows)", scripts .. "/quit-app")
-hyper("Windows", "M", "Maximize (keeps bar and gaps)", hl.dsp.window.fullscreen({ mode = "maximized" }))
-hyper("Windows", "Return", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+local function protected_dispatch(dispatcher)
+  return P.guard(function() hl.dispatch(dispatcher) end)
+end
+hyper("Windows", "M", "Maximize (keeps bar and gaps)", protected_dispatch(hl.dsp.window.fullscreen({ mode = "maximized" })))
+hyper("Windows", "Return", "Full screen", protected_dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" })))
 -- Super + F and Super + Alt + F only toggle their own mode; this leaves either.
-hyper("Windows", "F", "Back to normal size", hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
-hyper("Windows", "J", "Float or tile window", hl.dsp.window.float({ action = "toggle" }))
+hyper("Windows", "F", "Back to normal size", protected_dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 })))
+hyper("Windows", "J", "Float or tile window", protected_dispatch(hl.dsp.window.float({ action = "toggle" })))
 -- Only floating windows can be pinned; the tag sends a window floated here back to tiling on unpin.
-hyper("Windows", "P", "Keep window on top (pin)", function()
+hyper("Windows", "P", "Keep window on top (pin)", P.guard(function()
   local w = hl.get_active_window()
   if not w then return end
   if w.pinned then
@@ -175,8 +179,8 @@ hyper("Windows", "P", "Keep window on top (pin)", function()
   end
   hl.dispatch(hl.dsp.window.pin({ window = w }))
   hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = w }))
-end)
-hyper("Windows", "SHIFT + P", "Pop window out (float and pin)", "omarchy-hyprland-window-pop")
+end))
+hyper("Windows", "SHIFT + P", "Pop window out (float and pin)", P.guard(function() hl.exec_cmd("omarchy-hyprland-window-pop") end))
 -- keyd sends Cmd + H / Cmd + M here (see omarchy/keyd/common); hidden windows come back from the bar, the menu or Hyper + Shift + H.
 bind("Windows", "SUPER + SHIFT + H", "Hide window", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
 -- Arrows snap the selected window on its current screen, floating it out of tiling/groups.
