@@ -51,8 +51,8 @@ if [ "$begins" != "$ends" ] || [ "$begins" -gt 1 ]; then
   echo "system: /etc/fstab has unbalanced dotfiles mount markers; fix it by hand" >&2
   exit 1
 fi
-if findmnt --verify --tab-file /etc/fstab >/dev/null 2>&1 && ! findmnt --verify --tab-file "$work/fstab" >/dev/null 2>&1; then
-  echo "system: the generated fstab fails findmnt --verify; not installing it" >&2
+if ! findmnt --fstab --tab-file "$work/fstab" --list --noheadings --output TARGET >/dev/null; then
+  echo "system: the generated fstab cannot be parsed; not installing it" >&2
   exit 1
 fi
 differs "$work/fstab" /etc/fstab && todo+=(fstab)
