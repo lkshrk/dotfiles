@@ -71,7 +71,8 @@
         {
           "id": "gigasolo.omavoice",
           "preset": "podcast",
-          "pinnedSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo"
+          "pinnedSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo",
+          "previousAudioSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo"
         },
         {
           "id": "omarchy.power"
@@ -151,6 +152,7 @@
           "barWindow": "session",
           "barWindowSecondary": "weekly",
           "dismissedProviders": [
+            "opencode",
             "antigravity",
             "gemini",
             "copilot",
@@ -164,14 +166,13 @@
             "amp",
             "kilo",
             "codebuff",
-            "huggingface"
+            "huggingface",
+            "openrouter"
           ],
           "enabledProviders": [
             "claude",
             "codex",
-            "kimi",
-            "opencode",
-            "openrouter"
+            "kimi"
           ],
           "hiddenAccounts": "{\"codex\":[\"main\"]}",
           "hideExhaustedProviders": false,
@@ -184,7 +185,10 @@
           "sourcesVersion": 1,
           "squareUsageCards": true
         }
-      ]
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "tray": []
     },
     "position": "top",
     "transparent": true

@@ -800,7 +800,7 @@
           "background_colour": "#000000",
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
-          "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/replay.svg",
+          "image": "0.svg",
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -816,7 +816,7 @@
           "background_colour": "#000000",
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
-          "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/replay-on.svg",
+          "image": "1.svg",
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -1030,9 +1030,20 @@
       "settings": {
         "device_id": "01M5FM3N03QRM0B54WDFDM5FN5",
         "device_type": "source",
+        "hardware_device_description": null,
+        "hardware_device_node_id": null,
         "icon_fa": "solid/globe",
         "icon_path": null,
-        "meters_enabled": true
+        "meter_color": null,
+        "meter_invert_color": null,
+        "meters_enabled": true,
+        "mute_profile_data": null,
+        "mute_profile_index": 1,
+        "orientation": null,
+        "show_volume": null,
+        "source_mix": null,
+        "volume_bar_color": null,
+        "volume_step": 0
       },
       "states": [
         {
