@@ -1,15 +1,7 @@
 {
   "bar": {
-    "background": "opaque",
+    "background": "none",
     "layout": {
-      "left": [
-        {
-          "id": "skal.menu"
-        },
-        {
-          "id": "lkshrk.workspaces"
-        }
-      ],
       "center": [
         {
           "id": "omarchy.indicators"
@@ -24,7 +16,6 @@
           "id": "omarchy.weather"
         },
         {
-          "id": "omarchy.elsewhen",
           "cities": [
             {
               "name": "Berlin",
@@ -46,10 +37,21 @@
               "name": "New York",
               "zone": "America/New_York"
             }
-          ]
+          ],
+          "id": "omarchy.elsewhen"
         },
         {
           "id": "omarchy.system-update"
+        }
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "skal.menu"
+        },
+        {
+          "id": "lkshrk.workspaces"
         }
       ],
       "right": [
@@ -57,12 +59,12 @@
           "id": "omarchy.keyboard-layout"
         },
         {
+          "hidden": [
+            "PipeWeaver"
+          ],
           "id": "lkshrk.tray",
           "pinned": [
             "wine-0x100f0-0"
-          ],
-          "hidden": [
-            "PipeWeaver"
           ]
         },
         {
@@ -70,26 +72,25 @@
         },
         {
           "id": "gigasolo.omavoice",
-          "preset": "podcast",
           "pinnedSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo",
+          "preset": "podcast",
           "previousAudioSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo"
         },
         {
           "id": "omarchy.power"
         },
         {
-          "id": "lkshrk.stats",
-          "screens": [
-            "Odyssey G80SH"
-          ],
-          "publicIp": true,
-          "items": "net,cpu,ram,disk,gpu",
+          "alerts": true,
           "charts": "net",
           "gpuBar": "vram",
-          "alerts": true
+          "id": "lkshrk.stats",
+          "items": "net,cpu,ram,disk,gpu",
+          "publicIp": true,
+          "screens": [
+            "Odyssey G80SH"
+          ]
         },
         {
-          "id": "janitorhead.quotatank",
           "accountModes": "{\"claude\":\"together\",\"codex\":\"single\"}",
           "barAccountMode": "dots",
           "barDisplayMode": "Percentages",
@@ -177,6 +178,7 @@
           "hiddenAccounts": "{\"codex\":[\"main\"]}",
           "hideExhaustedProviders": false,
           "hintsDismissed": "[\"accounts\",\"forecast\"]",
+          "id": "janitorhead.quotatank",
           "openrouterKeyFile": "/home/lkshrk/.config/omarchy/quotatank/management-keys/key-42eee191a4124a3a8d8a1b46261e4d83.key",
           "providerColors": false,
           "providerQuotaModes": "{\"claude\":\"Used\",\"openrouter\":\"Remaining\"}",
@@ -186,13 +188,20 @@
           "squareUsageCards": true
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
       "tray": []
     },
-    "position": "top",
-    "transparent": true
+    "position": "top"
   },
+  "cloneSourceRestores": [
+    "lkshrk.lock",
+    "lkshrk.polkit",
+    "skal.menu"
+  ],
+  "disabledPlugins": [
+    "omarchy.lock",
+    "omarchy.polkit",
+    "omarchy.menu"
+  ],
   "dock": {
     "pinned": [
       "org.gnome.Nautilus",
@@ -209,6 +218,7 @@
     "lock": 5400,
     "screensaver": 3600
   },
+  "mainScreen": "Odyssey G80SH",
   "plugins": [
     {
       "id": "lkshrk.alttab"
@@ -226,16 +236,5 @@
       "id": "skal.menu"
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.lock",
-    "omarchy.polkit",
-    "omarchy.menu"
-  ],
-  "cloneSourceRestores": [
-    "lkshrk.lock",
-    "lkshrk.polkit",
-    "skal.menu"
-  ],
-  "mainScreen": "Odyssey G80SH"
+  "version": 1
 }
