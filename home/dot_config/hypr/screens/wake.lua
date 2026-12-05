@@ -46,19 +46,20 @@ local function slotted(w)
   return w.workspace and C.side_workspaces[w.workspace.name] and not U.transient(w)
 end
 
--- Side-screen windows go back to their slots, since a shifted frame there can still lie fully on screen.
-local function restore()
+local function restore(only)
   if not all_screens() then return end
   U.state.placing = true
   local above = {}
   for _, w in ipairs(hl.get_windows()) do
     local f = saved[w.address]
-    if placeable(w) and slotted(w) then
-      if (C.slots[U.app(w)] or {}).above then above[#above + 1] = w else S.place(w) end
-    elseif f and f.class == w.class and placeable(w) and w.monitor.name == f.monitor then
-      local b = U.bounds(w.monitor)
-      hl.dispatch(hl.dsp.window.resize({ x = f.w, y = f.h, window = w }))
-      hl.dispatch(hl.dsp.window.move({ x = b.x + f.x, y = b.y + f.y, window = w }))
+    if (not only or only[w.address]) and placeable(w) then
+      if f and f.class == w.class and w.monitor.name == f.monitor then
+        local b = U.bounds(w.monitor)
+        hl.dispatch(hl.dsp.window.resize({ x = f.w, y = f.h, window = w }))
+        hl.dispatch(hl.dsp.window.move({ x = b.x + f.x, y = b.y + f.y, window = w }))
+      elseif slotted(w) then
+        if (C.slots[U.app(w)] or {}).above then above[#above + 1] = w else S.place(w) end
+      end
     end
   end
   for _, w in ipairs(above) do S.place(w) end
@@ -68,7 +69,7 @@ end
 -- Screens can shove windows again long after the wake settles, so every snapshot also repairs strays.
 local function remember()
   if not all_screens() then return end
-  local frames, stray = {}, false
+  local frames, stray = {}, {}
   for _, w in ipairs(hl.get_windows()) do
     if placeable(w) then
       local x, y = U.xy(w.at)
@@ -79,33 +80,31 @@ local function remember()
       else
         local f = saved[w.address]
         frames[w.address] = f
-        if slotted(w) or (f and f.class == w.class and f.monitor == w.monitor.name) then stray = true end
+        if slotted(w) or (f and f.class == w.class and f.monitor == w.monitor.name) then stray[w.address] = true end
       end
     end
   end
   saved = frames
   save()
-  if stray then restore() end
+  if next(stray) then restore(stray) end
 end
 
-local settle = hl.timer(restore, { timeout = 1500, type = "oneshot" })
-settle:set_enabled(false)
 local snapshot = hl.timer(remember, { timeout = 5000, type = "repeat" })
-
--- Restores once more before snapshots resume, in case the screens shuffled windows again after the first pass.
-local resume = hl.timer(function()
-  restore()
-  snapshot:set_enabled(true)
-end, { timeout = 5000, type = "oneshot" })
-resume:set_enabled(false)
+local generation = 0
 
 for _, event in ipairs({ "monitor.added", "monitor.removed", "monitor.layout_changed" }) do
   hl.on(event, function()
+    generation = generation + 1
+    local current = generation
     snapshot:set_enabled(false)
-    settle:set_timeout(1500)
-    settle:set_enabled(true)
-    resume:set_timeout(5000)
-    resume:set_enabled(true)
+    hl.timer(function()
+      if current == generation then restore() end
+    end, { timeout = 1500, type = "oneshot" })
+    hl.timer(function()
+      if current ~= generation then return end
+      restore()
+      snapshot:set_enabled(true)
+    end, { timeout = 5000, type = "oneshot" })
   end)
 end
 
