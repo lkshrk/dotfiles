@@ -42,8 +42,6 @@ o.window("^wowupcf$", { float = true, suppress_event = "maximize activatefocus" 
 o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net$" }, { float = true, suppress_event = "maximize activatefocus" })
 -- Wine sends no keys to a window whose activation was refused, so the launcher's other windows (chat) only float.
 o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net ." }, { float = true })
--- Battle.net draws its own title bar, so Omarchy's floating-window titlebar would be a second one.
-o.window("^(steam_app_battlenet|battle\\.net\\.exe)$", { ["hyprbars:no_bar"] = true })
 -- Games run borderless at monitor size without requesting fullscreen, which leaves the bar above them; their own (un)fullscreen requests are ignored so Hyprland alone decides.
 o.window("^(steam_app_[0-9]+|gamescope|wow\\.exe)$", { fullscreen = true, idle_inhibit = "fullscreen", tag = "+game", suppress_event = "fullscreen maximize", render_unfocused = true })
 -- Battle.net games share the launcher's class, so only known game titles go fullscreen; launcher dialogs stay windowed.
@@ -72,8 +70,6 @@ o.window("^webapp-.*$", { workspace = "special:webapp-links silent" })
 o.window("^(1[pP]assword|com\\.onepassword\\.OnePassword)$", { tag = "-floating-window", tile = true, workspace = C.homes["1password"] })
 -- Bitwarden floats pinned instead; Hyper + / brings it to the screen in use and hides it again.
 o.window("^bitwarden$", { float = true, center = true, pin = true })
--- Omarchy's titlebar minimize can't move a pinned window; Hyper + / hides it instead.
-o.window("^bitwarden$", { ["hyprbars:no_bar"] = true })
 -- The Bitwarden extension popout opens where it was triggered; screens/util.lua leaves it alone like a dialog.
 o.window(".*nngceckbapebfimnlniiiahkandclblb.*", { tag = "+bitwarden-popup", workspace = "unset" })
 

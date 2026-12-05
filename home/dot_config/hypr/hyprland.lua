@@ -15,3 +15,5 @@ require("hypr.looknfeel")
 require("hypr.autostart")
 
 require("default.hypr.toggles")
+-- Must follow toggles.lua, which turns on Omarchy's floating-window titlebars.
+hl.config({ plugin = { hyprbars = { enabled = false } } })
