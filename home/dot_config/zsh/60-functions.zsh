@@ -204,3 +204,12 @@ gii() {
   fi
   cp "$template" .gitignore
 }
+
+# Bare tmux reattaches to the running server instead of starting another blank session.
+tmux() {
+  if (( $# == 0 )) && [[ -z $TMUX ]] && command tmux has-session 2>/dev/null; then
+    command tmux attach
+  else
+    command tmux "$@"
+  fi
+}
