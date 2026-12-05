@@ -143,7 +143,7 @@ hyper("Apps", "SLASH", "Bitwarden (again to hide)", function()
   hl.dispatch(hl.dsp.focus({ window = bw }))
   hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = bw }))
 end)
-hyper("Apps", "R", "Files (Nautilus)", focus("'^org\\.gnome\\.Nautilus$' omarchy-launch-nautilus"))
+hyper("Apps", "R", "Files (Folio)", focus("'^folio$' omarchy-launch-files"))
 note("Apps", HYPER .. " + app key, again", "Next window of the same app")
 note("Apps", HYPER .. " + SHIFT + app key", "Send window to that app's workspace")
 

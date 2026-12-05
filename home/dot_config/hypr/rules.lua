@@ -24,7 +24,7 @@ o.window("^io\\.missioncenter\\.MissionCenter$", {
   size = { "(monitor_w*0.6)", "(monitor_h*0.7)" },
 })
 
-o.window("^org\\.gnome\\.Nautilus$", {
+o.window("^folio$", {
   workspace = "unset",
   float = true,
   center = true,
