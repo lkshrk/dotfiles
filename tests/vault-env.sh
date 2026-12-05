@@ -26,6 +26,8 @@ printf '%s\n' '[{"id": "f1", "name": "ENV"}, {"id": null, "name": "No Folder"}]'
 
 cat > "$tmp/bin/bw" <<'EOF'
 #!/bin/sh
+interactive=true
+[ "$1" = --nointeraction ] && { interactive=false; shift; }
 case $1 in
   unlock)
     echo x >> "$FAKE_VAULT/prompts"
@@ -33,6 +35,8 @@ case $1 in
     rm -f "$FAKE_VAULT/next-key"
     sleep 30 ;;
   list)
+    # Real bw asks for the master password on a locked vault unless told not to.
+    [ "$interactive" = true ] && { echo x >> "$FAKE_VAULT/interactive"; exit 1; }
     [ "${BW_SESSION:-}" = good-key ] && [ -n "${BITWARDEN_DESKTOP_PROXY_PATH:-}" ] || exit 1
     echo x >> "$FAKE_VAULT/lists"
     cat "$FAKE_VAULT/$2.json" ;;
@@ -78,6 +82,7 @@ reset; printf 'stale-key' > "$FAKE_VAULT/next-key"
 out=$("$env_cmd" --pairs gh-cli A -- sh -c 'printf %s "$A"' </dev/null 2>/dev/null) || fail 'a rejected session was not replaced'
 [ "$out" = gh-token ] || fail 'retry after a rejected session injected the wrong value'
 [ "$(count prompts)" = 2 ] || fail 'a rejected session did not unlock again exactly once'
+[ "$(count interactive)" = 0 ] || fail 'bw list ran without --nointeraction and would hang on a password prompt'
 
 reset
 [ "$("$get_cmd" gh-cli </dev/null)" = gh-token ] || fail 'vault-get password'

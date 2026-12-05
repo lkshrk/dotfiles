@@ -2,7 +2,7 @@
 
 # bw starts the desktop app's proxy for every command and never exits while it runs; only unlock needs it.
 vault_bw() {
-  BITWARDEN_DESKTOP_PROXY_PATH=/nonexistent/bitwarden-desktop-proxy bw "$@"
+  BITWARDEN_DESKTOP_PROXY_PATH=/nonexistent/bitwarden-desktop-proxy bw --nointeraction "$@"
 }
 
 # Sets items and folders; the two lists run in parallel since each bw call takes seconds.
