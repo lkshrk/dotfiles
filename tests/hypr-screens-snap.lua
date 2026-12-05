@@ -160,4 +160,97 @@ local app = window(monitors[3], "10"); app.class = "kitty"
 before = #joins; handlers["window.open"](app)
 assert(not app.floating and #joins == before + 1, "homed app on the top screen keeps its column")
 
-print("ok: snapping on three monitor geometries, vertical cycles, groups, fullscreen, maximize, columns, and top-screen popups")
+local function frame(w)
+  local area = U.area(w.monitor)
+  return { x = w.at.x - 2 - math.floor(area.x), y = w.at.y - 2 - math.floor(area.y), w = w.size.x + 4, h = w.size.y + 4 }
+end
+
+local function expect(w, axis, pos, size, message)
+  local f = frame(w)
+  local p, s = axis == "x" and f.x or f.y, axis == "x" and f.w or f.h
+  close(p, pos, message .. " position")
+  close(s, size, message .. " size")
+end
+
+local function place(w, x, y, width, height)
+  local area = U.area(w.monitor)
+  w.floating = true
+  w.at = { x = math.floor(area.x) + x + 2, y = math.floor(area.y) + y + 2 }
+  w.size = { x = width - 4, y = height - 4 }
+end
+
+local portrait = U.area(monitors[2])
+local row = portrait.h / 3
+active = window(monitors[2], "6"); active.address = "0xcycle"
+place(active, 0, 0, portrait.w, row)
+for _, step in ipairs({
+  { row, row, "down moves to the middle row" },
+  { 2 * row, row, "down moves to the bottom row" },
+  { row, 2 * row, "at the bottom edge down grows upward" },
+  { 0, portrait.h, "down grows to full height" },
+  { 0, row, "after full height the frame from before the cycle returns" },
+  { row, row, "the cycle starts over" },
+}) do
+  M.arrow("down")()
+  expect(active, "y", step[1], step[2], step[3])
+  expect(active, "x", 0, portrait.w, step[3] .. " keeps the horizontal axis")
+end
+
+place(active, 0, 50, portrait.w, math.floor(portrait.h * 0.4))
+M.arrow("down")()
+expect(active, "y", 0, row, "an off-grid window snaps to the nearest cells first")
+M.arrow("down")(); M.arrow("down")(); M.arrow("down")(); M.arrow("down")()
+expect(active, "y", 0, portrait.h, "the snapped window cycles to full height")
+M.arrow("down")()
+expect(active, "y", 50, math.floor(portrait.h * 0.4), "the off-grid frame comes back exactly")
+
+place(active, 0, 0, portrait.w, row)
+M.arrow("down")()
+place(active, 0, 2 * row, portrait.w, row)
+M.arrow("up")(); M.arrow("up")(); M.arrow("up")(); M.arrow("up")()
+M.arrow("up")()
+expect(active, "y", 2 * row, row, "moving the window by other means starts a new cycle")
+
+local main = U.area(monitors[1])
+local half = main.w / 2
+active = window(monitors[1]); active.address = "0xhalves"
+place(active, half, 100, half, 400)
+for _, step in ipairs({
+  { 0, half, "left moves to the left half" },
+  { 0, main.w, "at the left edge left grows to full width" },
+  { half, half, "after full width the right half returns" },
+}) do
+  M.arrow("left")()
+  expect(active, "x", step[1], step[2], step[3])
+  expect(active, "y", 100, 400, step[3] .. " keeps the vertical axis")
+end
+
+place(active, 0, 0, main.w, 400)
+M.arrow("right")()
+expect(active, "x", half, half, "a full-width start shrinks to the half at that edge")
+M.arrow("right")()
+expect(active, "x", 0, main.w, "then grows back to full width")
+M.arrow("right")()
+expect(active, "x", half, half, "restoring an unchanged frame falls back to the half")
+
+local real_dispatch = hl.dispatch
+hl.dispatch = function(command)
+  real_dispatch(command)
+  local w = command.args.window
+  if command.kind == "resize" and w and w.min_width then w.size.x = math.max(w.size.x, w.min_width) end
+end
+active = window(monitors[2], "6"); active.address, active.min_width = "0xwide", math.floor(portrait.w * 0.6)
+place(active, 0, 0, portrait.w, row)
+M.arrow("right")()
+expect(active, "x", portrait.w - active.min_width - 4, active.min_width + 4, "a window larger than its cell stays on screen")
+M.arrow("right")()
+expect(active, "x", 0, portrait.w, "a window held at its minimum size grows at the edge")
+place(active, 0, 0, portrait.w, row)
+M.arrow("right")()
+M.arrow("left")()
+expect(active, "x", 0, active.min_width + 4, "a window held at its minimum size keeps moving")
+M.arrow("left")()
+expect(active, "x", 0, portrait.w, "and keeps cycling")
+hl.dispatch = real_dispatch
+
+print("ok: snapping on three monitor geometries, per-axis cycles, groups, fullscreen, maximize, columns, and top-screen popups")
