@@ -1,0 +1,51 @@
+#!/bin/bash
+# Resets the USB controller of a device that timed out during setup and never came up.
+set -uo pipefail
+sysfs=${SYSFS:-/sys}
+wait_s=${RESET_AFTER:-30}
+max=${MAX_RESETS:-2}
+uptime_s=${UPTIME:-$(cut -d. -f1 /proc/uptime)}
+re='^usb ([0-9]+)-([0-9.]+): device descriptor read/[0-9a-z]+, error -110$'
+declare -A due=() resets=()
+
+# Only right after boot does the log hold failures this service has not seen; replaying older ones would reset a working controller.
+history=0
+((uptime_s < 300)) && history=all
+
+reset() {
+  local dev=$1 bus=${1%%-*} ctrl pci driver
+  [ -e "$sysfs/bus/usb/devices/$dev" ] && return
+  ctrl=$(readlink -f "$sysfs/bus/usb/devices/usb$bus/..") || return
+  pci=${ctrl##*/}
+  driver=$(readlink -f "$ctrl/driver") || return
+  driver=${driver##*/}
+  if ((${resets[$pci]:-0} >= max)); then
+    echo "usb-hang-recover: $dev still missing; $pci was already reset $max times this boot"
+    return
+  fi
+  resets[$pci]=$((${resets[$pci]:-0} + 1))
+  echo "usb-hang-recover: $dev never came up; resetting USB controller $pci"
+  echo "$pci" >"$sysfs/bus/pci/drivers/$driver/unbind"
+  sleep 1
+  echo "$pci" >"$sysfs/bus/pci/drivers/$driver/bind"
+}
+
+exec {log}< <(journalctl -k -b -f -n "$history" -o cat)
+eof=0
+while ((!eof || ${#due[@]})); do
+  if ((!eof)); then
+    if IFS= read -r -t 1 -u "$log" line; then
+      [[ $line =~ $re ]] && due["${BASH_REMATCH[1]}-${BASH_REMATCH[2]}"]=$((EPOCHSECONDS + wait_s))
+    elif (($? <= 128)); then
+      eof=1
+    fi
+  else
+    sleep 1
+  fi
+  for dev in "${!due[@]}"; do
+    if ((EPOCHSECONDS >= due[$dev])); then
+      unset 'due[$dev]'
+      reset "$dev"
+    fi
+  done
+done

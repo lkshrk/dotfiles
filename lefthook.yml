@@ -30,6 +30,8 @@ pre-push:
       run: lua tests/hypr-screens-decide.lua
     hypr-screens-snap:
       run: lua tests/hypr-screens-snap.lua
+    hypr-screens-wake:
+      run: lua tests/hypr-screens-wake.lua
     local-agents-token:
       run: python3 tests/local-agents-token.py
     macos-scripts:
@@ -52,6 +54,10 @@ pre-push:
       run: bash tests/tmux-autosave.sh
     tmux-omarchy-theme:
       run: bash tests/tmux-omarchy-theme.sh
+    usb-hang-recover:
+      run: bash tests/usb-hang-recover.sh
+    usb-hang-udev:
+      run: bash tests/usb-hang-udev.sh
     vault-env:
       run: bash tests/vault-env.sh
     vault-unlock:

@@ -1,0 +1,2 @@
+# A device that never answers holds its whole USB controller; give up after two attempts of 1 s requests instead of four of 5 s.
+ACTION=="add|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", DRIVER=="hub", RUN+="/bin/sh -c 'echo 1000 >/sys/module/usbcore/parameters/initial_descriptor_timeout; for p in %S%p/*-port*/early_stop; do [ -e $$p ] && echo 1 >$$p; done; true'"

@@ -78,6 +78,15 @@ if [ "$(grep -c 'udevadm settle --timeout=10$' "$work/udev-hook")" = 1 ]; then
 else
   echo "system: mkinitcpio's udev hook no longer has one plain 'udevadm settle'; not overriding it" >&2
 fi
+if differs "$repo/omarchy/udev/61-usb-hang.rules" /etc/udev/rules.d/61-usb-hang.rules ||
+  differs "$repo/omarchy/mkinitcpio.conf.d/usb-hang.conf" /etc/mkinitcpio.conf.d/usb-hang.conf; then
+  todo+=(usb-hang initcpio)
+fi
+if differs "$repo/omarchy/bin/usb-hang-recover" /usr/local/bin/usb-hang-recover ||
+  differs "$repo/omarchy/systemd/usb-hang-recover.service" /etc/systemd/system/usb-hang-recover.service ||
+  ! systemctl is-enabled --quiet usb-hang-recover.service; then
+  todo+=(usb-hang)
+fi
 # ufw owns before.rules, so only this one rule is added rather than shipping the whole file.
 if have ufw && ! grep -qxF -- "$ufw_rule" /etc/ufw/before.rules; then
   if grep -qF -- "$ufw_after" /etc/ufw/before.rules; then
@@ -138,6 +147,16 @@ if want irqbalance; then
 fi
 if want equibop; then
   /usr/bin/python3 -I "$REPO/omarchy/equibop/preview-video-only.py" install || echo "system: Equibop thumbnail patch not applied" >&2
+fi
+if want usb-hang; then
+  install -Dm644 "$REPO/omarchy/udev/61-usb-hang.rules" /etc/udev/rules.d/61-usb-hang.rules
+  install -Dm644 "$REPO/omarchy/mkinitcpio.conf.d/usb-hang.conf" /etc/mkinitcpio.conf.d/usb-hang.conf
+  install -Dm755 "$REPO/omarchy/bin/usb-hang-recover" /usr/local/bin/usb-hang-recover
+  install -Dm644 "$REPO/omarchy/systemd/usb-hang-recover.service" /etc/systemd/system/usb-hang-recover.service
+  udevadm control --reload
+  systemctl daemon-reload
+  systemctl enable usb-hang-recover.service
+  systemctl restart usb-hang-recover.service
 fi
 if want initcpio; then
   install -Dm644 "$WORK/udev-hook" /etc/initcpio/hooks/udev
