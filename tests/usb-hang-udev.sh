@@ -24,8 +24,8 @@ cmd=${cmd//\/sys\/module\/usbcore\/parameters\/initial_descriptor_timeout/$tmp/t
 sh -c "$cmd"
 
 for port in usb1-port4 usb1-port5; do
-  [ "$(cat "$hub/$port/early_stop")" = 1 ] || { echo "FAIL: $port early_stop not set" >&2; exit 1; }
+  [ "$(cat "$hub/$port/early_stop")" = 0 ] || { echo "FAIL: $port early_stop set; a device needing a third attempt is then ignored" >&2; exit 1; }
 done
 [ "$(cat "$tmp/timeout")" = 1000 ] || { echo 'FAIL: descriptor timeout not lowered' >&2; exit 1; }
 [ ! -e "$hub/power/early_stop" ] || { echo 'FAIL: wrote early_stop outside a port' >&2; exit 1; }
-echo 'PASS: usb-hang rule sets early_stop on every hub port and lowers the descriptor timeout'
+echo 'PASS: usb-hang rule lowers the descriptor timeout and leaves early_stop off'
