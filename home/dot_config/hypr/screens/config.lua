@@ -15,6 +15,10 @@ end
 hl.workspace_rule({ workspace = "10", monitor = C.top, default = true, persistent = true, layout = "lua:columns" })
 hl.workspace_rule({ workspace = "6", monitor = C.side, default = true, persistent = true })
 hl.workspace_rule({ workspace = "7", monitor = C.side, persistent = true })
+-- Hidden windows slide toward their special workspace's monitor, so those live on main.
+for _, special in ipairs({ "bitwarden", "minimized", "scratchpad", "webapp-links" }) do
+  hl.workspace_rule({ workspace = "special:" .. special, monitor = C.main })
+end
 
 local TOP, MID, BOT = 0, 1, 2
 C.MID = MID
