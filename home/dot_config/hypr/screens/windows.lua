@@ -64,7 +64,10 @@ end
 -- Helium sets a restored window's name a moment after opening it, so the window may need to move once its title arrives.
 local function place_helium(w)
   local home = helium_home(w)
-  if w.workspace and w.workspace.name == home then return end
+  if w.workspace and w.workspace.name == home then
+    if home ~= C.helium_main_workspace then W.arrive(w) end
+    return
+  end
   U.state.placing = true
   U.move_to(w, home)
   U.state.placing = false
