@@ -68,6 +68,9 @@
           ]
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.bluetooth"
         },
         {
@@ -204,7 +207,7 @@
   ],
   "dock": {
     "pinned": [
-      "org.gnome.Nautilus",
+      "folio",
       "chromium",
       "foot",
       "omacalc",
@@ -212,7 +215,8 @@
       "X",
       "YouTube"
     ],
-    "position": "bottom"
+    "position": "bottom",
+    "visibility": "hidden"
   },
   "idle": {
     "lock": 5400,
