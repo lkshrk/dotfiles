@@ -1,0 +1,4 @@
+name: wiki-hooks
+version: 1.0.0
+description: Claude Code PreCompact hook that keeps knowledge-vault findings through compaction.
+# wiki-precompact-capture.sh is obsidian-wiki v2026.12.1 hooks/wiki-precompact-capture.sh, pointed at ~/knowledge instead of /wiki-capture.

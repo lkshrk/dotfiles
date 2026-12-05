@@ -32,9 +32,36 @@ dependencies:
     - claude
   - git: lkshrk/useful-skills
     ref: e716cad3f2dd805dec499a997021accac1cbdb43
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/cross-linker
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/llm-wiki
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/wiki-context-pack
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/wiki-ingest
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/wiki-lint
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/wiki-query
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/wiki-setup
+  - git: Ar9av/obsidian-wiki
+    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    path: skills/wiki-update
   - path: ~/Dev/dotfiles/apm/omp-skills
     targets:
     - codex
+  - path: ~/Dev/dotfiles/apm/wiki-hooks
+    targets:
+    - claude
   - git: obra/superpowers
     ref: 22f0b463e7a5e579904dd6211a520321035526f7
     targets:

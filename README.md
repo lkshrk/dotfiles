@@ -203,6 +203,11 @@ discovers.
 
 - `lkshrk/useful-skills` supplies the `linear-*`, `wow-*`, `upgrade-deps`,
   `project-tool-allowlist`, `ai-context-generator` and other personal skills.
+- `Ar9av/obsidian-wiki` supplies the eight skills the knowledge vault's
+  `AGENTS.md` allows (`llm-wiki`, `wiki-*`, `cross-linker`), one `path:` entry each.
+- `apm/wiki-hooks` is a Claude plugin with obsidian-wiki's PreCompact hook,
+  changed to point at `~/knowledge` instead of `/wiki-capture`. The other
+  obsidian-wiki hooks (session recap, Stop capture, prompt recall) are left out.
 - `apm/omp-skills` vendors `i-have-adhd` unchanged from
   ayghri/i-have-adhd at `1ecea1993b7fce257ffbd686c070948b5e07eda6`, including
   its license and manual-invocation metadata but no always-on hooks. Codex gets
