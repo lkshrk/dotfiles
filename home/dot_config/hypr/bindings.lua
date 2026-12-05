@@ -131,6 +131,16 @@ hyper("Apps", "SLASH", "Bitwarden (again to hide)", function()
   if active and active.class == "bitwarden" then
     if bw.pinned then hl.dispatch(hl.dsp.window.pin({ window = bw })) end
     hl.dispatch(hl.dsp.window.move({ workspace = "special:bitwarden", window = bw, follow = false }))
+    -- Focusing the hidden window (an activation request) opens its special workspace, which then stays open.
+    local current = hl.get_active_monitor()
+    for _, m in ipairs(hl.get_monitors()) do
+      local special = m.active_special_workspace
+      if special and special.name == "special:bitwarden" then
+        hl.dispatch(hl.dsp.focus({ monitor = m.name }))
+        hl.dispatch(hl.dsp.workspace.toggle_special("bitwarden"))
+        if current then hl.dispatch(hl.dsp.focus({ monitor = current.name })) end
+      end
+    end
     return
   end
   local ws = hl.get_active_workspace()
