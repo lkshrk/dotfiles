@@ -80,31 +80,32 @@ end
 for _, monitor in ipairs(monitors) do
   local area = U.area(monitor)
   active = window(monitor)
+  active.at.y, active.size.y = area.y + 123, 321
   M.arrow("left")()
+  close(active.at.y, area.y + 123, "horizontal snap preserves vertical position")
+  close(active.size.y, 321, "horizontal snap preserves height")
   assert(active.floating, "snapping a tiled window must float it on " .. monitor.name)
   close(active.at.x, area.x + 2, "left edge follows selected monitor")
   close(active.size.x, area.w / 2 - 4, "left half width")
-  M.arrow("left")()
-  close(active.size.x, area.w - 4, "repeating left restores full width")
   M.arrow("right")()
   close(active.at.x, area.x + math.floor(area.w / 2) + 2, "right half position")
-  M.arrow("right")()
-  close(active.size.x, area.w - 4, "repeating right restores full width")
-
+  close(active.at.y, area.y + 123, "right preserves vertical position")
+  close(active.size.y, 321, "right preserves height")
+  local bounds = U.bounds(monitor)
+  local sections = bounds.h > bounds.w and 3 or 2
+  active.at.y, active.size.y = area.y + 2, math.floor(area.h / sections) - 4
+  local x, width = active.at.x, active.size.x
+  M.arrow("down")()
+  close(active.at.y, area.y + math.floor(area.h / sections) + 2, "down moves one section")
+  close(active.size.y, math.floor(area.h / sections) - 4, "moving preserves height")
+  close(active.at.x, x, "vertical movement preserves horizontal position")
+  close(active.size.x, width, "vertical movement preserves width")
   M.arrow("up")()
-  close(active.at.y, area.y + 2, "first vertical stop starts at top")
-  close(active.size.y, area.h / 3 - 4, "first vertical stop is one third")
-  for _, stop in ipairs({ { 0, 2 }, { 1, 1 }, { 1, 2 }, { 2, 1 }, { 0, 3 } }) do
-    M.arrow("down")()
-    close(active.at.y, area.y + math.floor(area.h * stop[1] / 3) + 2, "vertical stop position")
-    close(active.size.y, math.floor(area.h * (stop[1] + stop[2]) / 3)
-      - math.floor(area.h * stop[1] / 3) - 4, "vertical stop height")
-  end
-
-  -- Arbitrary pre-snap geometry must never produce a rectangle below the monitor.
-  active.at.y, active.size.y = area.y + area.h * 0.85, area.h * 0.65
-  M.arrow("left")()
-  assert(active.at.y + active.size.y + 2 <= area.y + area.h, "snap stays inside usable monitor area")
+  close(active.at.y, area.y + 2, "up moves one section")
+  M.arrow("up")()
+  assert(active.size.y > area.h / sections, "pressing against top cycles height")
+  close(active.at.x, x, "height cycling preserves horizontal position")
+  close(active.size.x, width, "height cycling preserves width")
 end
 
 active = window(monitors[1])

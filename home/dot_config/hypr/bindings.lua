@@ -195,10 +195,10 @@ hyper("Windows", "SHIFT + P", "Pop window out (float and pin)", P.guard(function
 bind("Windows", "SUPER + SHIFT + H", "Hide window", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
 -- Arrows snap the selected window on its current screen, floating it out of tiling/groups.
 local snap_labels = {
-  left = "Snap left half / full width",
-  right = "Snap right half / full width",
-  up = "Snap up through thirds / full height",
-  down = "Snap down through thirds / full height",
+  left = "Snap to left half",
+  right = "Snap to right half",
+  up = "Move up / cycle height at top",
+  down = "Move down / cycle height at bottom",
 }
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
   hyper("Windows", dir:upper(), snap_labels[dir], M.arrow(dir))
