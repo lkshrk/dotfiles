@@ -5,10 +5,10 @@
 set -uo pipefail
 # This may run before a shell has put the mise shims on PATH (first setup).
 {{ template "tool-path.sh" -}}
-if command -v claude >/dev/null 2>&1 && ! claude plugin list 2>/dev/null | grep -q 'context-mode@context-mode'; then
+if command -v claude >/dev/null 2>&1 && ! grep -q 'context-mode@context-mode' < <(claude plugin list 2>/dev/null); then
   claude plugin marketplace add mksglu/context-mode && claude plugin install context-mode@context-mode
 fi
-if command -v codex >/dev/null 2>&1 && ! codex plugin list 2>/dev/null | grep -q 'context-mode@context-mode'; then
+if command -v codex >/dev/null 2>&1 && ! grep -q 'context-mode@context-mode' < <(codex plugin list 2>/dev/null); then
   codex plugin marketplace add mksglu/context-mode && codex plugin add context-mode@context-mode &&
     { ! command -v context-mode >/dev/null 2>&1 || context-mode setup --agents codex --yes; }
 fi

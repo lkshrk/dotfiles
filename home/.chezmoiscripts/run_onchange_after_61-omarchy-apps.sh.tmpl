@@ -6,7 +6,7 @@ set -euo pipefail
 repo={{ .chezmoi.workingTree | quote }}
 apps="$HOME/.local/share/applications"
 entries() { grep -v -e '^#' -e '^[[:space:]]*$' "$repo/omarchy/$1" || true; }
-desktop_of() { pacman -Qlq "$1" 2>/dev/null | grep -m1 '^/usr/share/applications/.*\.desktop$' || true; }
+desktop_of() { grep -m1 '^/usr/share/applications/.*\.desktop$' < <(pacman -Qlq "$1" 2>/dev/null) || true; }
 
 mapfile -t drop < <(entries remove.packages)
 if ((${#drop[@]})); then

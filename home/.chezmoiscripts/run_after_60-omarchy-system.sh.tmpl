@@ -10,7 +10,7 @@ anchor=/etc/ca-certificates/trust-source/anchors/lan-ca.crt
 ufw_rule='-A ufw-before-input -p igmp -d 224.0.0.1 -j DROP'
 ufw_after='-d 224.0.0.251 --dport 5353 -j ACCEPT'
 have() { command -v "$1" >/dev/null 2>&1; }
-in_group() { id -nG "$user" | tr ' ' '\n' | grep -qx "$1"; }
+in_group() { grep -qx "$1" < <(id -nG "$user" | tr ' ' '\n'); }
 differs() { ! cmp -s "$1" "$2"; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
