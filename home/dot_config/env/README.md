@@ -36,7 +36,7 @@ For each launch `agent-run`:
    (the Claude clients share `sandbox/claude.paths`), so the secrets above are
    loaded outside it. bubblewrap gives the client a mount namespace with the
    system directories read-only, `/tmp`, the work directory, and only the home
-   and runtime paths the file lists (`rw`, `ro`, `setenv` lines; `~/` is
+   and runtime paths the file lists (`rw`, `ro`, `setenv`, `unsetenv` lines; `~/` is
    `$HOME`, `%r/` is `$XDG_RUNTIME_DIR`). The rest of `$HOME` is an empty
    read-only tmpfs, `/run` is empty, and other processes are not visible. A
    client without a file runs unsandboxed. With a file, a missing `bwrap` or

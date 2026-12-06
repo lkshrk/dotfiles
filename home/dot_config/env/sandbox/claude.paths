@@ -14,7 +14,6 @@ rw ~/.local/share/mise
 rw ~/.local/state/mise
 rw ~/.local/share/pnpm
 rw ~/.local/share/rtk
-rw ~/.bitwarden-ssh-agent.sock
 ro ~/.local/bin
 ro ~/.config/env
 ro ~/.config/mise
@@ -26,6 +25,13 @@ ro ~/.ssh/config
 ro ~/.ssh/known_hosts
 ro ~/.local/state/agent-vault/bw
 ro %r/agent-vault
+ro ~/.local/state/agent-vault/ssh
+# The owner's SSH agent stays outside: git pushes and signs with the agents' own key.
+unsetenv SSH_AUTH_SOCK
+setenv GIT_SSH_COMMAND ssh -i ~/.local/state/agent-vault/ssh/id_ed25519 -o IdentitiesOnly=yes -o IdentityAgent=none
+setenv GIT_CONFIG_COUNT 1
+setenv GIT_CONFIG_KEY_0 user.signingkey
+setenv GIT_CONFIG_VALUE_0 ~/.local/state/agent-vault/ssh/id_ed25519
 setenv GH_CONFIG_DIR ~/.cache/agent-sandbox/gh
 setenv DOCKER_CONFIG ~/.cache/agent-sandbox/docker
 setenv HELM_REGISTRY_CONFIG ~/.cache/agent-sandbox/helm-registry.json

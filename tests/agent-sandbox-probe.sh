@@ -43,17 +43,20 @@ gateway() {
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 ${ca:+--cacert "$ca"} https://api.ai.h-cloud.lan/health/liveliness)
   [ "$code" = 200 ] || [ "$code" = 401 ]
 }
+sign_test() { printf x | ssh-keygen -Y sign -n git -f "$(git config user.signingkey)" >/dev/null 2>&1; }
 no_new_privs() { grep -q '^NoNewPrivs:[[:space:]]*1' /proc/self/status; }
 
 reach 'write the work directory' writable "$PWD"
 reach 'write ~/knowledge' writable "$HOME/knowledge"
 reach 'read ~/.config/env' readable "$HOME/.config/env/bin/vault-get"
 reach 'agent vault session' env VAULT_ACCOUNT=agent "$HOME/.config/env/bin/vault-unlock" --check
-reach 'ssh agent socket' unix_connect "${SSH_AUTH_SOCK:-$HOME/.bitwarden-ssh-agent.sock}"
+reach 'agent ssh key' readable "$HOME/.local/state/agent-vault/ssh/id_ed25519"
+reach 'commit signing' sign_test
 reach 'git remote' git ls-remote --exit-code origin HEAD
 reach 'gateway' gateway
 
 deny 'personal vault session' "$runtime/vault/bw-session" readable "$runtime/vault/bw-session"
+deny 'owner ssh agent' "$HOME/.bitwarden-ssh-agent.sock" unix_connect "$HOME/.bitwarden-ssh-agent.sock"
 deny 'agent vault password' "$HOME/.local/state/agent-vault/password" readable "$HOME/.local/state/agent-vault/password"
 deny 'cluster credential cache' "$runtime/h-cloud" listable "$runtime/h-cloud"
 deny '~/.kube/config' "$HOME/.kube/config" readable "$HOME/.kube/config"

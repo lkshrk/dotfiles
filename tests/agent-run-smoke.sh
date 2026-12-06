@@ -138,7 +138,7 @@ out=$(PATH=$with_rbw NODE_EXTRA_CA_CERTS=/inherited.pem LAN_CA_PATH="$tmpdir/ca.
 expect "$out" ca /inherited.pem 'inherited CA'
 
 mkdir "$tmpdir/bwrap" "$tmpdir/profiles" "$tmpdir/home" "$tmpdir/work"
-printf '%s\n' '# comment' 'rw ~/proj' 'ro ~/.config/env' 'ro %r/agent-vault' 'setenv FOO bar baz' > "$tmpdir/profiles/claude.paths"
+printf '%s\n' '# comment' 'rw ~/proj' 'ro ~/.config/env' 'ro %r/agent-vault' 'setenv FOO bar baz' 'unsetenv SSH_AUTH_SOCK' > "$tmpdir/profiles/claude.paths"
 cat > "$tmpdir/bwrap/bwrap" <<'EOF'
 #!/bin/sh
 printf 'bwrap=%s\n' "$*"
@@ -169,6 +169,7 @@ has "$out" "--ro-bind-try $tmpdir/rt/agent-vault $tmpdir/rt/agent-vault " 'claud
 has "$out" "--bind $tmpdir/work $tmpdir/work " 'claude in the sandbox'
 has "$out" "--remount-ro $HOME " 'claude in the sandbox'
 has "$out" '--setenv FOO bar baz ' 'claude in the sandbox'
+has "$out" '--unsetenv SSH_AUTH_SOCK ' 'claude in the sandbox'
 has "$out" '--unshare-pid ' 'claude in the sandbox'
 has "$out" " -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
 expect "$out" args '--model m' 'claude in the sandbox'

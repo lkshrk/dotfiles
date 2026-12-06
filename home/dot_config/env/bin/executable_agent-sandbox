@@ -47,6 +47,7 @@ while IFS= read -r line || [ -n "$line" ]; do
       rest=${line#setenv }
       set -- "$@" --setenv "${rest%% *}" "$(expand "${rest#* }")"
       ;;
+    'unsetenv '*) set -- "$@" --unsetenv "${line#unsetenv }" ;;
     *)
       printf 'agent-sandbox: %s: unknown line: %s\n' "$profile" "$line" >&2
       exit 1
