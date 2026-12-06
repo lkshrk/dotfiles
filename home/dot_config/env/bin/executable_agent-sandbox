@@ -1,0 +1,64 @@
+#!/bin/sh
+# shellcheck disable=SC2088
+# Run a command in a bubblewrap mount namespace that holds the system directories and only the home paths a profile lists.
+set -eu
+
+profile=$1
+shift
+ncmd=$#
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+work=$(pwd -P)
+
+expand() {
+  case $1 in
+    '~') printf '%s\n' "$HOME" ;;
+    '~/'*) printf '%s/%s\n' "$HOME" "${1#\~/}" ;;
+    '%r/'*) printf '%s/%s\n' "$runtime" "${1#%r/}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
+set -- "$@" --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --proc /proc --dev /dev \
+  --ro-bind /usr /usr --ro-bind /etc /etc --ro-bind-try /opt /opt --ro-bind-try /sys /sys
+# Root-owned files show as nobody's in the user namespace, and ssh rejects included configs it thinks are foreign.
+[ ! -d /etc/ssh/ssh_config.d ] || set -- "$@" --tmpfs /etc/ssh/ssh_config.d
+for dir in /bin /sbin /lib /lib64; do
+  if [ -L "$dir" ]; then
+    set -- "$@" --symlink "$(readlink "$dir")" "$dir"
+  else
+    set -- "$@" --ro-bind-try "$dir" "$dir"
+  fi
+done
+set -- "$@" --tmpfs /run --ro-bind-try /run/systemd/resolve /run/systemd/resolve \
+  --perms 0700 --dir "$runtime" --bind /tmp /tmp --tmpfs "$HOME"
+
+while IFS= read -r line || [ -n "$line" ]; do
+  case $line in
+    '' | '#'*) ;;
+    'rw '*)
+      path=$(expand "${line#rw }")
+      set -- "$@" --bind-try "$path" "$path"
+      ;;
+    'ro '*)
+      path=$(expand "${line#ro }")
+      set -- "$@" --ro-bind-try "$path" "$path"
+      ;;
+    'setenv '*)
+      rest=${line#setenv }
+      set -- "$@" --setenv "${rest%% *}" "$(expand "${rest#* }")"
+      ;;
+    *)
+      printf 'agent-sandbox: %s: unknown line: %s\n' "$profile" "$line" >&2
+      exit 1
+      ;;
+  esac
+done <"$profile"
+
+# Unlisted home paths fail on write instead of vanishing with the tmpfs.
+set -- "$@" --bind "$work" "$work" --remount-ro "$HOME" --chdir "$work" --
+while [ "$ncmd" -gt 0 ]; do
+  set -- "$@" "$1"
+  shift
+  ncmd=$((ncmd - 1))
+done
+exec bwrap "$@"

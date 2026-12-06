@@ -32,10 +32,14 @@ For each launch `agent-run`:
    without the gateway key;
 7. finds the first `<client>` binary on `PATH` that is not `agent-run` itself
    (override with `CLAUDE_BIN`, `CODEX_BIN`, `OMP_BIN`, `OPENCODE_BIN`);
-8. starts it inside the [nono](https://github.com/nolabs-ai/nono) sandbox when
-   `~/.config/nono/profiles/agent-<binary>.json` exists (the Claude clients
-   share `agent-claude`), so the secrets above are loaded outside it. A client
-   without a profile runs unsandboxed. With a profile, a missing `nono` or
+8. starts it through `bin/agent-sandbox` when `sandbox/<binary>.paths` exists
+   (the Claude clients share `sandbox/claude.paths`), so the secrets above are
+   loaded outside it. bubblewrap gives the client a mount namespace with the
+   system directories read-only, `/tmp`, the work directory, and only the home
+   and runtime paths the file lists (`rw`, `ro`, `setenv` lines; `~/` is
+   `$HOME`, `%r/` is `$XDG_RUNTIME_DIR`). The rest of `$HOME` is an empty
+   read-only tmpfs, `/run` is empty, and other processes are not visible. A
+   client without a file runs unsandboxed. With a file, a missing `bwrap` or
    `$HOME` as the work directory stops the launch; `AGENT_SANDBOX=0` skips the
    sandbox with a warning.
 
@@ -184,10 +188,10 @@ such as `executable_agent-run`.
 - `tests/env-linux-smoke.sh`: clean Linux env checks with a fake HOME and mise
   shims, and desktop-app and rbw agent socket coverage.
 - `tests/agent-run-smoke.sh`: every agent client's profile, gateway fallback,
-  isolation, CA, binary lookup and the sandbox wrap, with a fake rbw and nono.
-- `tests/agent-sandbox-probe.sh`: run inside a sandbox (`nono run --profile
-  agent-claude -- sh tests/agent-sandbox-probe.sh`) to check what the agent
-  can and cannot reach; `--expect-open` describes the unsandboxed state.
+  isolation, CA, binary lookup and the sandbox wrap, with a fake rbw and bwrap.
+- `tests/agent-sandbox-probe.sh`: run inside the sandbox (`bin/agent-sandbox
+  sandbox/claude.paths sh tests/agent-sandbox-probe.sh`) to check what the
+  agent can and cannot reach; `--expect-open` describes the unsandboxed state.
 - `tests/vault-unlock.sh`, `tests/vault-env.sh`: both backends with a fake
   `bw` and rbw.
 - `tests/opencode-config-smoke.sh`: the tracked OpenCode provider/MCP config.

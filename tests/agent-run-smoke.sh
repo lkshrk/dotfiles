@@ -16,6 +16,7 @@ done
 env_dir=$tmpdir/env
 
 ln -s "$ENV_PACKAGE_DIR/bin/agent-run" "$env_dir/bin/agent-run"
+ln -s "$ENV_PACKAGE_DIR/bin/agent-sandbox" "$env_dir/bin/agent-sandbox"
 ln -s "$ENV_PACKAGE_DIR/bin/vault-env" "$env_dir/bin/vault-env"
 ln -s "$ENV_PACKAGE_DIR/bin/vault-unlock" "$env_dir/bin/vault-unlock"
 ln -s "$ENV_PACKAGE_DIR/lib" "$env_dir/lib"
@@ -136,11 +137,11 @@ expect "$out" ca "$tmpdir/ca.pem" 'LAN CA'
 out=$(PATH=$with_rbw NODE_EXTRA_CA_CERTS=/inherited.pem LAN_CA_PATH="$tmpdir/ca.pem" codex)
 expect "$out" ca /inherited.pem 'inherited CA'
 
-mkdir "$tmpdir/nono" "$tmpdir/profiles" "$tmpdir/home" "$tmpdir/work"
-: > "$tmpdir/profiles/agent-claude.json"
-cat > "$tmpdir/nono/nono" <<'EOF'
+mkdir "$tmpdir/bwrap" "$tmpdir/profiles" "$tmpdir/home" "$tmpdir/work"
+printf '%s\n' '# comment' 'rw ~/proj' 'ro ~/.config/env' 'ro %r/agent-vault' 'setenv FOO bar baz' > "$tmpdir/profiles/claude.paths"
+cat > "$tmpdir/bwrap/bwrap" <<'EOF'
 #!/bin/sh
-printf 'nono=%s\n' "$*"
+printf 'bwrap=%s\n' "$*"
 while [ "$#" -gt 0 ]; do
   a=$1
   shift
@@ -148,28 +149,42 @@ while [ "$#" -gt 0 ]; do
 done
 exec "$@"
 EOF
-chmod +x "$tmpdir/nono/nono"
-with_nono="$tmpdir/nono:$with_rbw"
+chmod +x "$tmpdir/bwrap/bwrap"
+with_bwrap="$tmpdir/bwrap:$with_rbw"
 sandboxed() {
-  (cd "$tmpdir/work" && AGENT_SANDBOX_PROFILES="$tmpdir/profiles" "$@")
+  (cd "$tmpdir/work" && AGENT_SANDBOX_PROFILES="$tmpdir/profiles" XDG_RUNTIME_DIR="$tmpdir/rt" "$@")
+}
+has() {
+  case $(field "$1" bwrap) in
+    *"$2"*) ;;
+    *) fail "$3: bwrap arguments lack '$2'" ;;
+  esac
 }
 
-out=$(PATH=$with_nono sandboxed claude --model m)
-expect "$out" nono "run --profile $tmpdir/profiles/agent-claude.json -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
+out=$(PATH=$with_bwrap sandboxed claude --model m)
+has "$out" "--tmpfs $HOME " 'claude in the sandbox'
+has "$out" "--bind-try $HOME/proj $HOME/proj " 'claude in the sandbox'
+has "$out" "--ro-bind-try $HOME/.config/env $HOME/.config/env " 'claude in the sandbox'
+has "$out" "--ro-bind-try $tmpdir/rt/agent-vault $tmpdir/rt/agent-vault " 'claude in the sandbox'
+has "$out" "--bind $tmpdir/work $tmpdir/work " 'claude in the sandbox'
+has "$out" "--remount-ro $HOME " 'claude in the sandbox'
+has "$out" '--setenv FOO bar baz ' 'claude in the sandbox'
+has "$out" '--unshare-pid ' 'claude in the sandbox'
+has "$out" " -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
 expect "$out" args '--model m' 'claude in the sandbox'
 expect "$out" gh_token secret-gh-cli 'claude in the sandbox'
-out=$(PATH=$with_nono GH_TOKEN=mine sandboxed claude)
+out=$(PATH=$with_bwrap GH_TOKEN=mine sandboxed claude)
 expect "$out" gh_token mine 'inherited GH_TOKEN in the sandbox'
 out=$(PATH=$with_rbw claude)
 expect "$out" gh_token '' 'claude outside the sandbox'
-out=$(PATH=$with_nono sandboxed claude_hass x)
-expect "$out" nono "run --profile $tmpdir/profiles/agent-claude.json -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
-out=$(PATH=$with_nono sandboxed codex exec x)
-expect "$out" nono '' 'codex without a profile'
+out=$(PATH=$with_bwrap sandboxed claude_hass x)
+has "$out" " -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
+out=$(PATH=$with_bwrap sandboxed codex exec x)
+expect "$out" bwrap '' 'codex without a profile'
 expect "$out" name codex 'codex without a profile'
 
-out=$(PATH=$with_nono AGENT_SANDBOX=0 sandboxed claude 2>"$tmpdir/err")
-expect "$out" nono '' 'AGENT_SANDBOX=0'
+out=$(PATH=$with_bwrap AGENT_SANDBOX=0 sandboxed claude 2>"$tmpdir/err")
+expect "$out" bwrap '' 'AGENT_SANDBOX=0'
 expect "$out" name claude 'AGENT_SANDBOX=0'
 grep -q 'agent-run: sandbox disabled' "$tmpdir/err" || fail 'AGENT_SANDBOX=0 gave no warning'
 
@@ -177,12 +192,22 @@ set +e
 out=$(PATH=$with_rbw sandboxed claude 2>"$tmpdir/err")
 status=$?
 set -e
-[ "$status" = 1 ] || fail "claude without nono exited $status, want 1"
-[ -z "$out" ] || fail 'claude ran without nono'
-grep -q 'agent-run: nono not found' "$tmpdir/err" || fail 'missing nono gave no message'
+[ "$status" = 1 ] || fail "claude without bwrap exited $status, want 1"
+[ -z "$out" ] || fail 'claude ran without bwrap'
+grep -q 'agent-run: bwrap not found' "$tmpdir/err" || fail 'missing bwrap gave no message'
+
+printf '%s\n' 'rw ~/proj' 'exec ~/x' > "$tmpdir/profiles/claude.paths"
+set +e
+out=$(PATH=$with_bwrap sandboxed claude 2>"$tmpdir/err")
+status=$?
+set -e
+[ "$status" = 1 ] || fail "a bad profile line exited $status, want 1"
+[ -z "$out" ] || fail 'claude ran with a bad profile line'
+grep -q "agent-sandbox: $tmpdir/profiles/claude.paths: unknown line: exec ~/x" "$tmpdir/err" || fail 'a bad profile line gave no message'
+printf '%s\n' 'rw ~/proj' > "$tmpdir/profiles/claude.paths"
 
 set +e
-out=$(cd "$tmpdir/home" && PATH=$with_nono HOME="$tmpdir/home" AGENT_SANDBOX_PROFILES="$tmpdir/profiles" claude 2>"$tmpdir/err")
+out=$(cd "$tmpdir/home" && PATH=$with_bwrap HOME="$tmpdir/home" AGENT_SANDBOX_PROFILES="$tmpdir/profiles" claude 2>"$tmpdir/err")
 status=$?
 set -e
 [ "$status" = 1 ] || fail "claude in \$HOME exited $status, want 1"

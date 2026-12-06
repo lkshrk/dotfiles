@@ -1,0 +1,30 @@
+# Home and runtime paths a sandboxed Claude sees (bin/agent-sandbox). Everything else under $HOME and /run is absent.
+rw ~/Dev
+rw ~/knowledge
+rw ~/.claude
+rw ~/.claude.json
+rw ~/.cache
+rw ~/.npm
+rw ~/.agents
+rw ~/.context-mode
+rw ~/.local/share/claude
+rw ~/.local/state/claude
+rw ~/.local/share/mise
+rw ~/.local/state/mise
+rw ~/.local/share/pnpm
+rw ~/.local/share/rtk
+rw ~/.bitwarden-ssh-agent.sock
+ro ~/.local/bin
+ro ~/.config/env
+ro ~/.config/mise
+ro ~/.config/git
+ro ~/.gitconfig
+ro ~/.config/rtk
+ro ~/.local/share/certs
+ro ~/.ssh/config
+ro ~/.ssh/known_hosts
+ro ~/.local/state/agent-vault/bw
+ro %r/agent-vault
+setenv GH_CONFIG_DIR ~/.cache/agent-sandbox/gh
+setenv DOCKER_CONFIG ~/.cache/agent-sandbox/docker
+setenv HELM_REGISTRY_CONFIG ~/.cache/agent-sandbox/helm-registry.json
