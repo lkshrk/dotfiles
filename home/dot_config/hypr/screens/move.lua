@@ -60,10 +60,16 @@ local function relocate(w, workspace)
   if P.is_wow(w) and w.fullscreen == 2 then return end
   local from_side = U.on_side(w)
   if w.group then hl.dispatch(hl.dsp.window.move({ out_of_group = true, window = w })) end
+  -- Hyprland refuses to move a pinned window to another workspace.
+  local pinned = w.pinned
+  if pinned then hl.dispatch(hl.dsp.window.pin({ window = w })) end
   hl.dispatch(hl.dsp.window.move({ workspace = workspace, window = w }))
+  if pinned then hl.dispatch(hl.dsp.window.pin({ window = w })) end
   -- The portrait screen floats everything into slots; elsewhere the window should tile again.
   if from_side and not C.side_workspaces[workspace] and not U.transient(w) then
     hl.dispatch(hl.dsp.window.float({ action = "disable", window = w }))
+  elseif w.floating then
+    hl.dispatch(hl.dsp.window.center({ window = w }))
   end
 end
 
