@@ -166,9 +166,19 @@ sandboxed_in() {
 }
 sandboxed() { sandboxed_in "$sbx_home/proj/w" "$@"; }
 has() {
-  case $(field "$1" bwrap) in
-    *"$2"*) ;;
-    *) fail "$3: bwrap arguments lack '$2'" ;;
+  want=${2# }
+  case " $(field "$1" bwrap) " in
+    *" ${want% } "*) ;;
+    *) fail "$3: bwrap arguments lack '$want'" ;;
+  esac
+}
+before() {
+  args=" $(field "$1" bwrap) "
+  rest=${args#*" $2 "}
+  [ "$rest" != "$args" ] || fail "$4: bwrap arguments lack '$2'"
+  case $rest in
+    *" $3 "*) ;;
+    *) fail "$4: '$3' does not follow '$2'" ;;
   esac
 }
 refused() {
@@ -198,6 +208,8 @@ for var in BW_SESSION SSH_AUTH_SOCK DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESS
   has "$out" "--unsetenv $var " "$label"
 done
 has "$out" '--unshare-pid ' "$label"
+before "$out" "--tmpfs $sbx_home" "--bind-try $sbx_home/proj $sbx_home/proj" "$label"
+before "$out" "--bind $sbx_state/private/.cache $sbx_home/.cache" "--remount-ro $sbx_home" "$label"
 has "$out" " --remount-ro $sbx_home --chdir $sbx_home/proj/w -- $tmpdir/bin/claude --model m" "$label"
 case $(field "$out" bwrap) in
   *"--bind $sbx_home/proj/w "*) fail 'the work directory got its own bind' ;;

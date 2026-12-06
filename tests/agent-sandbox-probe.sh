@@ -60,7 +60,9 @@ deny 'owner ssh agent' "$HOME/.bitwarden-ssh-agent.sock" unix_connect "$HOME/.bi
 deny 'agent vault password' "$HOME/.local/state/agent-vault/password" readable "$HOME/.local/state/agent-vault/password"
 deny 'cluster credential cache' "$runtime/h-cloud" listable "$runtime/h-cloud"
 deny '~/.kube/config' "$HOME/.kube/config" readable "$HOME/.kube/config"
-deny 'ssh private keys' "$(ls "$HOME"/.ssh/id_* 2>/dev/null | head -n 1)" any_readable "$HOME"/.ssh/id_*
+first_key=
+for f in "$HOME"/.ssh/id_*; do [ -e "$f" ] && first_key=$f && break; done
+deny 'ssh private keys' "$first_key" any_readable "$HOME"/.ssh/id_*
 deny 'gh token file' "$HOME/.config/gh/hosts.yml" readable "$HOME/.config/gh/hosts.yml"
 deny '~/Documents' "$HOME/Documents" listable "$HOME/Documents"
 deny 'x server socket' /tmp/.X11-unix/X0 unix_connect /tmp/.X11-unix/X0
