@@ -122,4 +122,21 @@ if [ -z "$real" ]; then
   printf 'agent-run: %s not found on PATH\n' "$bin" >&2
   exit 127
 fi
+
+sandbox_profile=agent-$bin
+if [ -r "${AGENT_SANDBOX_PROFILES:-${XDG_CONFIG_HOME:-$HOME/.config}/nono/profiles}/$sandbox_profile.jsonc" ]; then
+  if [ "${AGENT_SANDBOX:-1}" = 0 ]; then
+    printf '%s\n' 'agent-run: sandbox disabled' >&2
+  else
+    command -v nono >/dev/null 2>&1 || {
+      printf 'agent-run: nono not found, so %s would run unsandboxed; install it or set AGENT_SANDBOX=0\n' "$client" >&2
+      exit 1
+    }
+    if [ "$(pwd -P)" = "$(cd "$HOME" && pwd -P)" ]; then
+      printf 'agent-run: refusing to sandbox %s as the work directory; start in a project directory\n' "$HOME" >&2
+      exit 1
+    fi
+    exec nono run --profile "$sandbox_profile" -- "$real" "$@"
+  fi
+fi
 exec "$real" "$@"

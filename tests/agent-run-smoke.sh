@@ -47,7 +47,9 @@ ln -s ../env/bin/agent-run "$tmpdir/rel/opencode"
 
 ENV_DIR=$env_dir
 LAN_CA_PATH=/nonexistent
-export ENV_DIR LAN_CA_PATH
+AGENT_SANDBOX_PROFILES=$tmpdir/no-profiles
+export ENV_DIR LAN_CA_PATH AGENT_SANDBOX_PROFILES
+unset AGENT_SANDBOX
 with_rbw="$tmpdir/shim:$tmpdir/rbw:$tmpdir/bin:$tmpdir/sys"
 without_rbw="$tmpdir/shim:$tmpdir/bin:$tmpdir/sys"
 # shellcheck source=../home/dot_config/env/functions/agents
@@ -134,6 +136,55 @@ expect "$out" ca "$tmpdir/ca.pem" 'LAN CA'
 out=$(PATH=$with_rbw NODE_EXTRA_CA_CERTS=/inherited.pem LAN_CA_PATH="$tmpdir/ca.pem" codex)
 expect "$out" ca /inherited.pem 'inherited CA'
 
+mkdir "$tmpdir/nono" "$tmpdir/profiles" "$tmpdir/home" "$tmpdir/work"
+: > "$tmpdir/profiles/agent-claude.jsonc"
+cat > "$tmpdir/nono/nono" <<'EOF'
+#!/bin/sh
+printf 'nono=%s\n' "$*"
+while [ "$#" -gt 0 ]; do
+  a=$1
+  shift
+  [ "$a" = -- ] && break
+done
+exec "$@"
+EOF
+chmod +x "$tmpdir/nono/nono"
+with_nono="$tmpdir/nono:$with_rbw"
+sandboxed() {
+  (cd "$tmpdir/work" && AGENT_SANDBOX_PROFILES="$tmpdir/profiles" "$@")
+}
+
+out=$(PATH=$with_nono sandboxed claude --model m)
+expect "$out" nono "run --profile agent-claude -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
+expect "$out" args '--model m' 'claude in the sandbox'
+out=$(PATH=$with_nono sandboxed claude_hass x)
+expect "$out" nono "run --profile agent-claude -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
+out=$(PATH=$with_nono sandboxed codex exec x)
+expect "$out" nono '' 'codex without a profile'
+expect "$out" name codex 'codex without a profile'
+
+out=$(PATH=$with_nono AGENT_SANDBOX=0 sandboxed claude 2>"$tmpdir/err")
+expect "$out" nono '' 'AGENT_SANDBOX=0'
+expect "$out" name claude 'AGENT_SANDBOX=0'
+grep -q 'agent-run: sandbox disabled' "$tmpdir/err" || fail 'AGENT_SANDBOX=0 gave no warning'
+
+set +e
+out=$(PATH=$with_rbw sandboxed claude 2>"$tmpdir/err")
+status=$?
+set -e
+[ "$status" = 1 ] || fail "claude without nono exited $status, want 1"
+[ -z "$out" ] || fail 'claude ran without nono'
+grep -q 'agent-run: nono not found' "$tmpdir/err" || fail 'missing nono gave no message'
+
+set +e
+out=$(cd "$tmpdir/home" && PATH=$with_nono HOME="$tmpdir/home" AGENT_SANDBOX_PROFILES="$tmpdir/profiles" claude 2>"$tmpdir/err")
+status=$?
+set -e
+[ "$status" = 1 ] || fail "claude in \$HOME exited $status, want 1"
+[ -z "$out" ] || fail 'claude ran with the home directory as the work directory'
+grep -q "agent-run: refusing to sandbox $tmpdir/home as the work directory" "$tmpdir/err" ||
+  fail 'the home directory as the work directory gave no message'
+
 out=$(PATH=$with_rbw OMP_BIN="$tmpdir/bin/codex" omp)
 expect "$out" name codex 'OMP_BIN override'
 rm "$tmpdir/bin/omp"
@@ -143,4 +194,4 @@ status=$?
 set -e
 [ "$status" = 127 ] || fail "missing omp binary exited $status, want 127"
 
-printf '%s\n' 'agent-run: profiles, gateway fallback, isolation, CA, binary lookup and argument checks passed'
+printf '%s\n' 'agent-run: profiles, gateway fallback, isolation, CA, binary lookup, sandbox wrap and argument checks passed'
