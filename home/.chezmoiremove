@@ -2,6 +2,7 @@
 .zprofile
 .config/zsh/25-omp-completions.zsh
 .config/env/secrets/omp.envmap
+.config/env/tests
 .local/bin/omp
 .config/zsh/40-lazy.zsh
 .config/zsh/55-flux-completions.zsh
