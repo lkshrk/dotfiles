@@ -11,8 +11,15 @@ dir="$XDG_RUNTIME_DIR/vault"
 
 cat > "$tmp/bin/bw" <<'EOF'
 #!/bin/sh
+[ "$1" = --nointeraction ] && shift
 case $1 in
   unlock)
+    if [ "${2:-}" = --passwordfile ]; then
+      printf '%s\n' "${BITWARDENCLI_APPDATA_DIR:-}" > "$FAKE_VAULT/agent-appdata"
+      [ -s "$3" ] || exit 1
+      printf 'agent-session-key'
+      exit 0
+    fi
     echo x >> "$FAKE_VAULT/prompts"
     [ "${FAKE_VAULT_UNLOCK:-ok}" = ok ] || exit 1
     printf 'fake-session-key'
@@ -107,4 +114,22 @@ for _ in $(seq 50); do [ -e "$FAKE_VAULT/synced" ] && break; sleep 0.1; done
 [ ! -e "$dir/bw-session" ] || fail 'bw: --lock kept the session file'
 [ -e "$FAKE_VAULT/locked" ] || fail 'bw: --lock did not lock bw'
 
-printf '%s\n' 'vault-unlock: bw and rbw backends, cancel hold-off, waiting, session file and lock passed'
+export VAULT_ACCOUNT=agent XDG_STATE_HOME="$tmp/xdg-state"
+agent_dir="$XDG_RUNTIME_DIR/agent-vault"
+reset; rm -rf "$agent_dir" "$XDG_STATE_HOME"
+rc=0
+out=$(DISPLAY='' WAYLAND_DISPLAY='' "$unlock" </dev/null 2>&1) || rc=$?
+[ "$rc" = 1 ] || fail "agent: unlock without a password file did not exit 1 (got $rc)"
+case $out in *'the agent account did not unlock'*) ;; *) fail "agent: missing password file gave no reason: $out" ;; esac
+[ ! -e "$agent_dir/unlock.cancelled" ] || fail 'agent: failed unlock left a cancel marker'
+mkdir -p "$XDG_STATE_HOME/agent-vault"; printf 'pw' > "$XDG_STATE_HOME/agent-vault/password"
+key=$(DISPLAY='' WAYLAND_DISPLAY='' "$unlock" --session </dev/null) || fail 'agent: unlock without terminal or display failed'
+[ "$key" = agent-session-key ] || fail "agent: --session printed '$key'"
+[ "$(cat "$FAKE_VAULT/agent-appdata")" = "$XDG_STATE_HOME/agent-vault/bw" ] || fail 'agent: bw ran outside the agent data directory'
+[ "$(stat -c %a "$agent_dir/bw-session")" = 600 ] || fail 'agent: session file is not 0600'
+[ ! -e "$dir/bw-session" ] || fail 'agent: unlock wrote the personal session file'
+rc=0; VAULT_ACCOUNT=bogus "$unlock" --check 2>/dev/null || rc=$?
+[ "$rc" = 2 ] || fail "unknown VAULT_ACCOUNT did not exit 2 (got $rc)"
+unset VAULT_ACCOUNT
+
+printf '%s\n' 'vault-unlock: bw and rbw backends, agent account, cancel hold-off, waiting, session file and lock passed'

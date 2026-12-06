@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as work:
     installed.parent.mkdir(parents=True)
     installed.symlink_to(HELPER)
     rbw = bin_dir / "rbw"
-    rbw.write_text('#!/bin/sh\n[ "$1" = unlocked ] && exit 0\n[ "$*" = "get --folder ENV local-agents" ] || exit 2\nprintf "vault-token\\n"\n')
+    rbw.write_text('#!/bin/sh\n[ "$1" = unlocked ] && exit 0\n[ "$*" = "get local-agents" ] || exit 2\nprintf "vault-token\\n"\n')
     rbw.chmod(0o755)
 
     def run(script, *args):

@@ -4,6 +4,10 @@ set -u
 
 mode=${1:-unlock}
 
+# shellcheck source=../lib/vault-account.sh
+. "${ENV_DIR:-$(dirname "$0")/..}/lib/vault-account.sh"
+vault_account_init || exit 2
+
 backend=${VAULT_BACKEND:-}
 if [ -z "$backend" ]; then
   if [ "$(uname -s)" = Linux ] && command -v bw >/dev/null 2>&1; then
@@ -17,9 +21,9 @@ if [ -z "$backend" ]; then
 fi
 
 if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ]; then
-  dir=$XDG_RUNTIME_DIR/vault
+  dir=$XDG_RUNTIME_DIR/${vault_account:+$vault_account-}vault
 else
-  dir=${TMPDIR:-/tmp}/vault-$(id -u)
+  dir=${TMPDIR:-/tmp}/${vault_account:+$vault_account-}vault-$(id -u)
 fi
 umask 077
 mkdir -p "$dir" || exit 1
@@ -85,7 +89,8 @@ if [ -t 0 ]; then
   tty=true
 else
   tty=false
-  [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || { [ "$(uname -s)" = Darwin ] && [ -z "${SSH_CONNECTION:-}" ]; } || {
+  [ -n "$vault_account" ] || [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] ||
+    { [ "$(uname -s)" = Darwin ] && [ -z "${SSH_CONNECTION:-}" ]; } || {
     say 'locked, and no terminal or display to ask in; run vault-unlock in a terminal'
     exit 2
   }
@@ -95,7 +100,9 @@ fi
 # bw prints the key and then keeps running while connected to the desktop app, so the key is taken as soon as it appears.
 bw_unlock() {
   out=$dir/unlock.$$
-  if [ "$tty" = true ]; then
+  if [ -n "$vault_account" ]; then
+    env "$no_proxy" bw --nointeraction unlock --passwordfile "$AGENT_VAULT_STATE/password" --raw </dev/null >"$out" 2>/dev/null &
+  elif [ "$tty" = true ]; then
     bw unlock --raw <&0 >"$out" &
   else
     bw unlock --raw <&0 >"$out" 2>/dev/null &
@@ -118,7 +125,7 @@ bw_unlock() {
 }
 
 unlock() {
-  if [ "$tty" = false ] && [ -n "$(find "$cancelled" -mmin -1 2>/dev/null)" ]; then
+  if [ "$tty" = false ] && [ -z "$vault_account" ] && [ -n "$(find "$cancelled" -mmin -1 2>/dev/null)" ]; then
     say 'locked; an unlock was cancelled under a minute ago, so no new prompt; run vault-unlock in a terminal to retry'
     exit 1
   fi
@@ -129,6 +136,13 @@ unlock() {
   if unlocked; then
     rm -f "$cancelled"
     finish
+  fi
+  if [ -n "$vault_account" ]; then
+    case $backend in
+      bw) say "the $vault_account account did not unlock: check $AGENT_VAULT_STATE/password, and log in once with BITWARDENCLI_APPDATA_DIR=$BITWARDENCLI_APPDATA_DIR bw login" ;;
+      *) say "the $vault_account account did not unlock: log in once with RBW_PROFILE=$RBW_PROFILE rbw login" ;;
+    esac
+    exit 1
   fi
   : >"$cancelled"
   say 'unlock failed or was cancelled; run vault-unlock to retry'

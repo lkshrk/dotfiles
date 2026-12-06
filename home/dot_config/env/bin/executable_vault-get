@@ -3,6 +3,9 @@ set -u
 
 ENV_DIR="${ENV_DIR:-$HOME/.config/env}"
 unlock="$ENV_DIR/bin/vault-unlock"
+# shellcheck source=../lib/vault-account.sh
+. "$ENV_DIR/lib/vault-account.sh"
+vault_account_init || exit 2
 
 field=password
 if [ "${1:-}" = --field ]; then

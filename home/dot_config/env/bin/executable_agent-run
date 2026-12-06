@@ -62,6 +62,7 @@ esac
 if [ "$launched" = 0 ]; then
   # shellcheck disable=SC2086
   unset $drop
+  export VAULT_ACCOUNT="${VAULT_ACCOUNT:-agent}"
   if [ "$gateway_url" = 1 ]; then
     export ANTHROPIC_BASE_URL="${LITELLM_BASE_URL:-https://api.ai.h-cloud.lan}"
     export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1

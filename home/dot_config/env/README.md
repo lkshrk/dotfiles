@@ -21,14 +21,16 @@ For each launch `agent-run`:
    `https://api.ai.h-cloud.lan`); `claude-sub` clears every gateway variable;
 2. sets `NODE_EXTRA_CA_CERTS` to the LAN CA when one is readable
    (`LAN_CA_PATH` first) and the caller has not set it;
-3. loads the client's envmap through `vault-env`; a secret the vault cannot
+3. exports `VAULT_ACCOUNT=agent` unless the caller set it, so the agent and
+   everything it starts read the agents' vault account, never the owner's;
+4. loads the client's envmap through `vault-env`; a secret the vault cannot
    provide is skipped, not fatal. Variables already set in the caller win;
-4. without `LITELLM_API`, falls back to `bin/local-agents-token` (an injected
+5. without `LITELLM_API`, falls back to `bin/local-agents-token` (an injected
    `LITELLM_API_KEY`, the private token file, or the vault item), and exports
    the key as both `LITELLM_API` and `LITELLM_API_KEY`;
-5. refuses to start Claude without `ANTHROPIC_AUTH_TOKEN`, or omp and OpenCode
+6. refuses to start Claude without `ANTHROPIC_AUTH_TOKEN`, or omp and OpenCode
    without the gateway key;
-6. runs the first `<client>` binary on `PATH` that is not `agent-run` itself
+7. runs the first `<client>` binary on `PATH` that is not `agent-run` itself
    (override with `CLAUDE_BIN`, `CODEX_BIN`, `OMP_BIN`, `OPENCODE_BIN`).
 
 `claude` and `codex` are shell functions (`functions/agents`, loaded by
@@ -155,6 +157,13 @@ such as `executable_agent-run`.
   through the Bitwarden desktop app (polkit prompt) and the session key is kept
   in `$XDG_RUNTIME_DIR/vault/bw-session` (0600); `--check`, `--session`,
   `--lock`. rbw where `bw` is missing.
+- `lib/vault-account.sh`: `VAULT_ACCOUNT=agent` switches `vault-unlock`,
+  `vault-env` and `vault-get` to the agents' account (local-agents, which sees
+  only the `agents` organization's collections). Its bw data lives in
+  `~/.local/state/agent-vault/bw`, its session in
+  `$XDG_RUNTIME_DIR/agent-vault/`, and it unlocks without a prompt from
+  `~/.local/state/agent-vault/password` (0600, placed by hand). Log it in once:
+  `BITWARDENCLI_APPDATA_DIR=~/.local/state/agent-vault/bw bw login local-agents@h-cloud.io`.
 - `bin/vault-get`: prints one item's password, username or notes.
 - `lib/vault.sh`: the `bw` item lookup `vault-env` and `vault-get` share.
 - `bin/vault-ssh-pubkeys`: writes fingerprint-named public-key selectors for

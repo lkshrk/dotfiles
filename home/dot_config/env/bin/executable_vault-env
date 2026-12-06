@@ -4,6 +4,9 @@ set -u
 ENV_DIR="${ENV_DIR:-$HOME/.config/env}"
 VAULT_ENV_STRICT="${VAULT_ENV_STRICT:-1}"
 unlock="$ENV_DIR/bin/vault-unlock"
+# shellcheck source=../lib/vault-account.sh
+. "$ENV_DIR/lib/vault-account.sh"
+vault_account_init || exit 2
 
 usage() {
   printf '%s\n' 'usage: vault-env <profile> -- <command> [args...]' >&2
