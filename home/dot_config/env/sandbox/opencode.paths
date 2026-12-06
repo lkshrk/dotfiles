@@ -1,0 +1,40 @@
+# Home and runtime paths a sandboxed OpenCode sees (bin/agent-sandbox). Everything else under $HOME and /run is absent.
+rw ~/Dev
+rw ~/knowledge
+rw ~/.local/share/opencode
+# The background service outside the sandbox would run the work unsandboxed; without its state OpenCode starts one in here.
+private ~/.local/state/opencode
+rw ~/.context-mode
+rw ~/.shiplight
+rw ~/.local/share/rtk
+# Agent-only copies: the owner's shell loads code from the real ones.
+private ~/.cache
+private ~/.npm
+copy ~/.cache/dev/playwright
+copy ~/.local/share/mise
+copy ~/.local/state/mise
+copy ~/.local/share/pnpm
+ro ~/.agents
+ro ~/.config/opencode
+ro ~/.claude/rules
+ro ~/.claude/skills
+ro ~/.local/bin
+ro ~/.config/env
+ro ~/.config/mise
+ro ~/.config/git
+ro ~/.gitconfig
+ro ~/.config/rtk
+ro ~/.local/share/certs
+ro ~/.ssh/config
+ro ~/.ssh/known_hosts
+ro ~/.local/state/agent-vault/bw
+ro ~/.local/state/agent-vault/ssh
+ro %r/agent-vault
+# The owner's SSH agent stays outside: git pushes and signs with the agents' own key.
+setenv GIT_SSH_COMMAND ssh -i ~/.local/state/agent-vault/ssh/id_ed25519 -o IdentitiesOnly=yes -o IdentityAgent=none
+setenv GIT_CONFIG_COUNT 1
+setenv GIT_CONFIG_KEY_0 user.signingkey
+setenv GIT_CONFIG_VALUE_0 ~/.local/state/agent-vault/ssh/id_ed25519
+setenv GH_CONFIG_DIR ~/.cache/agent-sandbox/gh
+setenv DOCKER_CONFIG ~/.cache/agent-sandbox/docker
+setenv HELM_REGISTRY_CONFIG ~/.cache/agent-sandbox/helm-registry.json

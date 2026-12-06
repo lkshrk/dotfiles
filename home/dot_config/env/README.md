@@ -32,7 +32,7 @@ For each launch `agent-run`:
 7. finds the first `<client>` binary on `PATH` that is not `agent-run` itself
    (override with `CLAUDE_BIN`, `CODEX_BIN`, `OPENCODE_BIN`);
 8. starts it through `bin/agent-sandbox` when `sandbox/<binary>.paths` exists
-   (the Claude clients share `sandbox/claude.paths`), so the secrets above are
+   (`claude.paths` for the Claude clients, `codex.paths`, `opencode.paths`), so the secrets above are
    loaded outside it. bubblewrap gives the client a mount namespace with the
    system directories read-only and only the home and runtime paths the file
    lists; `~/` is `$HOME`, `%r/` is `$XDG_RUNTIME_DIR`:
