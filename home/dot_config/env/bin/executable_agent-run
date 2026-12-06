@@ -136,6 +136,8 @@ if [ -r "$sandbox_profile" ]; then
       printf 'agent-run: refusing to sandbox %s as the work directory; start in a project directory\n' "$HOME" >&2
       exit 1
     fi
+    # gh's own token file is hidden in the sandbox.
+    [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] || export GH_TOKEN="${GH_TOKEN:-$GITHUB_PERSONAL_ACCESS_TOKEN}"
     exec nono run --profile "$sandbox_profile" -- "$real" "$@"
   fi
 fi

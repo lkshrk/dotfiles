@@ -4,7 +4,7 @@ set -eu
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY \
   LITELLM_API LITELLM_API_KEY LITELLM_BASE_URL GITHUB_PERSONAL_ACCESS_TOKEN HF_TOKEN NODE_EXTRA_CA_CERTS \
-  LAN_CA_PATH CLAUDE_BIN CODEX_BIN OMP_BIN OPENCODE_BIN
+  LAN_CA_PATH GH_TOKEN CLAUDE_BIN CODEX_BIN OMP_BIN OPENCODE_BIN
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
 ENV_PACKAGE_DIR="$("$repo/scripts/render-home.sh" towerr "$tmpdir/render")/.config/env"
@@ -34,7 +34,7 @@ cat > "$tmpdir/bin/agent" <<'EOF'
 printf '%s\n' "name=${0##*/}" "base=${ANTHROPIC_BASE_URL:-}" "token=${ANTHROPIC_AUTH_TOKEN:-}" \
   "discovery=${CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY:-}" "litellm=${LITELLM_API:-}" \
   "litellm_key=${LITELLM_API_KEY:-}" "github=${GITHUB_PERSONAL_ACCESS_TOKEN:-}" "hf=${HF_TOKEN:-}" \
-  "ca=${NODE_EXTRA_CA_CERTS:-}" "custom=${ANTHROPIC_CUSTOM_MODEL_OPTION:-}" "args=$*"
+  "gh_token=${GH_TOKEN:-}" "ca=${NODE_EXTRA_CA_CERTS:-}" "custom=${ANTHROPIC_CUSTOM_MODEL_OPTION:-}" "args=$*"
 EOF
 chmod +x "$env_dir/bin/local-agents-token" "$tmpdir/rbw/rbw" "$tmpdir/bin/agent"
 for name in claude codex omp opencode; do
@@ -157,6 +157,11 @@ sandboxed() {
 out=$(PATH=$with_nono sandboxed claude --model m)
 expect "$out" nono "run --profile $tmpdir/profiles/agent-claude.json -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
 expect "$out" args '--model m' 'claude in the sandbox'
+expect "$out" gh_token secret-gh-cli 'claude in the sandbox'
+out=$(PATH=$with_nono GH_TOKEN=mine sandboxed claude)
+expect "$out" gh_token mine 'inherited GH_TOKEN in the sandbox'
+out=$(PATH=$with_rbw claude)
+expect "$out" gh_token '' 'claude outside the sandbox'
 out=$(PATH=$with_nono sandboxed claude_hass x)
 expect "$out" nono "run --profile $tmpdir/profiles/agent-claude.json -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
 out=$(PATH=$with_nono sandboxed codex exec x)

@@ -23,7 +23,9 @@
       "$XDG_DATA_HOME/pnpm",
       "$XDG_DATA_HOME/rtk",
       "$HOME/.npm",
-      "$HOME/.agents"
+      "$HOME/.agents",
+      "$XDG_CONFIG_HOME/codebase-memory-mcp",
+      "$HOME/.context-mode"
     ],
     "read": [
       "$XDG_CONFIG_HOME/env",
@@ -40,7 +42,11 @@
       "$HOME/.ssh/known_hosts"
     ],
     "unix_socket": [
-      "$HOME/.bitwarden-ssh-agent.sock"
+      "$HOME/.bitwarden-ssh-agent.sock",
+      "/run/systemd/resolve/io.systemd.Resolve"
+    ],
+    "unix_socket_subtree_bind": [
+      "$XDG_CACHE_HOME/codebase-memory-mcp"
     ]
   },
   "linux": {
@@ -48,5 +54,13 @@
   },
   "network": {
     "network_profile": null
+  },
+  "environment": {
+    "set_vars": {
+      "GH_CONFIG_DIR": "$XDG_CACHE_HOME/agent-sandbox/gh",
+      "DOCKER_CONFIG": "$XDG_CACHE_HOME/agent-sandbox/docker",
+      "HELM_REGISTRY_CONFIG": "$XDG_CACHE_HOME/agent-sandbox/helm-registry.json",
+      "JUST_TEMPDIR": "/tmp"
+    }
   }
 }
