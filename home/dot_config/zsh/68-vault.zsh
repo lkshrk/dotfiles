@@ -26,8 +26,6 @@ lazy_secret() {
   return 1
 }
 
-hf_key()          { lazy_secret HF_TOKEN          hf-token; }
-context7_key()    { lazy_secret CONTEXT7_API_KEY  context7-api-key; }
 pocket_id_key()   { lazy_secret POCKET_ID_API_KEY pocket-id-api-key; }
 h_cloud_age_key() { lazy_secret SOPS_AGE_KEY      h-cloud-age-key; }
 

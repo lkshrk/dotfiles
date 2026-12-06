@@ -96,7 +96,7 @@ out=$(PATH=$with_rbw codex exec x)
 expect "$out" name codex codex
 expect "$out" litellm secret-local-agents codex
 expect "$out" github secret-gh-cli codex
-expect "$out" hf secret-hf-token codex
+expect "$out" hf '' codex
 
 out=$(PATH=$with_rbw omp run 'a b')
 expect "$out" name omp omp
