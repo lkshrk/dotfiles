@@ -139,6 +139,18 @@ if [ -r "$sandbox_profile" ]; then
     # The owner's GitHub tokens stay outside; gh's own token file is hidden in the sandbox.
     unset GH_TOKEN GITHUB_TOKEN
     [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] || export GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN"
+    if [ -n "${GHCR_TOKEN:-}" ]; then
+      # Lands in the agent-only ~/.cache that the path list mounts, where its HELM_REGISTRY_CONFIG and DOCKER_CONFIG point.
+      login=${XDG_STATE_HOME:-$HOME/.local/state}/agent-sandbox/private/.cache/agent-sandbox
+      auth=$(printf '%s' "agent:$GHCR_TOKEN" | base64 | tr -d '\n')
+      (
+        umask 077
+        mkdir -p "$login/docker"
+        printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$auth" >"$login/helm-registry.json"
+        printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$auth" >"$login/docker/config.json"
+      )
+      unset GHCR_TOKEN auth
+    fi
     exec "$ENV_DIR/bin/agent-sandbox" "$sandbox_profile" "$real" "$@"
   fi
 fi

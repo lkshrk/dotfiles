@@ -77,11 +77,18 @@ while IFS= read -r line || [ -n "$line" ]; do
       covers "$path"
       set -- "$@" --bind "$dir" "$path"
       ;;
-    'overlay '*)
-      path=$(expand "${line#overlay }")
-      dir=$state/overlay/$(slug "$path")
-      mkdir -p "$dir/upper" "$dir/work" "$path"
-      set -- "$@" --overlay-src "$path" --overlay "$dir/upper" "$dir/work" "$path"
+    'copy '*)
+      path=$(expand "${line#copy }")
+      dir=$state/private/$(slug "$path")
+      if [ ! -d "$dir" ]; then
+        mkdir -p "${dir%/*}"
+        rm -rf "$dir.seed.$$"
+        if [ -d "$path" ]; then cp -a --reflink=auto "$path" "$dir.seed.$$"; else mkdir "$dir.seed.$$"; fi
+        # A second sandbox starting at the same time may have seeded it first.
+        mv -T "$dir.seed.$$" "$dir" 2>/dev/null || rm -rf "$dir.seed.$$"
+      fi
+      covers "$path"
+      set -- "$@" --bind "$dir" "$path"
       ;;
     'setenv '*' '*)
       rest=${line#setenv }

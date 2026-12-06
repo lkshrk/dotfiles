@@ -10,10 +10,10 @@ rw ~/.local/share/rtk
 # Agent-only copies: the owner's shell loads code from the real ones.
 private ~/.cache
 private ~/.npm
-overlay ~/.local/share/mise
-overlay ~/.local/state/mise
-overlay ~/.local/share/claude
-overlay ~/.local/share/pnpm
+copy ~/.local/share/mise
+copy ~/.local/state/mise
+copy ~/.local/share/claude
+copy ~/.local/share/pnpm
 ro ~/.agents
 ro ~/.local/bin
 ro ~/.config/env

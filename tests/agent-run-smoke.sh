@@ -10,7 +10,7 @@ trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
 ENV_PACKAGE_DIR="$("$repo/scripts/render-home.sh" towerr "$tmpdir/render")/.config/env"
 mkdir -p "$tmpdir/env/bin" "$tmpdir/bin" "$tmpdir/rbw" "$tmpdir/shim" "$tmpdir/sys"
 # A PATH without a real bw or rbw, so no test can read the vault.
-for tool in sh sed readlink tr cat uname dirname env mkdir id find grep; do
+for tool in sh sed readlink tr cat uname dirname env mkdir id find grep base64 cp mv rm; do
   ln -s "$(command -v "$tool")" "$tmpdir/sys/$tool"
 done
 env_dir=$tmpdir/env
@@ -36,7 +36,7 @@ cat > "$tmpdir/bin/agent" <<'EOF'
 printf '%s\n' "name=${0##*/}" "base=${ANTHROPIC_BASE_URL:-}" "token=${ANTHROPIC_AUTH_TOKEN:-}" \
   "discovery=${CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY:-}" "litellm=${LITELLM_API:-}" \
   "litellm_key=${LITELLM_API_KEY:-}" "github=${GITHUB_PERSONAL_ACCESS_TOKEN:-}" "hf=${HF_TOKEN:-}" \
-  "gh_token=${GH_TOKEN:-}" "ca=${NODE_EXTRA_CA_CERTS:-}" "custom=${ANTHROPIC_CUSTOM_MODEL_OPTION:-}" "args=$*"
+  "gh_token=${GH_TOKEN:-}" "ghcr=${GHCR_TOKEN:-}" "ca=${NODE_EXTRA_CA_CERTS:-}" "custom=${ANTHROPIC_CUSTOM_MODEL_OPTION:-}" "args=$*"
 EOF
 chmod +x "$env_dir/bin/local-agents-token" "$tmpdir/rbw/rbw" "$tmpdir/bin/agent"
 for name in claude codex omp opencode; do
@@ -138,12 +138,13 @@ expect "$out" ca "$tmpdir/ca.pem" 'LAN CA'
 out=$(PATH=$with_rbw NODE_EXTRA_CA_CERTS=/inherited.pem LAN_CA_PATH="$tmpdir/ca.pem" codex)
 expect "$out" ca /inherited.pem 'inherited CA'
 
-mkdir -p "$tmpdir/bwrap" "$tmpdir/profiles" "$tmpdir/home/proj/w" "$tmpdir/home/.config" "$tmpdir/home/Dev/x"
+mkdir -p "$tmpdir/bwrap" "$tmpdir/profiles" "$tmpdir/home/proj/w" "$tmpdir/home/.config" "$tmpdir/home/Dev/x" "$tmpdir/home/.local/share/mise/shims"
+echo owner > "$tmpdir/home/.local/share/mise/shims/tool"
 sbx_home=$tmpdir/home
 sbx_state=$sbx_home/.local/state/agent-sandbox
 write_profile() {
   printf '%s\n' '# comment' 'rw ~/proj' 'ro ~/.config/env' 'ro %r/agent-vault' 'private ~/.cache' \
-    'overlay ~/.local/share/mise' 'setenv FOO bar baz' 'unsetenv EXTRA' "$@" > "$tmpdir/profiles/claude.paths"
+    'copy ~/.local/share/mise' 'setenv FOO bar baz' 'unsetenv EXTRA' "$@" > "$tmpdir/profiles/claude.paths"
 }
 write_profile
 cat > "$tmpdir/bwrap/bwrap" <<'EOF'
@@ -190,7 +191,7 @@ has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " "$label"
 has "$out" "--ro-bind-try $sbx_home/.config/env $sbx_home/.config/env " "$label"
 has "$out" "--ro-bind-try $tmpdir/rt/agent-vault $tmpdir/rt/agent-vault " "$label"
 has "$out" "--bind $sbx_state/private/.cache $sbx_home/.cache " "$label"
-has "$out" "--overlay-src $sbx_home/.local/share/mise --overlay $sbx_state/overlay/.local_share_mise/upper $sbx_state/overlay/.local_share_mise/work $sbx_home/.local/share/mise " "$label"
+has "$out" "--bind $sbx_state/private/.local_share_mise $sbx_home/.local/share/mise " "$label"
 has "$out" '--setenv FOO bar baz ' "$label"
 has "$out" '--unsetenv EXTRA ' "$label"
 for var in BW_SESSION SSH_AUTH_SOCK DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS; do
@@ -201,9 +202,20 @@ has "$out" " --remount-ro $sbx_home --chdir $sbx_home/proj/w -- $tmpdir/bin/clau
 case $(field "$out" bwrap) in
   *"--bind $sbx_home/proj/w "*) fail 'the work directory got its own bind' ;;
 esac
-[ -d "$sbx_state/private/.cache" ] && [ -d "$sbx_state/overlay/.local_share_mise/work" ] || fail 'private and overlay directories were not created'
+[ -d "$sbx_state/private/.cache" ] || fail 'the private directory was not created'
+[ "$(cat "$sbx_state/private/.local_share_mise/shims/tool")" = owner ] || fail 'the copy was not seeded from the owner directory'
+echo agent > "$sbx_state/private/.local_share_mise/shims/tool"
+echo newer > "$sbx_home/.local/share/mise/shims/tool"
+PATH=$with_bwrap sandboxed claude >/dev/null
+[ "$(cat "$sbx_state/private/.local_share_mise/shims/tool")" = agent ] || fail 'a later launch overwrote the agent copy'
 expect "$out" args '--model m' "$label"
 expect "$out" gh_token secret-gh-cli "$label"
+login=$sbx_state/private/.cache/agent-sandbox
+want=$(printf '%s' 'agent:secret-ghcr-read-packages' | base64 | tr -d '\n')
+for file in "$login/helm-registry.json" "$login/docker/config.json"; do
+  grep -qF "\"ghcr.io\":{\"auth\":\"$want\"}" "$file" || fail "$file lacks the ghcr login"
+done
+expect "$out" ghcr '' "$label"
 out=$(PATH=$with_bwrap GH_TOKEN=mine sandboxed claude)
 expect "$out" gh_token secret-gh-cli 'the owner GH_TOKEN stays outside the sandbox'
 out=$(PATH=$with_rbw claude)

@@ -38,10 +38,10 @@ For each launch `agent-run`:
    system directories read-only and only the home and runtime paths the file
    lists; `~/` is `$HOME`, `%r/` is `$XDG_RUNTIME_DIR`:
    - `rw` and `ro` bind the path;
-   - `private` puts an agent-only directory there and `overlay` keeps the
-     agent's writes in an agent-only layer (both under
-     `~/.local/state/agent-sandbox`), for paths the owner's shell loads code
-     from;
+   - `private` puts an empty agent-only directory there and `copy` one seeded
+     once from the owner's directory (both under
+     `~/.local/state/agent-sandbox/private`), for paths the owner's shell
+     loads code from; delete a copy to seed it again;
    - `setenv NAME VALUE` and `unsetenv NAME` change the client's environment.
 
    The rest of `$HOME` is an empty read-only tmpfs, `/run` and `/tmp` are
