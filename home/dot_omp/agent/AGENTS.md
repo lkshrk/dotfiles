@@ -7,15 +7,16 @@
 - Keep Context Mode local for large-output processing and indexed retrieval; it complements the gateway rather than replacing it.
 - Gateway authentication comes from the `LITELLM_API` environment variable set by the launcher. Never print it or store it in configuration, logs, or notes.
 
-# h-cloud cluster: kubectl, flux, talosctl
+# h-cloud cluster: through the MCP servers, not kubectl
 
-Cluster access needs no credentials from the user. `~/Dev/h-cloud/scripts/cluster-auth.sh` decrypts the Talos CA (sops, age key from the vault) and writes a short-lived kubeconfig and talosconfig into `$XDG_RUNTIME_DIR/h-cloud` (tmpfs). `~/.kube/config` has no h-cloud context.
+Agents have no cluster credentials: `cluster-auth.sh` needs the user's age key, which the agents' vault account doesn't hold. Read the cluster through the `litellm-tools` MCP servers instead; don't run `kubectl`, `flux`, `helm`, `talosctl` or `k9s` against h-cloud, and don't look for a kubeconfig, talosconfig or age key.
 
-- In zsh, `kubectl`, `flux`, `helm`, `helmfile`, `talosctl` and `k9s` are wrapped and authenticate on their own. Just run them.
-- If a call prints "h-cloud: no cluster credentials" or falls back to `localhost:8080`, authenticate in the same command: `eval "$(~/Dev/h-cloud/scripts/cluster-auth.sh env)" && kubectl …`. Every tool call is a fresh shell, so the exports don't carry over.
-- If the script fails because the vault is locked, ask the user to run `~/.config/env/bin/vault-unlock`. Don't look for the age key or a kubeconfig elsewhere, and don't ask for one.
-- Never print, copy or commit the kubeconfig, talosconfig, age key or Secret values (`get secret -o yaml`, `.data`).
-- Read freely: `get`, `describe`, `logs`, `events`, `flux get`. Changes go through Git in `~/Dev/h-cloud`: Flux applies them on its interval and Stakater Reloader restarts pods whose ConfigMaps or Secrets changed, so wait for that instead of running `flux reconcile` or restarting pods. Mutate the cluster directly (`apply`, `edit`, `delete`, `scale`, `rollout restart`, `exec`) only when the user asks.
+- `flux-*`: Kubernetes and Flux reads, all namespaces: `get_kubernetes_resources`, `get_kubernetes_logs`, `get_kubernetes_events`, `trace_kubernetes_resource`, `get_flux_instance`, `diff_kubernetes_manifest`, `get_kubernetes_metrics`.
+- `prometheus-*` for metrics, alerts and rules; `victorialogs-*` for logs past the pod's lifetime; `talos-*` for node state (`talos_get`, `talos_logs`, `talos_dmesg`).
+- `flux_write-*` (reconcile, suspend, resume): only when the user asks, or as a sweep's health gate after a merge.
+- Never print or copy Secret values.
+- Changes go through Git in `~/Dev/h-cloud`: Flux applies them on its interval and Stakater Reloader restarts pods whose ConfigMaps or Secrets changed, so wait for that. Anything the MCP servers can't do (`apply`, `delete`, `scale`, `exec`, `rollout restart`, Talos changes) goes to the user as the exact command.
+- If those tools are missing from the session, say so and stop; the user restarts the session or checks the gateway key.
 
 # Vault secrets: vault-get and vault-env
 
