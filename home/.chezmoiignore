@@ -8,9 +8,7 @@ Library
 .claude
 .codex
 .config/opencode
-.local/bin/omp
 .local/bin/opencode
-.omp
 {{- end }}
 {{- if not (has "audio" $groups) }}
 .config/omarchy/plugins/gigasolo.omavoice

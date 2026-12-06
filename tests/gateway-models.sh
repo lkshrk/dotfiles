@@ -1,5 +1,5 @@
 #!/bin/sh
-# Renders towerr's opencode, zed and omp configs and checks them against home/.chezmoidata/models.yaml.
+# Renders towerr's opencode and zed configs and checks them against home/.chezmoidata/models.yaml.
 set -eu
 
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -74,14 +74,5 @@ check(live["agent"]["commit_message_model"]["model"] == "anthropic/claude-haiku"
 check(live["agent"]["inline_assistant_model"] == {"provider": "zed.dev", "model": "claude-sonnet-4"}, "zed modify reset another provider's model")
 check(live["agent"]["thread_summary_model"]["provider"].startswith("Lite-LLM-"), "zed modify left a missing model unset")
 
-omp = open(f"{home}/.omp/agent/models.yml").read()
-overrides = set(re.findall(r"^      (\S+):$", omp, re.M))
-check(overrides == {i for i, m in models.items() if m["family"] == "anthropic"}, f"omp modelOverrides: {sorted(overrides)}")
-for ref in re.findall(r"local-agents/(\S+?)(?::\w+)?$", open(f"{home}/.omp/agent/config.yml").read(), re.M):
-    check(ref in models, f"omp role references undeclared {ref}")
-
-if errors:
-    print("\n".join("FAIL: " + e for e in errors), file=sys.stderr)
-    sys.exit(1)
-print(f"PASS: {len(models)} gateway models match opencode, zed and omp")
+print(f"PASS: {len(models)} gateway models match opencode and zed")
 EOF

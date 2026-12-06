@@ -196,10 +196,9 @@ local packages like `ai-plugins`). To bump, run `scripts/update.sh --bump-apm`
 in `~/Dev/dotfiles`: it sets each pin to its upstream's `HEAD`, installs, and
 leaves the manifest for you to review and commit; to bump one dependency, edit
 its `ref:` by hand. Local `path:` dependencies cannot be pinned. APM is the patched build from
-`lkshrk/apm` (branch `lk`: omp target, MCP secrets stay references), pinned by
+`lkshrk/apm` (branch `lk`: MCP secrets stay references), pinned by
 version and sha256 in `home/.chezmoiscripts/run_onchange_after_50-apm.sh.tmpl`.
-The `codex` target deploys shared skills into `~/.agents/skills`, which OMP also
-discovers.
+The `codex` target deploys shared skills into `~/.agents/skills`.
 
 - `lkshrk/useful-skills` supplies the `linear-*`, `wow-*`, `upgrade-deps`,
   `project-tool-allowlist`, `ai-context-generator` and other personal skills.
@@ -208,18 +207,12 @@ discovers.
 - `apm/wiki-hooks` is a Claude plugin with obsidian-wiki's PreCompact hook,
   changed to point at `~/knowledge` instead of `/wiki-capture`. The other
   obsidian-wiki hooks (session recap, Stop capture, prompt recall) are left out.
-- `apm/omp-skills` vendors `i-have-adhd` unchanged from
-  ayghri/i-have-adhd at `1ecea1993b7fce257ffbd686c070948b5e07eda6`, including
-  its license and manual-invocation metadata but no always-on hooks. Codex gets
-  the superpowers skills from its own `superpowers@openai-curated` plugin.
+- Codex gets the superpowers skills from its own `superpowers@openai-curated`
+  plugin.
 
-In OMP, invoke `/skill:<name>`; for example `/skill:upgrade-deps` or
-`/skill:i-have-adhd`. The latter is manual-only and intentionally absent from
-the model's automatic skill list. Start a new OMP session after syncing.
-
-For MCP, the host enables `claude`, `codex`, `omp`, and `opencode`. Per-server
+For MCP, the host enables `claude`, `codex` and `opencode`. Per-server
 `targets` keep `codebase-memory-mcp`, `openaiDeveloperDocs`, and `shiplight` on
-Claude/Codex. `litellm-tools` goes to Claude, Codex and omp with the header
+Claude/Codex. `litellm-tools` goes to Claude and Codex with the header
 `x-litellm-api-key: ${LITELLM_API}`: a reference, never the value, supplied at
 launch by `agent-run`. context-mode is installed as native Claude and Codex
 plugins, not through APM, because it rewrites its own config.
@@ -231,17 +224,7 @@ target and is declared in the dotfile-managed `opencode.jsonc` with a
 `{env:LITELLM_API_KEY}` header. See
 [env](home/dot_config/env/README.md) for the wrapper and provider layout.
 
-Do not dotfile-manage `~/.omp/agent/mcp.json` or the deployed shared skills.
-APM owns their deployment; omp keeps its local enable/disable controls and
-per-server instruction preferences. Changing an existing unmanaged connection
-requires explicit resolution before APM can adopt it.
-
-Generic omp extensions and portable command hooks are APM-owned runtime output.
-Native package extensions require explicit `extensions` approval and can use
-omp's native ExtensionAPI. Portable hooks deliberately support only the shared
-command-event contract; unsupported lifecycle and native tool shapes fail before
-deployment. Do not add generated `.omp/extensions/`, `.omp/hooks.json`, or
-`.omp/apm-hooks-runtime.json` to dots.
+Do not dotfile-manage the deployed shared skills; APM owns their deployment.
 
 Polly's `investigate`, `cross-review`, and `fanout` bundle is not deployed here:
 it requires the Omnigent server's orchestration tools.
@@ -251,7 +234,7 @@ adding dependencies inside a local package, the first `apm install -g` can
 refresh that manifest without installing its new children; a second run
 resolves the refreshed graph. Its dry-run compares only root dependencies
 against the lock and can incorrectly report transitive packages as removals.
-Verify the applied dependency graph and OMP skill discovery, not just exit status.
+Verify the applied dependency graph, not just exit status.
 
 ## Layout
 
@@ -269,7 +252,7 @@ templates/obs/            # OBS scenes, applied by obs-config
 scripts/                  # update.sh, render-home.sh, migrate-to-chezmoi.sh, check-agent-paths.py
 tests/                    # standalone tests; pre-push runs them (see Tests)
 types/                    # Lua type stubs for the Hammerspoon and Omarchy configs
-apm/                      # APM manifests: ai-plugins (agent dependencies), omp-skills (vendored skill)
+apm/                      # APM manifests: ai-plugins (agent dependencies), wiki-hooks (Claude plugin)
 .chezmoiroot              # "home": chezmoi's source state
 home/                     # files chezmoi writes into $HOME
   .chezmoidata/hosts.yaml # hosts and their groups

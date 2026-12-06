@@ -1,4 +1,4 @@
-# Claude's installer owns ~/.local/bin/claude, so claude and codex route here; omp and opencode use ~/.local/bin symlinks.
+# Claude's installer owns ~/.local/bin/claude, so claude and codex route here; opencode uses a ~/.local/bin symlink.
 agent_run() { "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$@"; }
 
 claude() { agent_run claude "$@"; }

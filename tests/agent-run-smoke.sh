@@ -4,7 +4,7 @@ set -eu
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY \
   LITELLM_API LITELLM_API_KEY LITELLM_BASE_URL GITHUB_PERSONAL_ACCESS_TOKEN HF_TOKEN NODE_EXTRA_CA_CERTS \
-  LAN_CA_PATH GH_TOKEN CLAUDE_BIN CODEX_BIN OMP_BIN OPENCODE_BIN
+  LAN_CA_PATH GH_TOKEN CLAUDE_BIN CODEX_BIN OPENCODE_BIN OPENCODE_BIN
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
 ENV_PACKAGE_DIR="$("$repo/scripts/render-home.sh" towerr "$tmpdir/render")/.config/env"
@@ -39,10 +39,9 @@ printf '%s\n' "name=${0##*/}" "base=${ANTHROPIC_BASE_URL:-}" "token=${ANTHROPIC_
   "gh_token=${GH_TOKEN:-}" "ghcr=${GHCR_TOKEN:-}" "ca=${NODE_EXTRA_CA_CERTS:-}" "custom=${ANTHROPIC_CUSTOM_MODEL_OPTION:-}" "args=$*"
 EOF
 chmod +x "$env_dir/bin/local-agents-token" "$tmpdir/rbw/rbw" "$tmpdir/bin/agent"
-for name in claude codex omp opencode; do
+for name in claude codex opencode; do
   ln -s agent "$tmpdir/bin/$name"
 done
-ln -s "$env_dir/bin/agent-run" "$tmpdir/shim/omp"
 ln -s "$env_dir/bin/agent-run" "$tmpdir/shim/opencode"
 mkdir "$tmpdir/rel"
 ln -s ../env/bin/agent-run "$tmpdir/rel/opencode"
@@ -102,18 +101,18 @@ expect "$out" litellm secret-local-agents codex
 expect "$out" github secret-gh-cli codex
 expect "$out" hf '' codex
 
-out=$(PATH=$with_rbw omp run 'a b')
-expect "$out" name omp omp
-expect "$out" litellm_key secret-local-agents omp
-expect "$out" github secret-gh-cli omp
-expect "$out" args 'run a b' omp
+out=$(PATH=$with_rbw opencode run 'a b')
+expect "$out" name opencode opencode
+expect "$out" litellm_key secret-local-agents opencode
+expect "$out" github secret-gh-cli opencode
+expect "$out" args 'run a b' opencode
 out=$(PATH=$with_rbw oc --version)
 expect "$out" name opencode oc
 expect "$out" litellm_key secret-local-agents oc
 
-out=$(PATH=$without_rbw omp)
-expect "$out" litellm_key token-file 'omp without rbw'
-expect "$out" github '' 'omp without rbw'
+out=$(PATH=$without_rbw opencode)
+expect "$out" litellm_key token-file 'opencode without rbw'
+expect "$out" github '' 'opencode without rbw'
 out=$(PATH=$without_rbw claude)
 expect "$out" token token-file 'claude without rbw'
 if PATH=$without_rbw claude_hass >/dev/null 2>&1; then fail 'claude-hass fell back to the local-agents token'; fi
@@ -128,7 +127,7 @@ for bad in nope ''; do
 done
 
 printf '#!/bin/sh\nexit 1\n' > "$env_dir/bin/local-agents-token"
-if PATH=$without_rbw omp >/dev/null 2>&1; then fail 'omp launched without a gateway key'; fi
+if PATH=$without_rbw opencode >/dev/null 2>&1; then fail 'opencode launched without a gateway key'; fi
 out=$(PATH=$without_rbw codex)
 expect "$out" litellm '' 'codex without any key'
 
@@ -262,13 +261,13 @@ has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " 'a profile with CRLF and 
 has "$out" '--unsetenv EXTRA ' 'a profile with CRLF and trailing blanks'
 write_profile
 
-out=$(PATH=$with_rbw OMP_BIN="$tmpdir/bin/codex" omp)
-expect "$out" name codex 'OMP_BIN override'
-rm "$tmpdir/bin/omp"
+out=$(PATH=$with_rbw OPENCODE_BIN="$tmpdir/bin/codex" opencode)
+expect "$out" name codex 'OPENCODE_BIN override'
+rm "$tmpdir/bin/opencode"
 set +e
-PATH=$with_rbw omp >/dev/null 2>&1
+PATH=$with_rbw opencode >/dev/null 2>&1
 status=$?
 set -e
-[ "$status" = 127 ] || fail "missing omp binary exited $status, want 127"
+[ "$status" = 127 ] || fail "missing opencode binary exited $status, want 127"
 
 printf '%s\n' 'agent-run: profiles, gateway fallback, isolation, CA, binary lookup, sandbox wrap and argument checks passed'

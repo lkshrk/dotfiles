@@ -31,7 +31,7 @@ fi
 
 agent=$(omarchy-default-agent 2>/dev/null) || agent=
 case $agent in
-  claude | codex | omp | opencode) ;;
+  claude | codex | opencode) ;;
   *) exec /usr/bin/omarchy-agent "$@" ;;
 esac
 

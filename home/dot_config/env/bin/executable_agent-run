@@ -5,7 +5,7 @@ set -eu
 ENV_DIR="${ENV_DIR:-$HOME/.config/env}"
 
 usage() {
-  printf '%s\n' 'usage: agent-run <claude|claude-hass|claude-sub|codex|omp|opencode> [args...]' >&2
+  printf '%s\n' 'usage: agent-run <claude|claude-hass|claude-sub|codex|opencode> [args...]' >&2
   exit 2
 }
 
@@ -54,7 +54,7 @@ case $client in
       ANTHROPIC_CUSTOM_MODEL_OPTION ANTHROPIC_CUSTOM_MODEL_OPTION_NAME ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION'
     ;;
   codex) bin=codex ;;
-  omp | opencode) bin=$client require=LITELLM_API ;;
+  opencode) bin=opencode require=LITELLM_API ;;
   *) usage ;;
 esac
 

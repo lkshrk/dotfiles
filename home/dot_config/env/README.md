@@ -12,7 +12,6 @@ Every AI agent CLI starts through `bin/agent-run <client>`:
 | `claude_hass`, `cc-hass` | `claude-hass` | `secrets/claude-hass.envmap` | Home Assistant gateway key |
 | `claude_sub`, `ccs` | `claude-sub` | `secrets/claude-sub.envmap` | Anthropic subscription, no gateway |
 | `codex` | `codex` | `secrets/codex.envmap` | |
-| `omp` | `omp` | `secrets/omp.envmap` | via `~/.local/bin/omp` |
 | `opencode`, `oc` | `opencode` | `secrets/opencode.envmap` | via `~/.local/bin/opencode` |
 
 For each launch `agent-run`:
@@ -28,10 +27,10 @@ For each launch `agent-run`:
 5. without `LITELLM_API`, falls back to `bin/local-agents-token` (an injected
    `LITELLM_API_KEY`, the private token file, or the vault item), and exports
    the key as both `LITELLM_API` and `LITELLM_API_KEY`;
-6. refuses to start Claude without `ANTHROPIC_AUTH_TOKEN`, or omp and OpenCode
-   without the gateway key;
+6. refuses to start Claude without `ANTHROPIC_AUTH_TOKEN`, or OpenCode without
+   the gateway key;
 7. finds the first `<client>` binary on `PATH` that is not `agent-run` itself
-   (override with `CLAUDE_BIN`, `CODEX_BIN`, `OMP_BIN`, `OPENCODE_BIN`);
+   (override with `CLAUDE_BIN`, `CODEX_BIN`, `OPENCODE_BIN`);
 8. starts it through `bin/agent-sandbox` when `sandbox/<binary>.paths` exists
    (the Claude clients share `sandbox/claude.paths`), so the secrets above are
    loaded outside it. bubblewrap gives the client a mount namespace with the
@@ -53,12 +52,10 @@ For each launch `agent-run`:
    stops the launch; `AGENT_SANDBOX=0` skips the sandbox with a warning.
 
 `claude` and `codex` are shell functions (`functions/agents`, loaded by
-`profile.sh`) because Claude's own installer owns `~/.local/bin/claude`. omp
-and OpenCode are reached through symlinks, so launches outside zsh get their
-secrets too:
+`profile.sh`) because Claude's own installer owns `~/.local/bin/claude`. OpenCode
+is reached through a symlink, so launches outside zsh get their secrets too:
 
 ```sh
-ln -sf ~/.config/env/bin/agent-run ~/.local/bin/omp
 ln -sf ~/.config/env/bin/agent-run ~/.local/bin/opencode
 ```
 
@@ -71,40 +68,12 @@ described below.
 Codex uses the LiteLLM Responses provider with its existing Astra default.
 Its native token command calls `bin/local-agents-token`.
 
-`~/.omp/agent/models.yml` discovers LiteLLM models under `local-agents`:
-Claude uses Anthropic Messages, GPT uses OpenAI Responses, and other chat
-models use OpenAI Chat Completions; the Anthropic overrides are generated from
-`home/.chezmoidata/models.yaml`. For example:
-`omp --model local-agents/anthropic/claude-opus`.
-
-OMP's local essentials live in `~/.omp/agent/config.yml`, separately from
-provider definitions in `models.yml`: `default` uses
-`local-agents/anthropic/claude-sonnet:high` and `slow` uses
-`local-agents/anthropic/claude-opus:high`. `plan` follows `@slow`, `task` follows
-`@default`, and `commit` follows `@smol`. Bundled agent definitions remain
-unchanged; shared skills load from `~/.agents/skills`.
-Their sources (APM) and invocation syntax are documented under
+APM generates each client's MCP configuration from the tracked
+`apm/ai-plugins/apm.yml` declarations. The `litellm-tools` gateway exposes
+Linear, Context7, and SearXNG. Every client gets the `x-litellm-api-key` header
+as the reference `${LITELLM_API}`, never the value: `agent-run` supplies it
+from the client's envmap in `secrets/`. Skill sources are documented under
 [Agent skills](../../../../README.md#agent-skills).
-
-APM generates the untracked `~/.omp/agent/mcp.json` from the tracked
-`apm/ai-plugins/apm.yml` declarations. It writes the `litellm-tools` HTTP
-gateway with `instructions: false`. The gateway exposes Linear, Context7, and
-SearXNG. Every client gets the `x-litellm-api-key` header as the reference
-`${LITELLM_API}`, never the value: `agent-run` supplies it from the client's
-envmap in `secrets/`.
-
-`~/.omp/agent/AGENTS.md` supplies tool-routing and credential-handling
-guidance. Other clients' MCP configurations are not imported wholesale.
-Run `/mcp reload` in an existing session after changing MCP configuration;
-start a new session to load changed user instructions. chezmoi manages only
-`config.yml`, `models.yml`, and `AGENTS.md` under `~/.omp/agent`.
-MCP remains APM-owned; generated hooks/extensions, credentials, sessions and
-runtime databases are excluded from dotfile tracking.
-
-The `omp` dots entry declares `config.yml`, `models.yml`, and `AGENTS.md` only.
-It remains local-only until an explicit dots adoption/sync action; it never
-tracks APM-generated MCP, extension, hook, credential, session, or database
-state.
 
 OpenCode has no subscription escape hatch: OpenCode holds no subscription credentials here, and the tracked
 config allows only the `local-agents` provider.
@@ -116,11 +85,11 @@ another. APM owns `~/.config/opencode/opencode.json` (MCP only, currently
 Claude models use `@opencode/ai/providers/anthropic`, GPT models
 `openai/responses`, and the rest `openai-compatible` chat. The default is
 `local-agents/anthropic/claude-sonnet#high` and session titles use
-`local-agents/anthropic/claude-sonnet`, matching omp's `config.yml`. A
+`local-agents/anthropic/claude-sonnet`. A
 `policies` block denies every other provider. OpenCode does not discover
 gateway models: add one to `home/.chezmoidata/models.yaml` (gateway id, family
 and the limits from LiteLLM's `/model/info`) and chezmoi renders it into
-OpenCode, Zed and omp; `tests/gateway-models.sh` checks they agree.
+OpenCode and Zed; `tests/gateway-models.sh` checks they agree.
 
 APM's OpenCode adapter drops `headersHelper`, so `litellm-tools` is excluded
 from the `opencode` APM target. `opencode.jsonc` declares it instead, with

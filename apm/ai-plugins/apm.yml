@@ -56,9 +56,6 @@ dependencies:
   - git: Ar9av/obsidian-wiki
     ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
     path: skills/wiki-update
-  - path: ~/Dev/dotfiles/apm/omp-skills
-    targets:
-    - codex
   - path: ~/Dev/dotfiles/apm/wiki-hooks
     targets:
     - claude
@@ -87,7 +84,7 @@ dependencies:
     transport: stdio
     command: codebase-memory-mcp
   - name: litellm-tools
-    targets: [claude, codex, omp]
+    targets: [claude, codex]
     registry: false
     transport: http
     url: https://api.ai.h-cloud.lan/mcp/
