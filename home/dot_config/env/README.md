@@ -35,13 +35,22 @@ For each launch `agent-run`:
 8. starts it through `bin/agent-sandbox` when `sandbox/<binary>.paths` exists
    (the Claude clients share `sandbox/claude.paths`), so the secrets above are
    loaded outside it. bubblewrap gives the client a mount namespace with the
-   system directories read-only, `/tmp`, the work directory, and only the home
-   and runtime paths the file lists (`rw`, `ro`, `setenv`, `unsetenv` lines; `~/` is
-   `$HOME`, `%r/` is `$XDG_RUNTIME_DIR`). The rest of `$HOME` is an empty
-   read-only tmpfs, `/run` is empty, and other processes are not visible. A
-   client without a file runs unsandboxed. With a file, a missing `bwrap` or
-   `$HOME` as the work directory stops the launch; `AGENT_SANDBOX=0` skips the
-   sandbox with a warning.
+   system directories read-only and only the home and runtime paths the file
+   lists; `~/` is `$HOME`, `%r/` is `$XDG_RUNTIME_DIR`:
+   - `rw` and `ro` bind the path;
+   - `private` puts an agent-only directory there and `overlay` keeps the
+     agent's writes in an agent-only layer (both under
+     `~/.local/state/agent-sandbox`), for paths the owner's shell loads code
+     from;
+   - `setenv NAME VALUE` and `unsetenv NAME` change the client's environment.
+
+   The rest of `$HOME` is an empty read-only tmpfs, `/run` and `/tmp` are
+   empty except `/tmp/agent` (shared with the host, for handing files over),
+   other processes are not visible, and the desktop, SSH agent and vault
+   session variables are removed. The work directory must lie under an `rw`
+   or `private` path. A client without a file runs unsandboxed. With a file,
+   a missing `bwrap`, another vault account or an unlisted work directory
+   stops the launch; `AGENT_SANDBOX=0` skips the sandbox with a warning.
 
 `claude` and `codex` are shell functions (`functions/agents`, loaded by
 `profile.sh`) because Claude's own installer owns `~/.local/bin/claude`. omp

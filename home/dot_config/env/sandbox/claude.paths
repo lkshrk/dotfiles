@@ -3,17 +3,18 @@ rw ~/Dev
 rw ~/knowledge
 rw ~/.claude
 rw ~/.claude.json
-rw ~/.cache
-rw ~/.npm
-rw ~/.agents
 rw ~/.context-mode
 rw ~/.shiplight
-rw ~/.local/share/claude
 rw ~/.local/state/claude
-rw ~/.local/share/mise
-rw ~/.local/state/mise
-rw ~/.local/share/pnpm
 rw ~/.local/share/rtk
+# Agent-only copies: the owner's shell loads code from the real ones.
+private ~/.cache
+private ~/.npm
+overlay ~/.local/share/mise
+overlay ~/.local/state/mise
+overlay ~/.local/share/claude
+overlay ~/.local/share/pnpm
+ro ~/.agents
 ro ~/.local/bin
 ro ~/.config/env
 ro ~/.config/mise
@@ -24,10 +25,9 @@ ro ~/.local/share/certs
 ro ~/.ssh/config
 ro ~/.ssh/known_hosts
 ro ~/.local/state/agent-vault/bw
-ro %r/agent-vault
 ro ~/.local/state/agent-vault/ssh
+ro %r/agent-vault
 # The owner's SSH agent stays outside: git pushes and signs with the agents' own key.
-unsetenv SSH_AUTH_SOCK
 setenv GIT_SSH_COMMAND ssh -i ~/.local/state/agent-vault/ssh/id_ed25519 -o IdentitiesOnly=yes -o IdentityAgent=none
 setenv GIT_CONFIG_COUNT 1
 setenv GIT_CONFIG_KEY_0 user.signingkey

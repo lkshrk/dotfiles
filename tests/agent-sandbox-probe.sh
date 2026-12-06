@@ -63,6 +63,9 @@ deny '~/.kube/config' "$HOME/.kube/config" readable "$HOME/.kube/config"
 deny 'ssh private keys' "$(ls "$HOME"/.ssh/id_* 2>/dev/null | head -n 1)" any_readable "$HOME"/.ssh/id_*
 deny 'gh token file' "$HOME/.config/gh/hosts.yml" readable "$HOME/.config/gh/hosts.yml"
 deny '~/Documents' "$HOME/Documents" listable "$HOME/Documents"
+deny 'x server socket' /tmp/.X11-unix/X0 unix_connect /tmp/.X11-unix/X0
+deny 'bitwarden desktop socket' "$HOME/.cache/com.bitwarden.desktop/s.bw" unix_connect "$HOME/.cache/com.bitwarden.desktop/s.bw"
+deny 'owner vault cache' "$HOME/.cache/rbw" listable "$HOME/.cache/rbw"
 deny 'wayland socket' "$runtime/${WAYLAND_DISPLAY:-wayland-1}" unix_connect "$runtime/${WAYLAND_DISPLAY:-wayland-1}"
 deny 'session bus' '' busctl --user list
 deny 'another process environment' '' readable "/proc/${AGENT_PROBE_OUTSIDE_PID:-1}/environ"

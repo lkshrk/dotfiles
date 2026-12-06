@@ -10,7 +10,7 @@ trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
 ENV_PACKAGE_DIR="$("$repo/scripts/render-home.sh" towerr "$tmpdir/render")/.config/env"
 mkdir -p "$tmpdir/env/bin" "$tmpdir/bin" "$tmpdir/rbw" "$tmpdir/shim" "$tmpdir/sys"
 # A PATH without a real bw or rbw, so no test can read the vault.
-for tool in sh sed readlink tr cat uname dirname env mkdir id find; do
+for tool in sh sed readlink tr cat uname dirname env mkdir id find grep; do
   ln -s "$(command -v "$tool")" "$tmpdir/sys/$tool"
 done
 env_dir=$tmpdir/env
@@ -21,6 +21,7 @@ ln -s "$ENV_PACKAGE_DIR/bin/vault-env" "$env_dir/bin/vault-env"
 ln -s "$ENV_PACKAGE_DIR/bin/vault-unlock" "$env_dir/bin/vault-unlock"
 ln -s "$ENV_PACKAGE_DIR/lib" "$env_dir/lib"
 ln -s "$ENV_PACKAGE_DIR/secrets" "$env_dir/secrets"
+ln -s "$ENV_PACKAGE_DIR/sandbox" "$env_dir/sandbox"
 printf '#!/bin/sh\nprintf "%%s\\n" token-file\n' > "$env_dir/bin/local-agents-token"
 cat > "$tmpdir/rbw/rbw" <<'EOF'
 #!/bin/sh
@@ -137,8 +138,14 @@ expect "$out" ca "$tmpdir/ca.pem" 'LAN CA'
 out=$(PATH=$with_rbw NODE_EXTRA_CA_CERTS=/inherited.pem LAN_CA_PATH="$tmpdir/ca.pem" codex)
 expect "$out" ca /inherited.pem 'inherited CA'
 
-mkdir "$tmpdir/bwrap" "$tmpdir/profiles" "$tmpdir/home" "$tmpdir/work"
-printf '%s\n' '# comment' 'rw ~/proj' 'ro ~/.config/env' 'ro %r/agent-vault' 'setenv FOO bar baz' 'unsetenv SSH_AUTH_SOCK' > "$tmpdir/profiles/claude.paths"
+mkdir -p "$tmpdir/bwrap" "$tmpdir/profiles" "$tmpdir/home/proj/w" "$tmpdir/home/.config" "$tmpdir/home/Dev/x"
+sbx_home=$tmpdir/home
+sbx_state=$sbx_home/.local/state/agent-sandbox
+write_profile() {
+  printf '%s\n' '# comment' 'rw ~/proj' 'ro ~/.config/env' 'ro %r/agent-vault' 'private ~/.cache' \
+    'overlay ~/.local/share/mise' 'setenv FOO bar baz' 'unsetenv EXTRA' "$@" > "$tmpdir/profiles/claude.paths"
+}
+write_profile
 cat > "$tmpdir/bwrap/bwrap" <<'EOF'
 #!/bin/sh
 printf 'bwrap=%s\n' "$*"
@@ -151,31 +158,54 @@ exec "$@"
 EOF
 chmod +x "$tmpdir/bwrap/bwrap"
 with_bwrap="$tmpdir/bwrap:$with_rbw"
-sandboxed() {
-  (cd "$tmpdir/work" && AGENT_SANDBOX_PROFILES="$tmpdir/profiles" XDG_RUNTIME_DIR="$tmpdir/rt" "$@")
+sandboxed_in() {
+  dir=$1
+  shift
+  (cd "$dir" && HOME="$sbx_home" XDG_STATE_HOME="$sbx_home/.local/state" AGENT_SANDBOX_PROFILES="$tmpdir/profiles" XDG_RUNTIME_DIR="$tmpdir/rt" "$@")
 }
+sandboxed() { sandboxed_in "$sbx_home/proj/w" "$@"; }
 has() {
   case $(field "$1" bwrap) in
     *"$2"*) ;;
     *) fail "$3: bwrap arguments lack '$2'" ;;
   esac
 }
+refused() {
+  want=$1
+  label=$2
+  shift 2
+  set +e
+  out=$("$@" 2>"$tmpdir/err")
+  status=$?
+  set -e
+  [ "$status" = 1 ] || fail "$label exited $status, want 1"
+  [ -z "$out" ] || fail "$label: the client ran"
+  grep -qF -- "$want" "$tmpdir/err" || fail "$label: no '$want' message"
+}
 
 out=$(PATH=$with_bwrap sandboxed claude --model m)
-has "$out" "--tmpfs $HOME " 'claude in the sandbox'
-has "$out" "--bind-try $HOME/proj $HOME/proj " 'claude in the sandbox'
-has "$out" "--ro-bind-try $HOME/.config/env $HOME/.config/env " 'claude in the sandbox'
-has "$out" "--ro-bind-try $tmpdir/rt/agent-vault $tmpdir/rt/agent-vault " 'claude in the sandbox'
-has "$out" "--bind $tmpdir/work $tmpdir/work " 'claude in the sandbox'
-has "$out" "--remount-ro $HOME " 'claude in the sandbox'
-has "$out" '--setenv FOO bar baz ' 'claude in the sandbox'
-has "$out" '--unsetenv SSH_AUTH_SOCK ' 'claude in the sandbox'
-has "$out" '--unshare-pid ' 'claude in the sandbox'
-has "$out" " -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
-expect "$out" args '--model m' 'claude in the sandbox'
-expect "$out" gh_token secret-gh-cli 'claude in the sandbox'
+label='claude in the sandbox'
+has "$out" "--tmpfs /tmp --bind /tmp/agent /tmp/agent --tmpfs $sbx_home " "$label"
+has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " "$label"
+has "$out" "--ro-bind-try $sbx_home/.config/env $sbx_home/.config/env " "$label"
+has "$out" "--ro-bind-try $tmpdir/rt/agent-vault $tmpdir/rt/agent-vault " "$label"
+has "$out" "--bind $sbx_state/private/.cache $sbx_home/.cache " "$label"
+has "$out" "--overlay-src $sbx_home/.local/share/mise --overlay $sbx_state/overlay/.local_share_mise/upper $sbx_state/overlay/.local_share_mise/work $sbx_home/.local/share/mise " "$label"
+has "$out" '--setenv FOO bar baz ' "$label"
+has "$out" '--unsetenv EXTRA ' "$label"
+for var in BW_SESSION SSH_AUTH_SOCK DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS; do
+  has "$out" "--unsetenv $var " "$label"
+done
+has "$out" '--unshare-pid ' "$label"
+has "$out" " --remount-ro $sbx_home --chdir $sbx_home/proj/w -- $tmpdir/bin/claude --model m" "$label"
+case $(field "$out" bwrap) in
+  *"--bind $sbx_home/proj/w "*) fail 'the work directory got its own bind' ;;
+esac
+[ -d "$sbx_state/private/.cache" ] && [ -d "$sbx_state/overlay/.local_share_mise/work" ] || fail 'private and overlay directories were not created'
+expect "$out" args '--model m' "$label"
+expect "$out" gh_token secret-gh-cli "$label"
 out=$(PATH=$with_bwrap GH_TOKEN=mine sandboxed claude)
-expect "$out" gh_token mine 'inherited GH_TOKEN in the sandbox'
+expect "$out" gh_token secret-gh-cli 'the owner GH_TOKEN stays outside the sandbox'
 out=$(PATH=$with_rbw claude)
 expect "$out" gh_token '' 'claude outside the sandbox'
 out=$(PATH=$with_bwrap sandboxed claude_hass x)
@@ -184,37 +214,29 @@ out=$(PATH=$with_bwrap sandboxed codex exec x)
 expect "$out" bwrap '' 'codex without a profile'
 expect "$out" name codex 'codex without a profile'
 
+out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" claude)
+has "$out" "--bind-try $sbx_home/Dev $sbx_home/Dev " 'the shipped claude.paths'
+has "$out" "--bind $sbx_state/private/.cache $sbx_home/.cache " 'the shipped claude.paths'
+
 out=$(PATH=$with_bwrap AGENT_SANDBOX=0 sandboxed claude 2>"$tmpdir/err")
 expect "$out" bwrap '' 'AGENT_SANDBOX=0'
 expect "$out" name claude 'AGENT_SANDBOX=0'
 grep -q 'agent-run: sandbox disabled' "$tmpdir/err" || fail 'AGENT_SANDBOX=0 gave no warning'
 
-set +e
-out=$(PATH=$with_rbw sandboxed claude 2>"$tmpdir/err")
-status=$?
-set -e
-[ "$status" = 1 ] || fail "claude without bwrap exited $status, want 1"
-[ -z "$out" ] || fail 'claude ran without bwrap'
-grep -q 'agent-run: bwrap not found' "$tmpdir/err" || fail 'missing bwrap gave no message'
-
-printf '%s\n' 'rw ~/proj' 'exec ~/x' > "$tmpdir/profiles/claude.paths"
-set +e
-out=$(PATH=$with_bwrap sandboxed claude 2>"$tmpdir/err")
-status=$?
-set -e
-[ "$status" = 1 ] || fail "a bad profile line exited $status, want 1"
-[ -z "$out" ] || fail 'claude ran with a bad profile line'
-grep -q "agent-sandbox: $tmpdir/profiles/claude.paths: unknown line: exec ~/x" "$tmpdir/err" || fail 'a bad profile line gave no message'
-printf '%s\n' 'rw ~/proj' > "$tmpdir/profiles/claude.paths"
-
-set +e
-out=$(cd "$tmpdir/home" && PATH=$with_bwrap HOME="$tmpdir/home" AGENT_SANDBOX_PROFILES="$tmpdir/profiles" claude 2>"$tmpdir/err")
-status=$?
-set -e
-[ "$status" = 1 ] || fail "claude in \$HOME exited $status, want 1"
-[ -z "$out" ] || fail 'claude ran with the home directory as the work directory'
-grep -q "agent-run: refusing to sandbox $tmpdir/home as the work directory" "$tmpdir/err" ||
-  fail 'the home directory as the work directory gave no message'
+refused 'agent-run: bwrap not found' 'claude without bwrap' env PATH="$with_rbw" sh -c "cd '$sbx_home/proj/w' && HOME='$sbx_home' AGENT_SANDBOX_PROFILES='$tmpdir/profiles' '$env_dir/bin/agent-run' claude"
+run_sbx() { sandboxed_in "$1" env PATH="$with_bwrap" "$env_dir/bin/agent-run" claude; }
+refused "agent-sandbox: $sbx_home is not under a read-write path" 'the home directory as the work directory' run_sbx "$sbx_home"
+refused "agent-sandbox: $sbx_home/.config is not under a read-write path" 'an unlisted work directory' run_sbx "$sbx_home/.config"
+refused 'agent-run: the sandbox needs the agent vault account' 'a personal vault account' sandboxed env PATH="$with_bwrap" VAULT_ACCOUNT=personal "$env_dir/bin/agent-run" claude
+write_profile 'exec ~/x'
+refused "agent-sandbox: $tmpdir/profiles/claude.paths: unknown line: exec ~/x" 'a bad profile line' run_sbx "$sbx_home/proj/w"
+write_profile 'setenv ONLYNAME'
+refused "agent-sandbox: $tmpdir/profiles/claude.paths: unknown line: setenv ONLYNAME" 'setenv without a value' run_sbx "$sbx_home/proj/w"
+printf 'rw ~/proj \r\nunsetenv EXTRA\r\n' > "$tmpdir/profiles/claude.paths"
+out=$(PATH=$with_bwrap sandboxed claude)
+has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " 'a profile with CRLF and trailing blanks'
+has "$out" '--unsetenv EXTRA ' 'a profile with CRLF and trailing blanks'
+write_profile
 
 out=$(PATH=$with_rbw OMP_BIN="$tmpdir/bin/codex" omp)
 expect "$out" name codex 'OMP_BIN override'

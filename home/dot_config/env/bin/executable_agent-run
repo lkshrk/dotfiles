@@ -132,12 +132,13 @@ if [ -r "$sandbox_profile" ]; then
       printf 'agent-run: bwrap not found, so %s would run unsandboxed; install bubblewrap or set AGENT_SANDBOX=0\n' "$client" >&2
       exit 1
     }
-    if [ "$(pwd -P)" = "$(cd "$HOME" && pwd -P)" ]; then
-      printf 'agent-run: refusing to sandbox %s as the work directory; start in a project directory\n' "$HOME" >&2
+    if [ "${VAULT_ACCOUNT:-}" != agent ]; then
+      printf '%s\n' 'agent-run: the sandbox needs the agent vault account; unset VAULT_ACCOUNT or set AGENT_SANDBOX=0' >&2
       exit 1
     fi
-    # gh's own token file is hidden in the sandbox.
-    [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] || export GH_TOKEN="${GH_TOKEN:-$GITHUB_PERSONAL_ACCESS_TOKEN}"
+    # The owner's GitHub tokens stay outside; gh's own token file is hidden in the sandbox.
+    unset GH_TOKEN GITHUB_TOKEN
+    [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] || export GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN"
     exec "$ENV_DIR/bin/agent-sandbox" "$sandbox_profile" "$real" "$@"
   fi
 fi

@@ -7,7 +7,9 @@ profile=$1
 shift
 ncmd=$#
 runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/agent-sandbox
 work=$(pwd -P)
+work_ok=0
 
 expand() {
   case $1 in
@@ -16,6 +18,16 @@ expand() {
     '%r/'*) printf '%s/%s\n' "$runtime" "${1#%r/}" ;;
     *) printf '%s\n' "$1" ;;
   esac
+}
+slug() { printf '%s' "${1#"$HOME"/}" | tr / _; }
+covers() {
+  case $work/ in
+    "$1"/*) work_ok=1 ;;
+  esac
+}
+bad_line() {
+  printf 'agent-sandbox: %s: unknown line: %s\n' "$profile" "$1" >&2
+  exit 1
 }
 
 set -- "$@" --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --proc /proc --dev /dev \
@@ -29,34 +41,64 @@ for dir in /bin /sbin /lib /lib64; do
     set -- "$@" --ro-bind-try "$dir" "$dir"
   fi
 done
+# The host /tmp holds the X server socket and other sessions' files; /tmp/agent is the one shared directory.
+(umask 077 && mkdir -p /tmp/agent)
+covers /tmp/agent
 set -- "$@" --tmpfs /run --ro-bind-try /run/systemd/resolve /run/systemd/resolve \
-  --perms 0700 --dir "$runtime" --bind /tmp /tmp --tmpfs "$HOME"
+  --perms 0700 --dir "$runtime" --tmpfs /tmp --bind /tmp/agent /tmp/agent --tmpfs "$HOME"
+for var in BW_SESSION SSH_AUTH_SOCK DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS; do
+  set -- "$@" --unsetenv "$var"
+done
 
+cr=$(printf '\r')
 while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%"$cr"}
+  while :; do
+    case $line in
+      *' ' | *'	') line=${line%?} ;;
+      *) break ;;
+    esac
+  done
   case $line in
     '' | '#'*) ;;
     'rw '*)
       path=$(expand "${line#rw }")
+      covers "$path"
       set -- "$@" --bind-try "$path" "$path"
       ;;
     'ro '*)
       path=$(expand "${line#ro }")
       set -- "$@" --ro-bind-try "$path" "$path"
       ;;
-    'setenv '*)
+    'private '*)
+      path=$(expand "${line#private }")
+      dir=$state/private/$(slug "$path")
+      mkdir -p "$dir"
+      covers "$path"
+      set -- "$@" --bind "$dir" "$path"
+      ;;
+    'overlay '*)
+      path=$(expand "${line#overlay }")
+      dir=$state/overlay/$(slug "$path")
+      mkdir -p "$dir/upper" "$dir/work" "$path"
+      set -- "$@" --overlay-src "$path" --overlay "$dir/upper" "$dir/work" "$path"
+      ;;
+    'setenv '*' '*)
       rest=${line#setenv }
       set -- "$@" --setenv "${rest%% *}" "$(expand "${rest#* }")"
       ;;
     'unsetenv '*) set -- "$@" --unsetenv "${line#unsetenv }" ;;
-    *)
-      printf 'agent-sandbox: %s: unknown line: %s\n' "$profile" "$line" >&2
-      exit 1
-      ;;
+    *) bad_line "$line" ;;
   esac
 done <"$profile"
 
+if [ "$work_ok" = 0 ]; then
+  printf 'agent-sandbox: %s is not under a read-write path of %s; start in a project directory\n' "$work" "$profile" >&2
+  exit 1
+fi
+
 # Unlisted home paths fail on write instead of vanishing with the tmpfs.
-set -- "$@" --bind "$work" "$work" --remount-ro "$HOME" --chdir "$work" --
+set -- "$@" --remount-ro "$HOME" --chdir "$work" --
 while [ "$ncmd" -gt 0 ]; do
   set -- "$@" "$1"
   shift
