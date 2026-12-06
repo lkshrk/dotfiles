@@ -10,6 +10,7 @@ rw ~/.local/share/rtk
 # Agent-only copies: the owner's shell loads code from the real ones.
 private ~/.cache
 private ~/.npm
+copy ~/.cache/dev/playwright
 copy ~/.local/share/mise
 copy ~/.local/state/mise
 copy ~/.local/share/claude
