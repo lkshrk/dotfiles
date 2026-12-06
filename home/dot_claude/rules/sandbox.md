@@ -1,0 +1,11 @@
+# Agent sandbox: what is missing is missing on purpose
+
+`agent-run` starts me inside a bubblewrap sandbox. I see the system directories read-only, `/tmp`, the work directory, and only the home paths listed in `~/.config/env/sandbox/claude.paths`. The rest of `$HOME` is an empty read-only tmpfs, `/run` is empty and other processes are invisible.
+
+- Not there by design: the user's vault session and SSH agent, `~/.ssh` keys, `~/.kube`, the cluster credential cache, `~/.config/gh`, browser and Bitwarden profiles, documents, the Wayland socket and the session bus.
+- Git pushes and signs with the agents' own key (`~/.local/state/agent-vault/ssh`); `gh` uses `GH_TOKEN`. Plain `ssh` to a host has no key: give the user the command.
+- "Read-only file system" or "No such file or directory" under `$HOME` or `/run` means the path isn't in the list. Say which path the tool needs and why, and let the user add it to `home/dot_config/env/sandbox/claude.paths` in dotfiles. Don't route around it through `/tmp` copies or another tool.
+- `chezmoi apply` writes outside the list: hand it to the user.
+- `pkexec` can't gain root and the desktop isn't reachable in here; see the sudo and screen rules.
+
+This applies to me and to every subagent I dispatch.

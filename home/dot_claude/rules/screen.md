@@ -15,4 +15,6 @@ Before any of these:
 
 If the target can't be pinned down safely, don't act: describe the command and let the user run it.
 
+Inside the agent sandbox the desktop isn't reachable at all (no Wayland socket, no session bus): describe the action and give the user the command.
+
 This applies to me and to every subagent I dispatch.
