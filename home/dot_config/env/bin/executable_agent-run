@@ -123,8 +123,8 @@ if [ -z "$real" ]; then
   exit 127
 fi
 
-sandbox_profile=agent-$bin
-if [ -r "${AGENT_SANDBOX_PROFILES:-${XDG_CONFIG_HOME:-$HOME/.config}/nono/profiles}/$sandbox_profile.jsonc" ]; then
+sandbox_profile=${AGENT_SANDBOX_PROFILES:-${XDG_CONFIG_HOME:-$HOME/.config}/nono/profiles}/agent-$bin.json
+if [ -r "$sandbox_profile" ]; then
   if [ "${AGENT_SANDBOX:-1}" = 0 ]; then
     printf '%s\n' 'agent-run: sandbox disabled' >&2
   else

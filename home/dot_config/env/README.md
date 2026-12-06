@@ -33,7 +33,7 @@ For each launch `agent-run`:
 7. finds the first `<client>` binary on `PATH` that is not `agent-run` itself
    (override with `CLAUDE_BIN`, `CODEX_BIN`, `OMP_BIN`, `OPENCODE_BIN`);
 8. starts it inside the [nono](https://github.com/nolabs-ai/nono) sandbox when
-   `~/.config/nono/profiles/agent-<binary>.jsonc` exists (the Claude clients
+   `~/.config/nono/profiles/agent-<binary>.json` exists (the Claude clients
    share `agent-claude`), so the secrets above are loaded outside it. A client
    without a profile runs unsandboxed. With a profile, a missing `nono` or
    `$HOME` as the work directory stops the launch; `AGENT_SANDBOX=0` skips the

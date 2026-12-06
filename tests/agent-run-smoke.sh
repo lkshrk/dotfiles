@@ -137,7 +137,7 @@ out=$(PATH=$with_rbw NODE_EXTRA_CA_CERTS=/inherited.pem LAN_CA_PATH="$tmpdir/ca.
 expect "$out" ca /inherited.pem 'inherited CA'
 
 mkdir "$tmpdir/nono" "$tmpdir/profiles" "$tmpdir/home" "$tmpdir/work"
-: > "$tmpdir/profiles/agent-claude.jsonc"
+: > "$tmpdir/profiles/agent-claude.json"
 cat > "$tmpdir/nono/nono" <<'EOF'
 #!/bin/sh
 printf 'nono=%s\n' "$*"
@@ -155,10 +155,10 @@ sandboxed() {
 }
 
 out=$(PATH=$with_nono sandboxed claude --model m)
-expect "$out" nono "run --profile agent-claude -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
+expect "$out" nono "run --profile $tmpdir/profiles/agent-claude.json -- $tmpdir/bin/claude --model m" 'claude in the sandbox'
 expect "$out" args '--model m' 'claude in the sandbox'
 out=$(PATH=$with_nono sandboxed claude_hass x)
-expect "$out" nono "run --profile agent-claude -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
+expect "$out" nono "run --profile $tmpdir/profiles/agent-claude.json -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
 out=$(PATH=$with_nono sandboxed codex exec x)
 expect "$out" nono '' 'codex without a profile'
 expect "$out" name codex 'codex without a profile'
