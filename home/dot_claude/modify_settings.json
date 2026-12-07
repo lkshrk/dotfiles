@@ -23,4 +23,4 @@
 {{-   $_ := set $h $event $cur -}}
 {{- end -}}
 {{- $_ := set $s "hooks" $h -}}
-{{ toPrettyJson "  " $s }}
+{{ toPrettyJson "  " $s | trim }}
