@@ -19,7 +19,7 @@ local function plain(frame)
   return { x = frame.x, y = frame.y, w = frame.w, h = frame.h }
 end
 
--- Remembers the frame a window had before its first placement, so F can put it back.
+-- Remembers the frame a window had before its first placement, so it can be put back.
 local function place(compute)
   local w = hs.window.focusedWindow()
   if not w then return end
@@ -139,12 +139,12 @@ function M.setup()
     local w = hs.window.focusedWindow()
     if w then w:close() end
   end)
-  bind(HYPER, "m", "Maximize", placing(function(_, screen) return G.maximized(screen) end))
+  bind(HYPER, "f", "Maximize", placing(function(_, screen) return G.maximized(screen) end))
   bind(HYPER, "return", "Full screen", function()
     local w = hs.window.focusedWindow()
     if w then w:toggleFullScreen() end
   end)
-  bind(HYPER, "f", "Back to normal size", restore)
+  bind(HYPER, "m", "Back to normal size", restore)
 
   bind(HYPER, "left", "Snap to left half", placing(function(_, screen) return G.half(screen, "left") end))
   bind(HYPER, "right", "Snap to right half", placing(function(_, screen) return G.half(screen, "right") end))

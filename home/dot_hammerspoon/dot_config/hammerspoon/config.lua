@@ -1,6 +1,5 @@
 local M = {}
 
--- A list is one key stepping through several apps.
 M.appHotkeys = {
   a = "ChatGPT",
   b = "Microsoft Edge",
@@ -10,7 +9,7 @@ M.appHotkeys = {
   n = "Obsidian",
   o = "Microsoft Outlook",
   r = "Finder",
-  s = { "Signal", "Telegram" },
+  s = "Signal",
   t = "Ghostty",
   v = "Helium",
 }
