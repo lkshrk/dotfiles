@@ -7,22 +7,22 @@ dependencies:
     ref: 98b77bd5b69f9848f535602628e2f800711a438c
     path: shiplight
   - git: anthropics/claude-plugins-official
-    ref: b5b01ac4f889fec0c4c6bb89f27ca7c8574473f6
+    ref: 669039194fe272fe458c3c112cb6441b6dcc25a2
     path: external_plugins/github
     targets:
     - claude
   - git: anthropics/claude-plugins-official
-    ref: b5b01ac4f889fec0c4c6bb89f27ca7c8574473f6
+    ref: 669039194fe272fe458c3c112cb6441b6dcc25a2
     path: plugins/claude-md-management
     targets:
     - claude
   - git: anthropics/claude-plugins-official
-    ref: b5b01ac4f889fec0c4c6bb89f27ca7c8574473f6
+    ref: 669039194fe272fe458c3c112cb6441b6dcc25a2
     path: plugins/code-simplifier
     targets:
     - claude
   - git: anthropics/claude-plugins-official
-    ref: b5b01ac4f889fec0c4c6bb89f27ca7c8574473f6
+    ref: 669039194fe272fe458c3c112cb6441b6dcc25a2
     path: plugins/plugin-dev
     targets:
     - claude
@@ -31,30 +31,30 @@ dependencies:
     targets:
     - claude
   - git: lkshrk/useful-skills
-    ref: e716cad3f2dd805dec499a997021accac1cbdb43
+    ref: 20b98c77c606cf57a5cb9ec6aaa2347eb7b480bd
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/cross-linker
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/llm-wiki
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/wiki-context-pack
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/wiki-ingest
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/wiki-lint
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/wiki-query
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/wiki-setup
   - git: Ar9av/obsidian-wiki
-    ref: b51aea1f70cacdf6c4de4fe10cd784394a6c76c6
+    ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/wiki-update
   - path: ~/Dev/dotfiles/apm/wiki-hooks
     targets:
@@ -73,7 +73,7 @@ dependencies:
     targets:
     - claude
   - git: sopaco/deepwiki-rs
-    ref: d0a009163938b561ef14b09a3a7ac671edc54041
+    ref: 0935056cf5fe881f55474450f86876b71f61249a
     path: skills/smart-docs
     targets:
     - claude
