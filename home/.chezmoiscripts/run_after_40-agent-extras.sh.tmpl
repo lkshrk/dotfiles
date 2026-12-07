@@ -8,6 +8,18 @@ set -uo pipefail
 if command -v claude >/dev/null 2>&1 && ! grep -q 'context-mode@context-mode' < <(claude plugin list 2>/dev/null); then
   claude plugin marketplace add mksglu/context-mode && claude plugin install context-mode@context-mode
 fi
+# Marketplace plugins stay native: APM-installed plugins do not load in git worktrees or claude -p.
+if command -v claude >/dev/null 2>&1; then
+  grep -q 'claude-plugins-official' < <(claude plugin marketplace list 2>/dev/null) ||
+    claude plugin marketplace add anthropics/claude-plugins-official
+  installed=$(claude plugin list 2>/dev/null)
+  for plugin in feature-dev@anthropic-plugin-directory frontend-design@claude-plugins-official \
+    pr-review-toolkit@claude-plugins-official clangd-lsp@claude-plugins-official gopls-lsp@claude-plugins-official \
+    lua-lsp@claude-plugins-official pyright-lsp@claude-plugins-official rust-analyzer-lsp@claude-plugins-official \
+    typescript-lsp@claude-plugins-official; do
+    grep -qF "$plugin" <<<"$installed" || claude plugin install "$plugin"
+  done
+fi
 if command -v codex >/dev/null 2>&1 && ! grep -q 'context-mode@context-mode' < <(codex plugin list 2>/dev/null); then
   codex plugin marketplace add mksglu/context-mode && codex plugin add context-mode@context-mode &&
     { ! command -v context-mode >/dev/null 2>&1 || context-mode setup --agents codex --yes; }

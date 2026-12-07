@@ -217,6 +217,10 @@ value (`${LITELLM_API}`, `{env:LITELLM_API}` for OpenCode), supplied at launch
 by `agent-run`. context-mode is installed as native Claude and Codex
 plugins, not through APM, because it rewrites its own config.
 
+Nine marketplace plugins (`feature-dev`, `frontend-design`, `pr-review-toolkit`
+and six language servers) are installed natively by `40-agent-extras` as well:
+APM-installed plugins do not load in git worktrees or `claude -p` runs.
+
 OpenCode discovers shared skills from `~/.agents/skills` and `~/.claude/skills`;
 APM also copies untargeted packages into `~/.config/opencode/skills`, and
 OpenCode keeps one skill per name. See
