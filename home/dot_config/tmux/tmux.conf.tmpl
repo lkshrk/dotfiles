@@ -83,6 +83,8 @@ set -ag terminal-overrides ",*:RGB"
 set -g mouse on
 # Own scrollback unless the foreground app explicitly requested mouse input.
 bind -n WheelUpPane if-shell -F "#{||:#{pane_in_mode},#{mouse_any_flag}}" "send-keys -M" "copy-mode -e"
+# A sandboxed agent (bwrap) has no clipboard access; paste-image.sh hands it the image as a file path.
+bind -n C-v if-shell -F "#{==:#{pane_current_command},bwrap}" "run-shell -b '~/.config/tmux/paste-image.sh #{pane_id}'" "send-keys C-v"
 set -g base-index 1
 setw -g pane-base-index 1
 set -g renumber-windows on

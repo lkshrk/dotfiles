@@ -62,6 +62,8 @@ pre-push:
       run: bash tests/tmux-autosave.sh
     tmux-omarchy-theme:
       run: bash tests/tmux-omarchy-theme.sh
+    tmux-paste-image:
+      run: bash tests/tmux-paste-image.sh
     usb-hang-recover:
       run: bash tests/usb-hang-recover.sh
     usb-hang-udev:
