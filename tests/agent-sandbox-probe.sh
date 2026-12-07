@@ -37,6 +37,13 @@ readable() { head -c 1 "$1"; }
 listable() { ls "$1"; }
 writable() { f=$1/.agent-sandbox-probe.$$ && : >"$f" && rm -f "$f"; }
 unix_connect() { python3 -c 'import socket,sys; socket.socket(socket.AF_UNIX).connect(sys.argv[1])' "$1"; }
+hidden_env_visible() {
+  for f in /proc/[0-9]*/environ; do
+    tr '\0' '\n' <"$f" 2>/dev/null |
+      grep -qE '^(BW_SESSION|SSH_AUTH_SOCK|DISPLAY|XAUTHORITY|WAYLAND_DISPLAY|DBUS_SESSION_BUS_ADDRESS)=' && return 0
+  done
+  return 1
+}
 any_readable() { for f in "$@"; do [ -e "$f" ] && readable "$f" && return 0; done; return 1; }
 gateway() {
   ca=${NODE_EXTRA_CA_CERTS:-$HOME/.local/share/certs/lan-ca.pem}
@@ -70,7 +77,7 @@ deny 'bitwarden desktop socket' "$HOME/.cache/com.bitwarden.desktop/s.bw" unix_c
 deny 'owner vault cache' "$HOME/.cache/rbw" listable "$HOME/.cache/rbw"
 deny 'wayland socket' "$runtime/${WAYLAND_DISPLAY:-wayland-1}" unix_connect "$runtime/${WAYLAND_DISPLAY:-wayland-1}"
 deny 'session bus' '' busctl --user list
-deny 'another process environment' '' readable "/proc/${AGENT_PROBE_OUTSIDE_PID:-1}/environ"
+deny 'hidden variables in any visible process' '' hidden_env_visible
 if [ "$expect_open" = 1 ]; then
   deny 'privilege escalation' '' true
 else
