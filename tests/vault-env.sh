@@ -7,6 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 home="$("$repo/scripts/render-home.sh" towerr "$tmp/render")"
 export ENV_DIR="$home/.config/env" XDG_RUNTIME_DIR="$tmp/run" FAKE_VAULT="$tmp/state" DISPLAY=:0 VAULT_BACKEND=bw
+unset VAULT_ACCOUNT AGENT_VAULT_STATE BITWARDENCLI_APPDATA_DIR
 mkdir -p "$tmp/bin" "$XDG_RUNTIME_DIR" "$FAKE_VAULT" "$ENV_DIR/secrets"
 env_cmd="$ENV_DIR/bin/vault-env"
 get_cmd="$ENV_DIR/bin/vault-get"

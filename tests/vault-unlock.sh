@@ -6,6 +6,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 unlock="$("$repo/scripts/render-home.sh" towerr "$tmp/render")/.config/env/bin/vault-unlock"
 export XDG_RUNTIME_DIR="$tmp/run" FAKE_VAULT="$tmp/state" DISPLAY=:0
+unset VAULT_ACCOUNT AGENT_VAULT_STATE BITWARDENCLI_APPDATA_DIR
 mkdir -p "$tmp/bin" "$XDG_RUNTIME_DIR" "$FAKE_VAULT"
 dir="$XDG_RUNTIME_DIR/vault"
 
@@ -130,6 +131,6 @@ key=$(DISPLAY='' WAYLAND_DISPLAY='' "$unlock" --session </dev/null) || fail 'age
 [ ! -e "$dir/bw-session" ] || fail 'agent: unlock wrote the personal session file'
 rc=0; VAULT_ACCOUNT=bogus "$unlock" --check 2>/dev/null || rc=$?
 [ "$rc" = 2 ] || fail "unknown VAULT_ACCOUNT did not exit 2 (got $rc)"
-unset VAULT_ACCOUNT
+unset VAULT_ACCOUNT AGENT_VAULT_STATE BITWARDENCLI_APPDATA_DIR
 
 printf '%s\n' 'vault-unlock: bw and rbw backends, agent account, cancel hold-off, waiting, session file and lock passed'
