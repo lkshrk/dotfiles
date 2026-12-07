@@ -2,7 +2,8 @@
 {{- /* Claude Code and APM write this file too: only the keys named in claude-settings.json are touched. */ -}}
 {{- $t := includeTemplate "claude-settings.json" . | fromJson -}}
 {{- $s := dict -}}
-{{- if trim .chezmoi.stdin }}{{ $s = fromJson .chezmoi.stdin }}{{ end -}}
+{{- $found := dict -}}
+{{- if trim .chezmoi.stdin }}{{ $s = fromJson .chezmoi.stdin }}{{ $found = fromJson .chezmoi.stdin }}{{ end -}}
 {{- range $k, $v := $t.replace }}{{ $_ := set $s $k $v }}{{ end -}}
 {{- range $k, $v := $t.defaults }}{{ if not (hasKey $s $k) }}{{ $_ := set $s $k $v }}{{ end }}{{ end -}}
 {{- $p := dig "permissions" (dict) $s -}}
@@ -23,5 +24,9 @@
 {{-   $_ := set $h $event $cur -}}
 {{- end -}}
 {{- $_ := set $s "hooks" $h -}}
-{{- /* Claude Code writes no final newline and APM writes one: keep whichever is there. */ -}}
+{{- /* The other writers order and format keys their own way: an already merged file is left byte for byte. */ -}}
+{{- if deepEqual $s $found -}}
+{{ .chezmoi.stdin }}
+{{- else -}}
 {{ toPrettyJson "  " $s | trim }}{{ if hasSuffix "\n" .chezmoi.stdin }}{{ "\n" }}{{ end }}
+{{- end -}}

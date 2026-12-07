@@ -68,6 +68,10 @@ cmp -s "$tmp/bare.json" "$tmp/bare.out" || fail 'a file without a final newline 
 render < "$tmp/out.json" > "$tmp/again.json"
 cmp -s "$tmp/out.json" "$tmp/again.json" || fail 'a second apply changes the file'
 
+jq -c 'to_entries | reverse | from_entries' "$tmp/out.json" > "$tmp/reordered.json"
+render < "$tmp/reordered.json" > "$tmp/reordered.out"
+cmp -s "$tmp/reordered.json" "$tmp/reordered.out" || fail 'a merged file in another key order or layout is rewritten'
+
 : > "$tmp/empty.json"
 render < "$tmp/empty.json" > "$tmp/fresh.json"
 jq -e '.statusLine.command and (.hooks.PreToolUse | length == 1)' "$tmp/fresh.json" >/dev/null ||
