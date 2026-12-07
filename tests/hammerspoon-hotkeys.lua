@@ -76,7 +76,7 @@ for _, key in ipairs({ "a", "b", "c", "d", "e", "n", "r", "s", "t", "v", "/", "w
   check(bound["cmd+alt+ctrl+" .. key], "Hyper + " .. key .. " is not bound")
 end
 check(bound["cmd+alt+ctrl+shift+left"] and bound["cmd+alt+ctrl+shift+="], "Hyper + Shift keys are not bound")
-check(not bound["cmd+alt+ctrl+o"], "Hyper + O should be free")
+check(bound["cmd+alt+ctrl+o"], "Hyper + O is not bound")
 check(#hotkeys.registry > 30, "the key list is incomplete")
 
 press("m")
@@ -95,7 +95,7 @@ check(focused_window == two, "the app key steps to the app's next window")
 press("t")
 check(focused_window == one, "and wraps around")
 press("b")
-check(launched[1] == "Helium", "an app that is not running is launched")
+check(launched[1] == "Microsoft Edge", "an app that is not running is launched")
 press("s")
 check(launched[2] == "Signal", "a multi-app key launches the first app")
 
