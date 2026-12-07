@@ -34,4 +34,7 @@ printf 'true\n' > "$req"
 printf 'y\n' | "$do_cmd" >/dev/null 2>&1 || fail 'a successful command did not exit 0'
 grep -qx 'exit=0' "$AGENT_DO_DIR/output.txt" || fail 'success was not saved as exit=0'
 
+printf 'true\n' > "$req"
+printf 'y\r\n' | "$do_cmd" >/dev/null 2>&1 || fail 'a yes ending in a carriage return was not accepted'
+
 printf 'agent-do: decline, control characters, run, output and status checks passed\n'

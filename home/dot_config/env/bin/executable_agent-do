@@ -14,8 +14,10 @@ cat "$req" > "$copy"
 printf '%s\n' '--- an agent asks to run, outside its sandbox:'
 cat -v "$copy"
 printf '%s' '--- run it? Its output goes back to the agent. [y/N] '
+# A terminal left raw by a TUI sends Enter as a carriage return, which read never sees as the end of the line.
+[ ! -t 0 ] || stty sane 2>/dev/null || :
 read -r answer || answer=
-case $answer in y|Y|yes) ;; *) printf '%s\n' 'agent-do: not run' >&2; exit 1 ;; esac
+case $(printf '%s' "$answer" | tr -d '\r') in y|Y|yes) ;; *) printf '%s\n' 'agent-do: not run' >&2; exit 1 ;; esac
 
 rm -f "$req"
 { "${SHELL:-/bin/sh}" "$copy" 2>&1 || echo "$?" > "$copy.rc"; } | tee "$dir/output.txt"
