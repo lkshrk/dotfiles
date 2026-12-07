@@ -110,6 +110,8 @@ if [ -z "$real" ]; then
   old_ifs=$IFS
   IFS=:
   for dir in $PATH; do
+    # Omarchy's account dispatchers lead PATH in login shells and don't exist inside the sandbox.
+    case $dir in */omarchy/agent-accounts/bin) continue ;; esac
     candidate="${dir:-.}/$bin"
     [ -f "$candidate" ] && [ -x "$candidate" ] || continue
     [ "$(resolve "$candidate")" = "$self" ] && continue

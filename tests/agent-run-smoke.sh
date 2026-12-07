@@ -118,6 +118,14 @@ expect "$out" token token-file 'claude without rbw'
 if PATH=$without_rbw claude_hass >/dev/null 2>&1; then fail 'claude-hass fell back to the local-agents token'; fi
 out=$(PATH="$tmpdir/rel:$without_rbw" opencode)
 expect "$out" name opencode 'relative symlink resolves past agent-run'
+dispatchers=$tmpdir/state/omarchy/agent-accounts/bin
+mkdir -p "$dispatchers"
+for name in claude codex; do
+  printf '#!/bin/sh\nprintf "%%s\\n" name=dispatcher\n' > "$dispatchers/$name"
+  chmod +x "$dispatchers/$name"
+  out=$(PATH="$dispatchers:$with_rbw" "$name")
+  expect "$out" name "$name" "$name past the Omarchy dispatcher"
+done
 for bad in nope ''; do
   set +e
   PATH=$with_rbw "$env_dir/bin/agent-run" $bad >/dev/null 2>&1

@@ -20,7 +20,6 @@ copy ~/.local/share/pnpm
 ro ~/.local/share/uv/python
 ro ~/.agents
 ro ~/.local/bin
-ro ~/.local/state/omarchy/agent-accounts
 ro ~/.config/env
 ro ~/.config/mise
 ro ~/.config/git
