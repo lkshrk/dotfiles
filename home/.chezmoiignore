@@ -10,6 +10,12 @@ Library
 .config/opencode
 .local/bin/opencode
 .local/bin/agent-do
+.config/env/bin/agent-do
+.config/env/bin/agent-run
+.config/env/bin/agent-sandbox
+.config/env/bin/local-agents-token
+.config/env/functions/agents
+.config/env/sandbox
 {{- end }}
 {{- if not (has "audio" $groups) }}
 .config/omarchy/plugins/gigasolo.omavoice
@@ -33,6 +39,9 @@ Library
 Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 {{- end }}
 {{- if not (has "omarchy" $groups) }}
+.config/BraveSoftware
+.config/autostart
+.config/bitwarden-flags.conf
 .config/fcitx5
 .config/foot
 .config/gtk-3.0
@@ -46,13 +55,16 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 .config/xkb
 .local/bin/battlenet
 .local/bin/brave-media
+.local/bin/equibop
 .local/bin/freeze-capture
+.local/bin/game-run
 .local/bin/ha-doorbell
 .local/bin/obs-config
 .local/bin/omarchy-agent
 .local/bin/omarchy-agent-crash
 .local/bin/omarchy-confirm
 .local/bin/slurp
+.local/bin/vcache-cpus
 .local/bin/vram-watch
 .local/bin/webapp-focus
 .local/bin/webapp-open-url
@@ -62,9 +74,19 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 .local/share/nautilus
 {{- end }}
 {{- if not (has "personal" $groups) }}
+.config/env/bin/vault-env
+.config/env/bin/vault-get
+.config/env/bin/vault-ssh-pubkeys
+.config/env/bin/vault-unlock
+.config/env/functions/hass
+.config/env/lib/vault-account.sh
+.config/env/lib/vault.sh
+.config/env/machine
 .config/env/secrets
 .config/git/allowed_signers
 .config/git/config.local
+.config/zsh/68-vault.zsh
+.config/zsh/69-h-cloud.zsh
 .ssh
 Library/LaunchAgents/com.lkshrk.knowledge-sync.plist
 {{- end }}
