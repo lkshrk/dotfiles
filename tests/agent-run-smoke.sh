@@ -259,7 +259,7 @@ refused 'agent-run: bwrap not found' 'claude without bwrap' env PATH="$with_rbw"
 mkdir -p "$tmpdir/darwin"; printf '#!/bin/sh\necho Darwin\n' > "$tmpdir/darwin/uname"; chmod +x "$tmpdir/darwin/uname"
 out=$(PATH="$tmpdir/darwin:$with_rbw" sandboxed claude 2>"$tmpdir/err")
 expect "$out" name claude 'macOS without bwrap'
-grep -q 'agent-run: no sandbox on macOS yet' "$tmpdir/err" || fail 'macOS without bwrap gave no warning'
+[ ! -s "$tmpdir/err" ] || fail 'macOS without bwrap printed a warning'
 run_sbx() { sandboxed_in "$1" env PATH="$with_bwrap" "$env_dir/bin/agent-run" claude; }
 refused "agent-sandbox: $sbx_home is not under a read-write path" 'the home directory as the work directory' run_sbx "$sbx_home"
 refused "agent-sandbox: $sbx_home/.config is not under a read-write path" 'an unlisted work directory' run_sbx "$sbx_home/.config"

@@ -1,6 +1,6 @@
 # Agent sandbox: what is missing is missing on purpose
 
-`agent-run` starts me inside a bubblewrap sandbox. I see the system directories read-only and only the home paths in this client's list under `~/.config/env/sandbox/` (`claude.paths`, `codex.paths`, `opencode.paths`). The rest of `$HOME` is an empty read-only tmpfs, `/run` and `/tmp` are private, and other processes are invisible.
+`agent-run` starts me inside a bubblewrap sandbox. I see the system directories read-only and only the home paths in this client's list under `~/.config/env/sandbox/` (`claude.paths`, `codex.paths`, `opencode.paths`). The rest of `$HOME` is an empty read-only tmpfs, `/run` and `/tmp` are private, and other processes are invisible. This is Linux only: on macOS there is no sandbox and I run with the owner's full access, so the rest of this file does not apply there.
 
 - Not there by design: the user's vault session and SSH agent, `~/.ssh` keys, `~/.kube`, the cluster credential cache, `~/.config/gh`, browser and Bitwarden profiles, documents, the Wayland socket and the session bus.
 - Git pushes and signs with the agents' own key (`~/.local/state/agent-vault/ssh`); `gh` uses `GH_TOKEN`. Plain `ssh` to a host has no key: give the user the command.
