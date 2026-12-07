@@ -35,4 +35,17 @@ for h in $hosts; do
   done
 done
 
-printf 'PASS: %s hosts, %s rendered scripts checked (bash -n%s)\n' "$(echo "$hosts" | wc -w)" "$count" "$([ "$have_shellcheck" = 1 ] && echo ', shellcheck')"
+layers=0
+for os in $oses; do
+  data="{\"chezmoi\":{\"os\":\"$os\"}}"
+  [ "$os" = native ] && data="{}"
+  for f in "$repo"/home/dot_config/mise/conf.d/*.toml*; do
+    chezmoi --source "$repo" --override-data "$data" execute-template < "$f" > "$tmp/layer.toml" 2>"$tmp/err" \
+      || { cat "$tmp/err" >&2; fail "($os): $(basename "$f") does not render"; }
+    python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$tmp/layer.toml" 2>"$tmp/err" \
+      || { tail -1 "$tmp/err" >&2; fail "($os): $(basename "$f") is not valid TOML"; }
+    layers=$((layers + 1))
+  done
+done
+
+printf 'PASS: %s hosts, %s rendered scripts checked (bash -n%s), %s mise layers parsed\n' "$(echo "$hosts" | wc -w)" "$count" "$([ "$have_shellcheck" = 1 ] && echo ', shellcheck')" "$layers"
