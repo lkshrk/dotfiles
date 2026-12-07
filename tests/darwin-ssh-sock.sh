@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: tests/darwin-ssh-sock.sh   os/darwin.sh hands SSH_AUTH_SOCK to rbw only on a Mac that has rbw.
+# Usage: tests/darwin-ssh-sock.sh   os/darwin.sh hands SSH_AUTH_SOCK to the Bitwarden app or rbw only where one exists.
 set -eu
 
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -33,5 +33,10 @@ case $(sock_after "$tmp/with" "") in
   *) fail "with rbw an empty SSH_AUTH_SOCK stayed empty" ;;
 esac
 [ "$(sock_after "$tmp/with" /custom/agent.sock)" = /custom/agent.sock ] || fail "a custom agent socket was replaced"
+
+desktop=$tmp/home/.bitwarden-ssh-agent.sock
+python3 -I -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$desktop"
+[ "$(sock_after "$tmp/without" "$launchd")" = "$desktop" ] || fail "the Bitwarden app's agent was not used without rbw"
+[ "$(sock_after "$tmp/with" "$launchd")" = "$desktop" ] || fail "the Bitwarden app's agent did not win over rbw"
 
 echo "PASS: darwin SSH_AUTH_SOCK"

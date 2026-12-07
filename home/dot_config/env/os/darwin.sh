@@ -19,19 +19,17 @@ if [ -n "$env_homebrew_prefix" ] && [ -d "$env_homebrew_prefix/bin" ]; then
 fi
 unset env_homebrew_prefix
 
-# A Mac without rbw keeps macOS's own agent; rbw is only found once Homebrew is on PATH.
-if command -v rbw >/dev/null 2>&1; then
-  env_darwin_sock="$(env_agent_sock_darwin)"
-  if [ -S "$env_darwin_sock" ]; then
-    export SSH_AUTH_SOCK="$env_darwin_sock"
-  else
-    case "${SSH_AUTH_SOCK:-}" in
-      ''|/var/run/com.apple.launchd.*/Listeners)
-        export SSH_AUTH_SOCK="$env_darwin_sock"
-        ;;
-    esac
-  fi
-  unset env_darwin_sock
+# Without a vault agent socket or rbw, macOS's own agent stays; rbw is only found once Homebrew is on PATH.
+env_darwin_sock="$(env_agent_sock_darwin)"
+if [ -S "$env_darwin_sock" ]; then
+  export SSH_AUTH_SOCK="$env_darwin_sock"
+elif command -v rbw >/dev/null 2>&1; then
+  case "${SSH_AUTH_SOCK:-}" in
+    ''|/var/run/com.apple.launchd.*/Listeners)
+      export SSH_AUTH_SOCK="$env_darwin_sock"
+      ;;
+  esac
 fi
+unset env_darwin_sock
 
 [ ! -d "$HOME/.docker/bin" ] || env_path_append "$HOME/.docker/bin"

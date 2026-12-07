@@ -1,4 +1,4 @@
-# The vault's SSH agent: the Bitwarden desktop app's on Linux, rbw's on macOS. Callers use command substitution.
+# The vault's SSH agent: the Bitwarden desktop app's, or rbw's on a Mac without it. Callers use command substitution.
 
 env_agent_uid() {
   if [ -n "${UID:-}" ]; then
@@ -10,6 +10,10 @@ env_agent_uid() {
 
 # Prints the path even before the socket exists; launchd SSH_AUTH_SOCK fixups need it.
 env_agent_sock_darwin() {
+  for env_agent_sock in "$HOME/.bitwarden-ssh-agent.sock" \
+    "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"; do
+    [ ! -S "$env_agent_sock" ] || { printf '%s\n' "$env_agent_sock"; return 0; }
+  done
   env_agent_uid_val=$(env_agent_uid)
   env_agent_tmp="${TMPDIR:-/tmp}"
   env_agent_sock="${env_agent_tmp%/}/rbw-$env_agent_uid_val/ssh-agent-socket"
