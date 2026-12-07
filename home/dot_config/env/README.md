@@ -79,8 +79,7 @@ OpenCode has no subscription escape hatch: OpenCode holds no subscription creden
 config allows only the `local-agents` provider.
 
 OpenCode merges every global config document instead of replacing one with
-another. APM owns `~/.config/opencode/opencode.json` (MCP only, currently
-`context-mode`); dots own `opencode.jsonc` and `instructions/gateway-tools.md`.
+another. APM owns `~/.config/opencode/opencode.json` (MCP only); dots own `opencode.jsonc` and `instructions/gateway-tools.md`.
 `opencode.jsonc` declares `local-agents` against `https://api.ai.h-cloud.lan/v1`:
 Claude models use `@opencode/ai/providers/anthropic`, GPT models
 `openai/responses`, and the rest `openai-compatible` chat. The default is
@@ -91,9 +90,8 @@ gateway models: add one to `home/.chezmoidata/models.yaml` (gateway id, family
 and the limits from LiteLLM's `/model/info`) and chezmoi renders it into
 OpenCode and Zed; `tests/gateway-models.sh` checks they agree.
 
-APM's OpenCode adapter drops `headersHelper`, so `litellm-tools` is excluded
-from the `opencode` APM target. `opencode.jsonc` declares it instead, with
-`x-litellm-api-key: {env:LITELLM_API_KEY}`. Global instructions come from
+APM writes `litellm-tools` there as well, with the header
+`x-litellm-api-key: {env:LITELLM_API}`: a reference `agent-run` fills at launch. Global instructions come from
 `instructions/gateway-tools.md` plus the shared
 `~/.claude/rules/h-cloud-kubectl.md`; no `AGENTS.md` is tracked, so APM can
 still generate one.

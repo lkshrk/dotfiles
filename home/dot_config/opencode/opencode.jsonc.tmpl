@@ -39,15 +39,5 @@
 {{- end }}
       }
     }
-  },
-  "mcp": {
-    "servers": {
-      "litellm-tools": {
-        "type": "remote",
-        "url": "{{ .gateway.url }}/mcp/",
-        // APM's OpenCode adapter drops header helpers, so the wrapper-injected key is used.
-        "headers": { "x-litellm-api-key": "{env:LITELLM_API_KEY}" }
-      }
-    }
   }
 }

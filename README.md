@@ -212,16 +212,14 @@ The `codex` target deploys shared skills into `~/.agents/skills`.
 
 For MCP, the host enables `claude`, `codex` and `opencode`. Per-server
 `targets` keep `codebase-memory-mcp`, `openaiDeveloperDocs`, and `shiplight` on
-Claude/Codex. `litellm-tools` goes to Claude and Codex with the header
-`x-litellm-api-key: ${LITELLM_API}`: a reference, never the value, supplied at
-launch by `agent-run`. context-mode is installed as native Claude and Codex
+Claude/Codex. `litellm-tools` goes to all three with a reference to `LITELLM_API`, never the
+value (`${LITELLM_API}`, `{env:LITELLM_API}` for OpenCode), supplied at launch
+by `agent-run`. context-mode is installed as native Claude and Codex
 plugins, not through APM, because it rewrites its own config.
 
 OpenCode discovers shared skills from `~/.agents/skills` and `~/.claude/skills`;
 APM also copies untargeted packages into `~/.config/opencode/skills`, and
-OpenCode keeps one skill per name. `litellm-tools` stays off the `opencode`
-target and is declared in the dotfile-managed `opencode.jsonc` with a
-`{env:LITELLM_API_KEY}` header. See
+OpenCode keeps one skill per name. See
 [env](home/dot_config/env/README.md) for the wrapper and provider layout.
 
 Do not dotfile-manage the deployed shared skills; APM owns their deployment.

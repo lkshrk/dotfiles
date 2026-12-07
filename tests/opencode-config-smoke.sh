@@ -15,7 +15,6 @@ const c = JSON.parse(json);
 const p = c.providers["local-agents"];
 const fail = (m) => { console.error(`opencode.jsonc: ${m}`); process.exit(1); };
 if (p.settings.apiKey !== "{env:LITELLM_API_KEY}") fail("provider key must come from LITELLM_API_KEY");
-if (c.mcp.servers["litellm-tools"].headers["x-litellm-api-key"] !== "{env:LITELLM_API_KEY}") fail("MCP key must come from LITELLM_API_KEY");
 const [provider, ...rest] = c.model.split("#")[0].split("/");
 const model = rest.join("/");
 if (provider !== "local-agents" || !p.models[model]) fail(`default model ${c.model} is not declared`);
@@ -27,11 +26,16 @@ for (const [id, m] of Object.entries(p.models)) {
     : base.startsWith("gpt-") ? "@opencode/ai/providers/openai/responses" : undefined;
   if (m.package !== want) fail(`${id} uses ${m.package ?? "the provider default"}`);
 }
-if ("mcp" in c && Object.keys(c.mcp.servers).some((n) => n !== "litellm-tools")) fail("only litellm-tools belongs here; APM owns other MCP servers");
+if ("mcp" in c) fail("APM owns every MCP server; none belongs here");
 EOF
 fi
 if grep -Eq 'sk-[A-Za-z0-9]{8,}' "$config"; then
   printf '%s\n' 'opencode.jsonc: contains a literal key' >&2
+  exit 1
+fi
+
+if ! awk '/- name: litellm-tools/{f=1;next} f&&/- name:/{f=0} f&&/targets:/' "$repo/apm/ai-plugins/apm.yml" | grep -qw opencode; then
+  printf '%s\n' 'apm.yml: litellm-tools must target opencode' >&2
   exit 1
 fi
 
