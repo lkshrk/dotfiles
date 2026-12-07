@@ -144,7 +144,8 @@ fi
 
 say "verify"
 chezmoi verify --no-tty ${skip[@]+"${skip[@]}"} >/dev/null 2>&1 && ok "chezmoi verify: every managed file matches the repo" || bad "chezmoi verify found differences (run: chezmoi diff)"
-status=$(chezmoi status --no-tty ${skip[@]+"${skip[@]}"} 2>/dev/null || true)
+# Scripts that run on every apply are always listed, even where they render empty for this host.
+status=$(chezmoi status --no-tty ${skip[@]+"${skip[@]}"} 2>/dev/null | grep -v '^ R \.chezmoiscripts/' || true)
 [ -z "$status" ] && ok "chezmoi status is clean" || bad "chezmoi status reports $(printf '%s\n' "$status" | wc -l | tr -d ' ') entries"
 after=$(scan_links)
 stale=$(printf '%s\n' "$after" | grep -cv '^$' || true)
