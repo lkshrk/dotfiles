@@ -9,9 +9,12 @@ lefthook = "latest"
 "pipx:git-filter-repo" = "latest"
 "pipx:yamllint" = "latest"
 shellcheck = "latest"
-ttyd = "latest"
 vhs = "latest"
 yamlfmt = "latest"
+{{- if eq .chezmoi.os "linux" }}
+# mise has no macOS build of ttyd (vhs needs it); there it comes from Homebrew.
+ttyd = "latest"
+{{- end }}
 {{- if eq .chezmoi.os "darwin" }}
 # On Omarchy these come from its packages or its own mise layer.
 yt-dlp = "latest"
