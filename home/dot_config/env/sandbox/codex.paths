@@ -16,6 +16,8 @@ copy ~/.cache/dev/playwright
 copy ~/.local/share/mise
 copy ~/.local/state/mise
 copy ~/.local/share/pnpm
+# Interpreters behind the pipx tools that mise installs (obsidian-wiki).
+ro ~/.local/share/uv/python
 ro ~/.agents
 ro ~/.local/bin
 ro ~/.local/state/omarchy/agent-accounts
