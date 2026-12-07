@@ -26,7 +26,7 @@ covers() {
   esac
 }
 bad_line() {
-  printf 'agent-sandbox: %s: unknown line: %s\n' "$profile" "$1" >&2
+  printf 'agent-sandbox: %s: unknown line: %s\n' "$list" "$1" >&2
   exit 1
 }
 
@@ -54,64 +54,68 @@ for var in BW_SESSION SSH_AUTH_SOCK DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESS
 done
 
 cr=$(printf '\r')
-while IFS= read -r line || [ -n "$line" ]; do
-  line=${line%"$cr"}
-  while :; do
+# <client>.local.paths is the owner's unmanaged addition, read after the shipped list.
+for list in "$profile" "${profile%.paths}.local.paths"; do
+  [ -r "$list" ] || continue
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%"$cr"}
+    while :; do
+      case $line in
+        *' ' | *'	') line=${line%?} ;;
+        *) break ;;
+      esac
+    done
     case $line in
-      *' ' | *'	') line=${line%?} ;;
-      *) break ;;
+      '' | '#'*) ;;
+      'rw '*)
+        path=$(expand "${line#rw }")
+        covers "$path"
+        set -- "$@" --bind-try "$path" "$path"
+        ;;
+      'ro '*)
+        path=$(expand "${line#ro }")
+        set -- "$@" --ro-bind-try "$path" "$path"
+        ;;
+      'private '*)
+        path=$(expand "${line#private }")
+        dir=$state/private/$(slug "$path")
+        mkdir -p "$dir"
+        covers "$path"
+        set -- "$@" --bind "$dir" "$path"
+        ;;
+      'copy '*)
+        path=$(expand "${line#copy }")
+        dir=$state/private/$(slug "$path")
+        if [ ! -d "$dir" ]; then
+          mkdir -p "${dir%/*}"
+          rm -rf "$dir.seed.$$"
+          if [ -d "$path" ]; then cp -a --reflink=auto "$path" "$dir.seed.$$"; else mkdir "$dir.seed.$$"; fi
+          # A second sandbox starting at the same time may have seeded it first.
+          mv -T "$dir.seed.$$" "$dir" 2>/dev/null || rm -rf "$dir.seed.$$"
+        fi
+        covers "$path"
+        set -- "$@" --bind "$dir" "$path"
+        ;;
+      'setenv '*' '*)
+        rest=${line#setenv }
+        set -- "$@" --setenv "${rest%% *}" "$(expand "${rest#* }")"
+        ;;
+      'unsetenv '*)
+        set -- "$@" --unsetenv "${line#unsetenv }"
+        unset "${line#unsetenv }"
+        ;;
+      wayland)
+        # tmux can hold an SSH client's environment without WAYLAND_DISPLAY, so the runtime directory is searched too.
+        for sock in ${wayland:+"$runtime/$wayland"} "$runtime"/wayland-[0-9]*; do
+          [ -S "$sock" ] || continue
+          set -- "$@" --ro-bind "$sock" "$sock" --setenv WAYLAND_DISPLAY "${sock##*/}"
+          break
+        done
+        ;;
+      *) bad_line "$line" ;;
     esac
-  done
-  case $line in
-    '' | '#'*) ;;
-    'rw '*)
-      path=$(expand "${line#rw }")
-      covers "$path"
-      set -- "$@" --bind-try "$path" "$path"
-      ;;
-    'ro '*)
-      path=$(expand "${line#ro }")
-      set -- "$@" --ro-bind-try "$path" "$path"
-      ;;
-    'private '*)
-      path=$(expand "${line#private }")
-      dir=$state/private/$(slug "$path")
-      mkdir -p "$dir"
-      covers "$path"
-      set -- "$@" --bind "$dir" "$path"
-      ;;
-    'copy '*)
-      path=$(expand "${line#copy }")
-      dir=$state/private/$(slug "$path")
-      if [ ! -d "$dir" ]; then
-        mkdir -p "${dir%/*}"
-        rm -rf "$dir.seed.$$"
-        if [ -d "$path" ]; then cp -a --reflink=auto "$path" "$dir.seed.$$"; else mkdir "$dir.seed.$$"; fi
-        # A second sandbox starting at the same time may have seeded it first.
-        mv -T "$dir.seed.$$" "$dir" 2>/dev/null || rm -rf "$dir.seed.$$"
-      fi
-      covers "$path"
-      set -- "$@" --bind "$dir" "$path"
-      ;;
-    'setenv '*' '*)
-      rest=${line#setenv }
-      set -- "$@" --setenv "${rest%% *}" "$(expand "${rest#* }")"
-      ;;
-    'unsetenv '*)
-      set -- "$@" --unsetenv "${line#unsetenv }"
-      unset "${line#unsetenv }"
-      ;;
-    wayland)
-      # tmux can hold an SSH client's environment without WAYLAND_DISPLAY, so the runtime directory is searched too.
-      for sock in ${wayland:+"$runtime/$wayland"} "$runtime"/wayland-[0-9]*; do
-        [ -S "$sock" ] || continue
-        set -- "$@" --ro-bind "$sock" "$sock" --setenv WAYLAND_DISPLAY "${sock##*/}"
-        break
-      done
-      ;;
-    *) bad_line "$line" ;;
-  esac
-done <"$profile"
+  done <"$list"
+done
 
 if [ "$work_ok" = 0 ]; then
   printf 'agent-sandbox: %s is not under a read-write path of %s; start in a project directory\n' "$work" "$profile" >&2

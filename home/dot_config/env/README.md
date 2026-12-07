@@ -47,6 +47,12 @@ For each launch `agent-run`:
      risk: on Hyprland the socket also lets the client read the clipboard,
      capture the screen and type into other windows.
 
+   `sandbox/<binary>.local.paths`, when present, is read after the shipped
+   list with the same lines. chezmoi does not manage it: it is the place for
+   a path one machine or one task needs. It takes effect at the next launch
+   (`claude -c` resumes the conversation), and the sandbox sees it read-only,
+   so an agent cannot extend its own list.
+
    The rest of `$HOME` is an empty read-only tmpfs, `/run` and `/tmp` are
    empty except `/tmp/agent` (shared with the host, for handing files over),
    other processes are not visible, and the desktop (unless the file has a

@@ -282,6 +282,18 @@ has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " 'a profile with CRLF and 
 has "$out" '--unsetenv EXTRA ' 'a profile with CRLF and trailing blanks'
 write_profile
 
+mkdir -p "$sbx_home/extra/w"
+printf '%s\n' 'rw ~/extra' 'setenv LOCAL yes' > "$tmpdir/profiles/claude.local.paths"
+out=$(PATH=$with_bwrap sandboxed claude)
+before "$out" "--bind-try $sbx_home/proj $sbx_home/proj" "--bind-try $sbx_home/extra $sbx_home/extra" 'a local list'
+has "$out" '--setenv LOCAL yes ' 'a local list'
+out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/extra/w" claude)
+has "$out" " --chdir $sbx_home/extra/w -- " 'a work directory under a local list path'
+echo 'exec ~/x' > "$tmpdir/profiles/claude.local.paths"
+refused "agent-sandbox: $tmpdir/profiles/claude.local.paths: unknown line: exec ~/x" 'a bad local list line' run_sbx "$sbx_home/proj/w"
+rm "$tmpdir/profiles/claude.local.paths"
+refused "agent-sandbox: $sbx_home/extra/w is not under a read-write path" 'a removed local list' run_sbx "$sbx_home/extra/w"
+
 wl=$tmpdir/rt/wayland-7
 wl_args="--ro-bind $wl $wl --setenv WAYLAND_DISPLAY wayland-7"
 mkdir -p "$tmpdir/rt"
