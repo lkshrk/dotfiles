@@ -49,7 +49,12 @@ For each launch `agent-run`:
    session variables are removed. The work directory must lie under an `rw`
    or `private` path. A client without a file runs unsandboxed. With a file,
    a missing `bwrap`, another vault account or an unlisted work directory
-   stops the launch; `AGENT_SANDBOX=0` skips the sandbox with a warning.
+   stops the launch; `AGENT_SANDBOX=0` skips the sandbox with a warning. macOS
+   has no sandbox yet: clients start unsandboxed there, with a warning.
+
+   A sandboxed agent that needs a command run outside writes it to
+   `/tmp/agent/do/request.sh`; `agent-do` in a terminal outside shows it,
+   runs it after a yes and saves the output for the agent.
 
 `claude` and `codex` are shell functions (`functions/agents`, loaded by
 `profile.sh`) because Claude's own installer owns `~/.local/bin/claude`. OpenCode

@@ -6,6 +6,7 @@
 - Git pushes and signs with the agents' own key (`~/.local/state/agent-vault/ssh`); `gh` uses `GH_TOKEN`. Plain `ssh` to a host has no key: give the user the command.
 - "Read-only file system" or "No such file or directory" under `$HOME` or `/run` means the path isn't in the list. Say which path the tool needs and why, and let the user add it to that list under `home/dot_config/env/sandbox/` in dotfiles. Don't route around it through `/tmp` copies or another tool.
 - `/tmp` is mine alone: a file for the user (a cleartext secret file to encrypt, a report) goes in `/tmp/agent`, the one directory shared with the host, and a file from the user arrives there.
+- A command that must run outside (`chezmoi apply`, another client's config, `pkexec`): write it to `/tmp/agent/do/request.sh` and ask the user to run `agent-do` in a terminal outside the agent. It shows the command, runs it after a yes and leaves the output and `exit=<status>` in `/tmp/agent/do/output.txt`. `! command` at the prompt runs inside the sandbox, so it is no way out.
 - `~/.cache`, the mise and pnpm stores and Claude's install directory are agent-only copies: what I install or cache there the user's own shell doesn't see.
 - `chezmoi apply` writes outside the list: hand it to the user.
 - `pkexec` can't gain root and the desktop isn't reachable in here; see the sudo and screen rules.

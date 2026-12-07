@@ -12,6 +12,8 @@ pre-commit:
 pre-push:
   parallel: true
   commands:
+    agent-do:
+      run: sh tests/agent-do.sh
     agent-run-smoke:
       run: sh tests/agent-run-smoke.sh
     check-agent-paths:

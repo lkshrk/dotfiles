@@ -127,6 +127,8 @@ sandbox_profile=${AGENT_SANDBOX_PROFILES:-$ENV_DIR/sandbox}/$bin.paths
 if [ -r "$sandbox_profile" ]; then
   if [ "${AGENT_SANDBOX:-1}" = 0 ]; then
     printf '%s\n' 'agent-run: sandbox disabled' >&2
+  elif [ "$(uname -s)" = Darwin ]; then
+    printf '%s\n' 'agent-run: no sandbox on macOS yet' >&2
   else
     command -v bwrap >/dev/null 2>&1 || {
       printf 'agent-run: bwrap not found, so %s would run unsandboxed; install bubblewrap or set AGENT_SANDBOX=0\n' "$client" >&2

@@ -9,6 +9,7 @@ Library
 .codex
 .config/opencode
 .local/bin/opencode
+.local/bin/agent-do
 {{- end }}
 {{- if not (has "audio" $groups) }}
 .config/omarchy/plugins/gigasolo.omavoice

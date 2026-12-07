@@ -1,0 +1,25 @@
+#!/bin/sh
+# Usage: agent-do   Show the command a sandboxed agent left in /tmp/agent/do/request.sh and run it here after a yes.
+set -eu
+
+dir=${AGENT_DO_DIR:-/tmp/agent/do}
+req=$dir/request.sh
+[ -s "$req" ] || { printf '%s\n' 'agent-do: nothing to run' >&2; exit 1; }
+
+# Shown and run from a copy the sandbox cannot reach, so the request cannot change after the review.
+copy=$(mktemp)
+trap 'rm -f "$copy" "$copy.rc"' EXIT HUP INT TERM
+cat "$req" > "$copy"
+
+printf '%s\n' '--- an agent asks to run, outside its sandbox:'
+cat -v "$copy"
+printf '%s' '--- run it? Its output goes back to the agent. [y/N] '
+read -r answer || answer=
+case $answer in y|Y|yes) ;; *) printf '%s\n' 'agent-do: not run' >&2; exit 1 ;; esac
+
+rm -f "$req"
+{ "${SHELL:-/bin/sh}" "$copy" 2>&1 || echo "$?" > "$copy.rc"; } | tee "$dir/output.txt"
+status=0
+[ ! -s "$copy.rc" ] || read -r status < "$copy.rc"
+printf 'exit=%s\n' "$status" >> "$dir/output.txt"
+exit "$status"
