@@ -15,6 +15,6 @@ Before any of these:
 
 If the target can't be pinned down safely, don't act: describe the command and let the user run it.
 
-Inside the agent sandbox the desktop isn't reachable at all (no Wayland socket, no session bus): describe the action and give the user the command.
+Inside the agent sandbox there is no session bus, and Codex and OpenCode have no Wayland socket either: describe the action and give the user the command. Claude's sandbox has the Wayland socket, passed in so the user can paste images. Everything above applies to it in full, and reading the clipboard (`wl-paste`) counts as taking over the screen too.
 
 This applies to me and to every subagent I dispatch.

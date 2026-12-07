@@ -282,6 +282,34 @@ has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " 'a profile with CRLF and 
 has "$out" '--unsetenv EXTRA ' 'a profile with CRLF and trailing blanks'
 write_profile
 
+wl=$tmpdir/rt/wayland-7
+wl_args="--ro-bind $wl $wl --setenv WAYLAND_DISPLAY wayland-7"
+mkdir -p "$tmpdir/rt"
+python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$wl"
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed claude)
+case $(field "$out" bwrap) in
+  *wayland-7*) fail 'a profile without a wayland line got the Wayland socket' ;;
+esac
+write_profile wayland
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed claude)
+before "$out" '--unsetenv WAYLAND_DISPLAY' "$wl_args" 'a wayland line'
+out=$(unset WAYLAND_DISPLAY; PATH=$with_bwrap sandboxed claude)
+has "$out" "$wl_args" 'a wayland line without WAYLAND_DISPLAY'
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" claude)
+has "$out" "$wl_args" 'the shipped claude.paths'
+for name in codex opencode; do
+  out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" "$name")
+  case $(field "$out" bwrap) in
+    *wayland-7*) fail "the shipped $name.paths passes the Wayland socket" ;;
+  esac
+done
+rm "$wl"
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed claude)
+case $(field "$out" bwrap) in
+  *'--setenv WAYLAND_DISPLAY'*) fail 'a wayland line without a socket set WAYLAND_DISPLAY' ;;
+esac
+write_profile
+
 out=$(PATH=$with_rbw OPENCODE_BIN="$tmpdir/bin/codex" opencode)
 expect "$out" name codex 'OPENCODE_BIN override'
 rm "$tmpdir/bin/opencode"

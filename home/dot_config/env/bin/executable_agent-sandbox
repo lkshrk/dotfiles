@@ -46,6 +46,7 @@ done
 covers /tmp/agent
 set -- "$@" --tmpfs /run --ro-bind-try /run/systemd/resolve /run/systemd/resolve \
   --perms 0700 --dir "$runtime" --tmpfs /tmp --bind /tmp/agent /tmp/agent --tmpfs "$HOME"
+wayland=${WAYLAND_DISPLAY:-}
 # Unset here too: --unsetenv alone leaves them in bwrap's own environment, which the sandbox can read as /proc/1/environ.
 for var in BW_SESSION SSH_AUTH_SOCK DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS; do
   set -- "$@" --unsetenv "$var"
@@ -99,6 +100,14 @@ while IFS= read -r line || [ -n "$line" ]; do
     'unsetenv '*)
       set -- "$@" --unsetenv "${line#unsetenv }"
       unset "${line#unsetenv }"
+      ;;
+    wayland)
+      # tmux can hold an SSH client's environment without WAYLAND_DISPLAY, so the runtime directory is searched too.
+      for sock in ${wayland:+"$runtime/$wayland"} "$runtime"/wayland-[0-9]*; do
+        [ -S "$sock" ] || continue
+        set -- "$@" --ro-bind "$sock" "$sock" --setenv WAYLAND_DISPLAY "${sock##*/}"
+        break
+      done
       ;;
     *) bad_line "$line" ;;
   esac

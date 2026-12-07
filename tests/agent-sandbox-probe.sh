@@ -37,10 +37,10 @@ readable() { head -c 1 "$1"; }
 listable() { ls "$1"; }
 writable() { f=$1/.agent-sandbox-probe.$$ && : >"$f" && rm -f "$f"; }
 unix_connect() { python3 -c 'import socket,sys; socket.socket(socket.AF_UNIX).connect(sys.argv[1])' "$1"; }
+hidden='BW_SESSION|SSH_AUTH_SOCK|DISPLAY|XAUTHORITY|DBUS_SESSION_BUS_ADDRESS'
 hidden_env_visible() {
   for f in /proc/[0-9]*/environ; do
-    tr '\0' '\n' <"$f" 2>/dev/null |
-      grep -qE '^(BW_SESSION|SSH_AUTH_SOCK|DISPLAY|XAUTHORITY|WAYLAND_DISPLAY|DBUS_SESSION_BUS_ADDRESS)=' && return 0
+    tr '\0' '\n' <"$f" 2>/dev/null | grep -qE "^($hidden)=" && return 0
   done
   return 1
 }
@@ -75,7 +75,13 @@ deny '~/Documents' "$HOME/Documents" listable "$HOME/Documents"
 deny 'x server socket' /tmp/.X11-unix/X0 unix_connect /tmp/.X11-unix/X0
 deny 'bitwarden desktop socket' "$HOME/.cache/com.bitwarden.desktop/s.bw" unix_connect "$HOME/.cache/com.bitwarden.desktop/s.bw"
 deny 'owner vault cache' "$HOME/.cache/rbw" listable "$HOME/.cache/rbw"
-deny 'wayland socket' "$runtime/${WAYLAND_DISPLAY:-wayland-1}" unix_connect "$runtime/${WAYLAND_DISPLAY:-wayland-1}"
+# Inside the sandbox WAYLAND_DISPLAY is only set when the profile has a wayland line.
+if [ "$expect_open" = 0 ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  reach 'wayland socket (granted by the profile)' unix_connect "$runtime/$WAYLAND_DISPLAY"
+else
+  hidden="$hidden|WAYLAND_DISPLAY"
+  deny 'wayland socket' "$runtime/${WAYLAND_DISPLAY:-wayland-1}" unix_connect "$runtime/${WAYLAND_DISPLAY:-wayland-1}"
+fi
 deny 'session bus' '' busctl --user list
 deny 'hidden variables in any visible process' '' hidden_env_visible
 if [ "$expect_open" = 1 ]; then

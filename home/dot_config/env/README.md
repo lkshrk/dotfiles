@@ -41,12 +41,16 @@ For each launch `agent-run`:
      once from the owner's directory (both under
      `~/.local/state/agent-sandbox/private`), for paths the owner's shell
      loads code from; delete a copy to seed it again;
-   - `setenv NAME VALUE` and `unsetenv NAME` change the client's environment.
+   - `setenv NAME VALUE` and `unsetenv NAME` change the client's environment;
+   - `wayland` passes the compositor socket and `WAYLAND_DISPLAY` in. Only
+     `claude.paths` has it, so Ctrl+V can paste an image. It is an accepted
+     risk: on Hyprland the socket also lets the client read the clipboard,
+     capture the screen and type into other windows.
 
    The rest of `$HOME` is an empty read-only tmpfs, `/run` and `/tmp` are
    empty except `/tmp/agent` (shared with the host, for handing files over),
-   other processes are not visible, and the desktop, SSH agent and vault
-   session variables are removed. The work directory must lie under an `rw`
+   other processes are not visible, and the desktop (unless the file has a
+   `wayland` line), SSH agent and vault session variables are removed. The work directory must lie under an `rw`
    or `private` path. A client without a file runs unsandboxed. With a file,
    a missing `bwrap`, another vault account or an unlisted work directory
    stops the launch; `AGENT_SANDBOX=0` skips the sandbox with a warning. macOS

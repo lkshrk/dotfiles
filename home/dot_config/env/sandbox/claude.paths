@@ -30,6 +30,8 @@ ro ~/.ssh/known_hosts
 ro ~/.local/state/agent-vault/bw
 ro ~/.local/state/agent-vault/ssh
 ro %r/agent-vault
+# Accepted risk, for pasting images with Ctrl+V: the compositor socket also gives clipboard reads, screen capture and input injection.
+wayland
 # The owner's SSH agent stays outside: git pushes and signs with the agents' own key.
 setenv GIT_SSH_COMMAND ssh -i ~/.local/state/agent-vault/ssh/id_ed25519 -o IdentitiesOnly=yes -o IdentityAgent=none
 setenv GIT_CONFIG_COUNT 1
