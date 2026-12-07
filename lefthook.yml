@@ -28,6 +28,8 @@ pre-push:
       run: sh tests/gateway-models.sh
     gii-union:
       run: bash tests/gii-union.sh
+    hammerspoon-hotkeys:
+      run: lua tests/hammerspoon-hotkeys.lua
     hypr-focus-app:
       run: bash tests/hypr-focus-app.sh
     hypr-screens-decide:
