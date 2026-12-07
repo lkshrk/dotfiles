@@ -23,6 +23,9 @@
 .profile
 .config/yabai/sleep-on-lock.swift
 {{- end }}
+{{- if has "work" $groups }}
+.hammerspoon/.config
+{{- end }}
 {{- if eq .chezmoi.os "darwin" }}
 .config/mise/conf.d/base-macos.toml
 .config/mise/conf.d/dev-macos.toml

@@ -1,4 +1,4 @@
-package.path = "home/dot_hammerspoon/dot_config/hammerspoon/?.lua;" .. package.path
+package.path = "home/dot_hammerspoon/?.lua;" .. package.path
 
 local function check(ok, message)
   if not ok then
