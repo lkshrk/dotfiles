@@ -64,6 +64,7 @@
   "permissions": {
     "allow": [
       "Bash(git:*)",
+      "Bash(rtk git:*)",
       "mcp__plugin_context-mode_context-mode__*",
       "mcp__litellm-tools__linear-*",
       "mcp__litellm-tools__home_assistant-*",

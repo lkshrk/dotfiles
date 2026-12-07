@@ -26,10 +26,6 @@ dependencies:
     path: plugins/plugin-dev
     targets:
     - claude
-  - git: ayghri/i-have-adhd
-    ref: 1ecea1993b7fce257ffbd686c070948b5e07eda6
-    targets:
-    - claude
   - git: lkshrk/useful-skills
     ref: 20b98c77c606cf57a5cb9ec6aaa2347eb7b480bd
   - git: Ar9av/obsidian-wiki
