@@ -151,6 +151,8 @@ if [ -r "$sandbox_profile" ]; then
       )
       unset GHCR_TOKEN auth
     fi
+    # Codex's own sandbox would only nest inside this one.
+    [ "$bin" != codex ] || set -- --sandbox danger-full-access "$@"
     exec "$ENV_DIR/bin/agent-sandbox" "$sandbox_profile" "$real" "$@"
   fi
 fi

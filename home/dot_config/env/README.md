@@ -65,6 +65,9 @@ background service, which keeps the environment it started with:
 `agent-run codex app-server daemon restart` for Codex; OpenCode's service is
 described below.
 
+Inside the sandbox `agent-run` starts Codex with `--sandbox danger-full-access`:
+its own sandbox would only nest inside ours. Approvals stay as configured.
+
 Codex uses the LiteLLM Responses provider with its existing Astra default.
 Its native token command calls `bin/local-agents-token`.
 

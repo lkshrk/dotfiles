@@ -236,6 +236,7 @@ has "$out" " -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
 out=$(PATH=$with_bwrap sandboxed codex exec x)
 expect "$out" bwrap '' 'codex without a profile'
 expect "$out" name codex 'codex without a profile'
+expect "$out" args 'exec x' 'codex without a profile'
 
 out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" claude)
 has "$out" "--bind-try $sbx_home/Dev $sbx_home/Dev " 'the shipped claude.paths'
@@ -243,6 +244,8 @@ has "$out" "--bind $sbx_state/private/.cache $sbx_home/.cache " 'the shipped cla
 out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" codex)
 before "$out" "--bind-try $sbx_home/.codex $sbx_home/.codex" "--bind $sbx_state/private/.codex_ipc $sbx_home/.codex/ipc" 'the shipped codex.paths'
 has "$out" "--bind $sbx_state/private/.codex_app-server-daemon $sbx_home/.codex/app-server-daemon" 'the shipped codex.paths'
+out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" codex exec x)
+has "$out" " -- $tmpdir/bin/codex --sandbox danger-full-access exec x" 'codex leaves sandboxing to agent-sandbox'
 out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" opencode)
 has "$out" "--bind $sbx_state/private/.local_state_opencode $sbx_home/.local/state/opencode" 'the shipped opencode.paths'
 has "$out" "--ro-bind-try $sbx_home/.config/opencode $sbx_home/.config/opencode" 'the shipped opencode.paths'
