@@ -65,6 +65,14 @@ background service, which keeps the environment it started with:
 `agent-run codex app-server daemon restart` for Codex; OpenCode's service is
 described below.
 
+`~/.claude/settings.json` is shared with Claude Code and APM, so chezmoi merges
+into it (`home/dot_claude/modify_settings.json`) from
+`home/.chezmoitemplates/claude-settings.json`: `replace` keys (auto mode rules,
+attribution, status line, `env`) are overwritten, `permissions` rules and
+`hooks` entries are added when missing and never removed, and `defaults` are
+set only when the key is absent. Plugins and everything else stay as found.
+Remove a retired rule or hook from the live file by hand.
+
 Inside the sandbox `agent-run` starts Codex with `--sandbox danger-full-access`:
 its own sandbox would only nest inside ours. Approvals stay as configured.
 
@@ -174,6 +182,7 @@ such as `executable_agent-run`.
 - `tests/vault-unlock.sh`, `tests/vault-env.sh`: both backends with a fake
   `bw` and rbw.
 - `tests/opencode-config-smoke.sh`: the tracked OpenCode provider/MCP config.
+- `tests/claude-settings.sh`: the merge into `~/.claude/settings.json`.
 
 ## Shell layout
 

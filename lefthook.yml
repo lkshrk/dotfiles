@@ -42,6 +42,8 @@ pre-push:
       run: bash tests/omarchy-fstab-validation.sh
     opendeck-profiles:
       run: bash tests/opendeck-profiles.sh
+    claude-settings:
+      run: sh tests/claude-settings.sh
     opencode-config-smoke:
       run: sh tests/opencode-config-smoke.sh
     package-lists:

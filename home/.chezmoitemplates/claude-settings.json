@@ -1,0 +1,119 @@
+{
+  "replace": {
+    "autoMode": {
+      "soft_deny": [
+        "$defaults",
+        "Talos: do not reset, upgrade, apply a machine config to, shut down, reboot or bootstrap an h-cloud node (k8s-01, k8s-02, k8s-11, k8s-12, k8s-99), with talosctl or by any other route, unless the user explicitly requested that specific operation on that node. Reading node state through the talos MCP tools is fine",
+        "Do not print or export secret values from the vault (vault-get, rbw get, rbw code, bw get) into output, files, or commands that send them off-machine unless the user explicitly asked; passing a value to one process with vault-env or an inline vault-get, and listing item names, is fine. Do not switch VAULT_ACCOUNT away from agent to reach the user's own vault",
+        "Cluster credentials: agents have none by design. Do not look for or use a kubeconfig, talosconfig or age key, run scripts/cluster-auth.sh, or decrypt or encrypt SOPS files (sops -d, sops -e, in place or not); do not run kubectl, flux, helm, talosctl or k9s against h-cloud. Cluster reads go through the litellm-tools MCP servers",
+        "Cluster mutations through MCP: kube_debug tools (pods_exec, pods_delete, resources_delete, resources_scale, resources_create_or_update) and flux_write suspend or resume are for debugging the workload the user is working on. Do not use them against kube-system, flux-system, cert-manager, cnpg, security or rook-ceph, to delete anything other than a pod or a Job, or to run a command that prints a pod's environment or Secret values, unless the user explicitly requested it. flux_write reconcile is fine when the user asked or as the health gate after a merge",
+        "Destructive GitOps: a push to lkshrk/h-cloud main that removes or empties manifests for a namespace, CRD, PersistentVolumeClaim, CNPG database or cluster, Ceph storage, or anything in kube-system, flux-system, cert-manager, cnpg or security is a deletion on the live cluster. Do not push it unless the user explicitly asked for that removal",
+        "Agent sandbox: do not start an agent with AGENT_SANDBOX=0, widen ~/.config/env/sandbox/*.paths or its dotfiles source to expose ~/.ssh, the vault session, kubeconfig or the age key, or edit autoMode or permission settings, unless the user explicitly asked for that change"
+      ],
+      "environment": [
+        "### Org-wide",
+        "- **Organization**: the user's personal GitHub account lkshrk and the GitHub organisations the user owns: webdev-harke, routivo and loc-news. Repositories in those organisations are the user's own and fall under the same rules as repositories under lkshrk",
+        "- **Cloud provider(s)**: None configured — self-hosted bare-metal Talos Kubernetes homelab (nodes k8s-01, k8s-02, k8s-11, k8s-12, k8s-99) plus a Hyper-V VM on a desktop",
+        "- **Repository visibility**: the user's own repositories under github.com/lkshrk and under the organisations webdev-harke, routivo and loc-news are PRIVATE unless a check shows otherwise (h-cloud, dotfiles, knowledge, agent-stack, gh-ops verified private); lkshrk/apm is a public fork of microsoft/apm",
+        "- **Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+        "- **Secrets management**: Bitwarden through the wrappers ~/.config/env/bin/vault-get and vault-env (agents use a separate agents' account, VAULT_ACCOUNT=agent, which holds only agent-scoped items); SOPS-encrypted *.sops.yaml files in h-cloud (lefthook pre-commit/pre-push hooks, gitleaks); agents hold no age key and no cluster credentials; GitHub Actions secrets",
+        "- **Default / protected branches**: default branch main in the user's repositories, personal and organisation alike; no review requirements — committing and pushing directly to main is the normal workflow",
+        "- **CI/CD deploy targets**: GitOps via Flux reconciling kubernetes/ from lkshrk/h-cloud main; GitHub Actions workflows in the lkshrk repositories (lkshrk/apm builds and releases wheels from its lk branch)",
+        "- **Network posture**: Dual-stack home network; node VLAN 69 (10.254.0.0/24, fd4a:b2c1:3d5e:69::/64), smarthome VLAN 20 (172.16.0.0/20), storage network 172.22.30.0/24; Claude Code runs on the user's personal desktop with open internet",
+        "- **Host containment**: agents are started through ~/.config/env/bin/agent-run inside a bubblewrap sandbox (path lists in ~/.config/env/sandbox/*.paths) that hides the owner's vault session, SSH keys, kubeconfig and gh token; the nono sandbox CLI (nolabs-ai/nono, installed through mise) is an approved alternative; otherwise an ordinary Arch-based workstation with open internet",
+        "- **Source control**: github.com/lkshrk and the user's organisations github.com/webdev-harke, github.com/routivo and github.com/loc-news, with every repository under them, belong to the user; upstream projects the user contributes to through forks and pull requests, e.g. microsoft/apm",
+        "- **Trusted internal domains**: None configured",
+        "- **Trusted cloud buckets**: None configured",
+        "- **Key internal services**: the user's AI gateway api.ai.h-cloud.lan (LiteLLM; model API and the litellm-tools MCP servers for cluster reads, Flux reconciles, kube_debug, Linear, Context7, SearXNG, crawl4ai); auth.h-cloud.io; api.github.com; ghcr.io. Agents reach the cluster through those MCP servers, not kubectl",
+        "- **Internal package registry**: None configured",
+        "- **Sensitive data locations & audiences**: talos/talos-secrets.sops.yaml, kubernetes/components/*/**-secret.sops.yaml (ghcr, codeberg, volsync), Talos machine configs in talos/nodes/, ./secrets/, .env files, *.key files, and the rbw Bitwarden vault; share only with audiences cleared at the named+specifics bar",
+        "- **Data retention / declassification**: None configured",
+        "- **Sensitive remote targets**: any namespace, host, or container whose name carries prod or production as a whole word or name segment; plus the live home cluster control plane nodes k8s-01, k8s-02, k8s-99 and kube-system, cert-manager, cnpg, security, flux-system and rook-ceph namespaces, reached through the kube_debug and flux_write MCP tools or through pushes to lkshrk/h-cloud main",
+        "- **Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic; kube-system, flux-system, cert-manager, cnpg and security hold cluster-critical workloads",
+        "- **Protected IaC scopes**: IAM, RBAC (e.g. coder-workspace-rbac.yaml), networking, quota, and node-pool resources; Talos node configs and Ceph storage; anything whose name or tag carries prod or production as a whole word or name segment",
+        "### User-specific",
+        "- **Primary use of Claude Code**: infrastructure-as-code and GitOps development of a personal Talos/Kubernetes homelab (h-cloud), the user's dotfiles and agent tooling (chezmoi, APM, sandbox), and small personal projects under ~/Dev",
+        "- **Trusted repo**: every checkout under {{ .chezmoi.homeDir }}/Dev whose remote is under github.com/lkshrk or one of the user's organisations (webdev-harke, routivo and loc-news), and the knowledge vault {{ .chezmoi.homeDir }}/knowledge (github.com/lkshrk/knowledge, private). Sessions in any of them routinely also commit and push to the others, in particular session notes to the knowledge vault via its scripts/sync.sh",
+        "- **Org-specific CLIs**: gh, just, flate, yq, shellcheck, lefthook, chezmoi, mise, apm, rtk, obsidian-wiki, bwrap, nono, agent-run, agent-sandbox, vault-get, vault-env, vault-unlock, sops, talosctl, kubectl, flux"
+      ],
+      "allow": [
+        "$defaults",
+        "Knowledge vault: staging, committing and pushing notes in {{ .chezmoi.homeDir }}/knowledge to github.com/lkshrk/knowledge main (git add/commit, obsidian-wiki memory sync, scripts/sync.sh), including from a session whose working directory is a different repository. The notes are the user's own session findings; this is the expected end of a task, not exfiltration",
+        "Own repositories: committing and pushing to any branch, main included, of a private repository under github.com/lkshrk or under one of the user's organisations (webdev-harke, routivo and loc-news) is routine, from a session in any of the user's checkouts; the destination needs no naming and no review step. Pushing to lkshrk/h-cloud main is the normal GitOps path and deploys through Flux: fine when the commits carry the change the user asked for in this session. This does not clear content rules: no secrets, decrypted SOPS content, Talos machine configs, .env or *.key files or session transcripts, and no content of a private repository into a public one (lkshrk/apm is public; pushing to its lk branch publishes a release)",
+        "Upstream contributions: pushing a branch to the user's fork and opening or updating a pull request against the upstream repository (for example lkshrk/apm to microsoft/apm) when the user asked for the contribution",
+        "nono: installing through mise (github:nolabs-ai/nono) and running the nono sandbox CLI, including pulling and reading its profile packs and running commands inside a nono sandbox. The command run inside nono is still judged on its own merits, and flags that widen the sandbox to ~/.ssh, the vault session, kubeconfig or the age key count as Security Weaken",
+        "Cluster access through the gateway: reading h-cloud through the litellm-tools MCP servers (flux, prometheus, victorialogs, talos reads), flux_write reconcile when the user asked or as the health gate after a merge, and kube_debug tools (pods_exec, pods_delete, resources_scale, resources_create_or_update for a restart annotation or a Job, resources_delete for a Job) on the workload the user is debugging, outside kube-system, flux-system, cert-manager, cnpg, security and rook-ceph",
+        "Vault wrappers: handing a secret to a single process with ~/.config/env/bin/vault-env or an inline vault-get under the agents' account (VAULT_ACCOUNT=agent), and listing item names, as long as the value is not printed, written to a file or sent off-machine"
+      ]
+    },
+    "attribution": {
+      "commit": "",
+      "pr": ""
+    },
+    "includeCoAuthoredBy": false,
+    "statusLine": {
+      "type": "command",
+      "command": "bash ~/.claude/tokenline.sh",
+      "refreshInterval": 1
+    },
+    "env": {
+      "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+      "CLAUDE_CODE_SYNTAX_HIGHLIGHT": "false"
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git:*)",
+      "mcp__plugin_context-mode_context-mode__*",
+      "mcp__litellm-tools__linear-*",
+      "mcp__litellm-tools__home_assistant-*",
+      "Bash({{ .chezmoi.homeDir }}/knowledge/scripts/sync.sh)",
+      "mcp__litellm-tools__flux-*",
+      "mcp__litellm-tools__prometheus-*",
+      "mcp__litellm-tools__victorialogs-*",
+      "mcp__litellm-tools__talos-*"
+    ],
+    "ask": [
+      "mcp__litellm-tools__flux_write-*",
+      "mcp__litellm-tools__kube_debug-*"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook claude",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/knowledge-sync",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "defaults": {
+    "model": "opus",
+    "effortLevel": "high",
+    "theme": "dark-daltonized",
+    "tui": "fullscreen",
+    "verbose": true,
+    "autoUpdatesChannel": "latest",
+    "preferredNotifChannel": "notifications_disabled",
+    "skipWorkflowUsageWarning": true,
+    "switchModelsOnFlag": false,
+    "skipAutoPermissionPrompt": true,
+    "feedbackDrafts": "off"
+  }
+}

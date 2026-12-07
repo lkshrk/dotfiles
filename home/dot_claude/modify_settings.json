@@ -1,0 +1,26 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Claude Code and APM write this file too: only the keys named in claude-settings.json are touched. */ -}}
+{{- $t := includeTemplate "claude-settings.json" . | fromJson -}}
+{{- $s := dict -}}
+{{- if trim .chezmoi.stdin }}{{ $s = fromJson .chezmoi.stdin }}{{ end -}}
+{{- range $k, $v := $t.replace }}{{ $_ := set $s $k $v }}{{ end -}}
+{{- range $k, $v := $t.defaults }}{{ if not (hasKey $s $k) }}{{ $_ := set $s $k $v }}{{ end }}{{ end -}}
+{{- $p := dig "permissions" (dict) $s -}}
+{{- range $kind, $rules := $t.permissions -}}
+{{-   $cur := dig $kind (list) $p -}}
+{{-   range $rules }}{{ if not (has . $cur) }}{{ $cur = append $cur . }}{{ end }}{{ end -}}
+{{-   $_ := set $p $kind $cur -}}
+{{- end -}}
+{{- $_ := set $s "permissions" $p -}}
+{{- $h := dig "hooks" (dict) $s -}}
+{{- range $event, $groups := $t.hooks -}}
+{{-   $cur := dig $event (list) $h -}}
+{{-   $cmds := list -}}
+{{-   range $cur }}{{ range (dig "hooks" (list) .) }}{{ $cmds = append $cmds (dig "command" "" .) }}{{ end }}{{ end -}}
+{{-   range $groups -}}
+{{-     if not (has (dig "command" "" (index .hooks 0)) $cmds) }}{{ $cur = append $cur . }}{{ end -}}
+{{-   end -}}
+{{-   $_ := set $h $event $cur -}}
+{{- end -}}
+{{- $_ := set $s "hooks" $h -}}
+{{ toPrettyJson "  " $s }}
