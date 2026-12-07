@@ -20,6 +20,8 @@ pre-push:
       run: python3 tests/check-agent-paths.py
     check-shell-clones:
       run: bash tests/check-shell-clones.sh
+    darwin-ssh-sock:
+      run: sh tests/darwin-ssh-sock.sh
     env-smoke:
       run: sh tests/env-smoke.sh
     gateway-models:
