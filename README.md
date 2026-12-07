@@ -104,6 +104,8 @@ chezmoi status              # managed files that differ, either direction
 
 - Hosts and their groups are listed in `home/.chezmoidata/hosts.yaml`. A
   group's files are skipped on hosts without it (`home/.chezmoiignore`).
+- `work-ai` is the work Mac's agent tooling: Copilot CLI, opencode, rtk and the
+  patched APM build, with no managed agent config. `ai` is the personal setup.
 - Host differences are `{{ if }}` blocks in the file's own template
   (`dot_config/git/config.tmpl`, `dot_zshrc.tmpl`); `home/.chezmoitemplates/`
   holds snippets the scripts share and the bases of modify templates (files

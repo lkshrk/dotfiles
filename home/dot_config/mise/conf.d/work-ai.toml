@@ -1,0 +1,4 @@
+[tools]
+copilot-cli = "latest"
+opencode = { version = "latest", auto_update = "4h" }
+rtk = "latest"

@@ -1,7 +1,7 @@
 {{- $groups := index .hosts .host | default (list) -}}
-{{- if has "ai" $groups -}}
+{{- if or (has "ai" $groups) (has "work-ai" $groups) -}}
 #!/bin/bash
-# Installs the pinned patched APM build (lkshrk/apm, branch lk: MCP secrets stay references), then the global agent manifest.
+# Installs the pinned patched APM build (lkshrk/apm, branch lk: MCP secrets stay references), then on ai hosts the global agent manifest.
 # inputs: {{ include "dot_apm/apm.yml.tmpl" | sha256sum }} {{ include "../apm/ai-plugins/apm.yml" | sha256sum }}
 set -euo pipefail
 # This may run before a shell has put the mise shims on PATH (first setup); uv installs apm into ~/.local/bin.
@@ -25,6 +25,8 @@ if [ "$installed" != "$version" ]; then
   [ "$actual" = "$sha256" ] || { echo "apm: wheel checksum mismatch" >&2; exit 1; }
   uv tool install --force "$wheel"
 fi
+{{- if has "ai" $groups }}
 # Plugins that declare their own MCP server sit behind the shared package; apm drops those unless trusted.
 apm install -g --trust-transitive-mcp
+{{- end }}
 {{- end }}
