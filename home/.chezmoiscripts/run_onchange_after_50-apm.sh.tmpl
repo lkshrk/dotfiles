@@ -6,9 +6,9 @@
 set -euo pipefail
 # This may run before a shell has put the mise shims on PATH (first setup); uv installs apm into ~/.local/bin.
 {{ template "tool-path.sh" -}}
-version="0.37.0+lk.1"
-url="https://github.com/lkshrk/apm/releases/download/v0.37.0%2Blk.1/apm_cli-0.37.0%2Blk.1-py3-none-any.whl"
-sha256="9bc027839f6eaa41fe93fafdc602e574fced0bcf61d78dca7d5905abb279cc72"
+version="0.39.4+lk.1"
+url="https://github.com/lkshrk/apm/releases/download/v0.39.4%2Blk.1/apm_cli-0.39.4%2Blk.1-py3-none-any.whl"
+sha256="a36b9cfee14b95ff9f074d793809594084479c7ad11df529b8a5978c1b29ebbc"
 
 installed=$(apm --version 2>/dev/null | awk '{print $NF}' || true)
 if [ "$installed" != "$version" ]; then
