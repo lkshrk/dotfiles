@@ -20,7 +20,7 @@ if grep -Eq 'sk-[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}
   fail 'the tracked settings contain a key-shaped string'
 fi
 
-# Claude Code rewrites the file with non-ASCII escaped and no final newline; matching that keeps chezmoi quiet.
+# Claude Code rewrites the file with non-ASCII escaped; staying ASCII keeps chezmoi quiet.
 if LC_ALL=C grep -q '[^ -~]' "$repo/home/.chezmoitemplates/claude-settings.json"; then
   fail 'the tracked settings contain a non-ASCII character'
 fi
@@ -61,7 +61,10 @@ q '[.hooks.SessionStart[].hooks[].command] | index("~/.claude/hooks/knowledge-sy
 q '.hooks.Stop[0].hooks[0].command == "bell"' 'an unrelated hook event was dropped'
 q '.enabledPlugins == {"p@m": true} and .remote.defaultEnvironmentId == "env_x"' 'machine-written keys changed'
 
-[ "$(tail -c 1 "$tmp/out.json")" = "}" ] || fail 'the result ends with a newline'
+[ "$(tail -c 1 "$tmp/out.json" | od -An -c | tr -d ' ')" = '\n' ] || fail 'the final newline of the input was dropped'
+printf '%s' "$(cat "$tmp/out.json")" > "$tmp/bare.json"
+render < "$tmp/bare.json" > "$tmp/bare.out"
+cmp -s "$tmp/bare.json" "$tmp/bare.out" || fail 'a file without a final newline changes on apply'
 render < "$tmp/out.json" > "$tmp/again.json"
 cmp -s "$tmp/out.json" "$tmp/again.json" || fail 'a second apply changes the file'
 

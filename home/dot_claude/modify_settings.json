@@ -23,4 +23,5 @@
 {{-   $_ := set $h $event $cur -}}
 {{- end -}}
 {{- $_ := set $s "hooks" $h -}}
-{{ toPrettyJson "  " $s | trim }}
+{{- /* Claude Code writes no final newline and APM writes one: keep whichever is there. */ -}}
+{{ toPrettyJson "  " $s | trim }}{{ if hasSuffix "\n" .chezmoi.stdin }}{{ "\n" }}{{ end }}
