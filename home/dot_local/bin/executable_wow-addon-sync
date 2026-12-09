@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+import argparse
+import filecmp
+import os
+from pathlib import Path
+import shutil
+import stat
+import sys
+import tempfile
+
+
+def checked_path(path, *, directory=False, missing=False):
+    path = path.expanduser()
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    if ".." in path.parts:
+        raise ValueError(f"parent traversal is not supported: {path}")
+    for part in reversed((path, *path.parents)):
+        try:
+            info = part.lstat()
+        except FileNotFoundError:
+            if missing:
+                continue
+            raise
+        if part != path or directory:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError(f"not a real directory: {part}")
+        elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError(f"not a regular, singly linked file: {part}")
+    return path
+
+
+def copy_file(source, destination):
+    checked_path(destination, missing=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    checked_path(destination.parent, directory=True)
+    fd, temporary = tempfile.mkstemp(prefix=".addon-sync-", dir=destination.parent)
+    try:
+        with os.fdopen(fd, "wb") as output, source.open("rb") as input_file:
+            shutil.copyfileobj(input_file, output)
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, destination)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Copy an addon into a configured WoW AddOns directory; never delete files.")
+    parser.add_argument("edition", choices=("forever", "retail"))
+    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Packaged addon directory containing its TOC")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--changed-only", action="store_true", help="Copy only new files and files whose contents differ")
+    parser.add_argument("--file", action="append", type=Path, help="Sync a specific file relative to --source; repeat for multiple files")
+    args = parser.parse_args()
+    configured = os.environ.get(f"WOW_{args.edition.upper()}_ADDONS")
+    root = os.environ.get("WOW_ROOT")
+    if not configured and not root:
+        parser.error("set WOW_ROOT or the edition-specific WOW_*_ADDONS variable")
+    addons = checked_path(Path(configured or Path(root) / f"_{args.edition}_" / "Interface" / "AddOns"), directory=True)
+    if addons.name != "AddOns" or addons.parent.name != "Interface":
+        parser.error("destination must be an existing Interface/AddOns directory")
+    source = checked_path(args.source, directory=True)
+    name = source.name
+    toc_names = {f"{name}.toc", f"{name}_Mainline.toc", f"{name}_Retail.toc", f"{name}_Forever.toc", f"{name}_Camelot.toc"}
+    if name.startswith(".") or not any(p.name in toc_names for p in source.iterdir()):
+        parser.error("source must be a packaged addon directory with a matching TOC")
+    target = checked_path(addons / name, directory=True, missing=True)
+    if source == target or target.is_relative_to(source) or source.is_relative_to(target):
+        parser.error("source and destination must be separate directories")
+    if args.file:
+        candidates = set()
+        for relative in args.file:
+            if relative.is_absolute() or not relative.parts or any(part == ".." or part.startswith(".") for part in relative.parts):
+                parser.error(f"--file must be a non-hidden path relative to --source: {relative}")
+            candidates.add(checked_path(source / relative))
+    else:
+        candidates = source.rglob("*")
+    files = []
+    for path in sorted(candidates):
+        relative = path.relative_to(source)
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        info = path.lstat()
+        destination = target / relative
+        if stat.S_ISDIR(info.st_mode):
+            checked_path(destination, directory=True, missing=True)
+        else:
+            checked_path(path)
+            checked_path(destination, missing=True)
+            if args.changed_only and destination.exists() and filecmp.cmp(path, destination, shallow=False):
+                continue
+            files.append((path, destination))
+    for path, destination in files:
+        print(f"{path.relative_to(source)} -> {destination}")
+        if not args.dry_run:
+            copy_file(path, destination)
+    print(f"{'Would copy' if args.dry_run else 'Copied'} {len(files)} files")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
