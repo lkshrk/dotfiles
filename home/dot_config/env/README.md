@@ -8,11 +8,13 @@ Every AI agent CLI starts through `bin/agent-run <client>`:
 
 | Command | Client | Secret profile | Notes |
 |---|---|---|---|
-| `claude`, `cc` | `claude` | `secrets/claude.envmap` | Claude Code through LiteLLM |
+| `claude`, `cc`, `cc-sb` | `claude` | `secrets/claude.envmap` | Claude Code through LiteLLM |
 | `claude_hass`, `cc-hass` | `claude-hass` | `secrets/claude-hass.envmap` | Home Assistant gateway key |
 | `claude_sub`, `ccs` | `claude-sub` | `secrets/claude-sub.envmap` | Anthropic subscription, no gateway |
-| `codex` | `codex` | `secrets/codex.envmap` | |
-| `opencode`, `oc` | `opencode` | `secrets/opencode.envmap` | via `~/.local/bin/opencode` |
+| `codex`, `cx`, `cx-sb` | `codex` | `secrets/codex.envmap` | |
+| `opencode`, `oc`, `oc-sb` | `opencode` | `secrets/opencode.envmap` | `opencode` via `~/.local/bin/opencode` |
+
+On Linux, `cc`, `cx`, and `oc` skip the bubblewrap sandbox; `cc-sb`, `cx-sb`, and `oc-sb` explicitly enable it. They all retain the launcher's client profiles and credentials. The longer command names retain their existing defaults. On macOS all of them run without bubblewrap.
 
 For each launch `agent-run`:
 

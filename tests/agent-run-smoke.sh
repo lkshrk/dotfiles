@@ -65,6 +65,19 @@ expect() {
   [ "$(field "$1" "$2")" = "$3" ] || fail "$4: unexpected $2"
 }
 
+shortcut_test=$(PATH=$with_rbw ENV_DIR=$ENV_PACKAGE_DIR sh -ic '
+  . "$ENV_DIR/functions/agents"
+  agent_run() { printf "%s:%s:%s\n" "${AGENT_SANDBOX:-unset}" "$1" "$2"; }
+  cc prompt; cx prompt; oc prompt; cc-sb prompt; cx-sb prompt; oc-sb prompt
+  exit 0
+' 2>/dev/null)
+[ "$shortcut_test" = "0:claude:prompt
+0:codex:prompt
+0:opencode:prompt
+1:claude:prompt
+1:codex:prompt
+1:opencode:prompt" ] || fail 'native and sandbox shortcuts must select the requested isolation'
+
 out=$(PATH=$with_rbw claude --model m 'two words')
 expect "$out" name claude claude
 expect "$out" base https://api.ai.h-cloud.lan claude

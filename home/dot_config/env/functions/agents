@@ -6,8 +6,13 @@ claude_hass() { agent_run claude-hass "$@"; }
 claude_sub() { agent_run claude-sub "$@"; }
 ccs() { agent_run claude-sub "$@"; }
 codex() { agent_run codex "$@"; }
-oc() { opencode "$@"; }
+cx() { AGENT_SANDBOX=0 agent_run codex "$@"; }
+oc() { AGENT_SANDBOX=0 agent_run opencode "$@"; }
+cc_sb() { AGENT_SANDBOX=1 agent_run claude "$@"; }
+cx_sb() { AGENT_SANDBOX=1 agent_run codex "$@"; }
+oc_sb() { AGENT_SANDBOX=1 agent_run opencode "$@"; }
+alias cc-sb=cc_sb cx-sb=cx_sb oc-sb=oc_sb
 # Hyphenated function names are not POSIX; this file is also sourced by sh.
 alias cc-hass=claude_hass
 # Interactive only: in scripts cc must stay the C compiler.
-case $- in *i*) cc() { agent_run claude "$@"; } ;; esac
+case $- in *i*) cc() { AGENT_SANDBOX=0 agent_run claude "$@"; } ;; esac

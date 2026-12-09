@@ -101,3 +101,8 @@ dependencies:
     - '@shiplightai/mcp@latest'
     env:
       PWDEBUG: console
+  - name: wow-seer
+    targets: [claude, codex]
+    registry: false
+    transport: stdio
+    command: wow-seer-mcp

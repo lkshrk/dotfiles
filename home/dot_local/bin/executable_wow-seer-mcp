@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+: "${ENV_DIR:=$HOME/.config/env}"
+if [ -z "${WOW_DIR:-}" ] || [ -z "${WOW_SEER_CLI:-}" ]; then
+  unset ENV_PROFILE_LOADED ENV_NEXT_PROFILE_LOADED
+fi
+[ ! -r "$ENV_DIR/profile.sh" ] || . "$ENV_DIR/profile.sh"
+: "${WOW_DIR:?configure WOW_DIR for WoW Seer}"
+: "${WOW_SEER_CLI:?configure WOW_SEER_CLI for WoW Seer}"
+[ -f "$WOW_SEER_CLI" ] || { printf 'WoW Seer CLI not built: %s\n' "$WOW_SEER_CLI" >&2; exit 1; }
+exec node "$WOW_SEER_CLI" serve
