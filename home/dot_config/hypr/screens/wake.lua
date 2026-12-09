@@ -33,6 +33,16 @@ local function fits(x, y, width, height, b)
   return x >= b.x and y >= b.y and x + width <= b.x + b.w and y + height <= b.y + b.h
 end
 
+-- Shoves keep a window's size; a new size means the user resized it past the edge.
+local function resized(f, width, height)
+  return math.abs(f.w - width) > 2 or math.abs(f.h - height) > 2
+end
+
+local function trim(pos, size, start, length, border)
+  size = math.min(size, length - 2 * border)
+  return math.max(start + border, math.min(pos, start + length - border - size)), size
+end
+
 -- While a screen sleeps its windows sit elsewhere, and a snapshot then would overwrite their frames for good.
 local function all_screens()
   return hl.get_monitor(C.main) ~= nil and hl.get_monitor(C.top) ~= nil and hl.get_monitor(C.side) ~= nil
@@ -79,8 +89,18 @@ local function remember()
         frames[w.address] = { class = w.class, monitor = w.monitor.name, x = x - b.x, y = y - b.y, w = width, h = height }
       else
         local f = saved[w.address]
-        frames[w.address] = f
-        if slotted(w) or (f and f.class == w.class and f.monitor == w.monitor.name) then stray[w.address] = true end
+        local own = f and f.class == w.class and f.monitor == w.monitor.name
+        if own and resized(f, width, height) then
+          local border = tonumber(hl.get_config("general.border_size")) or 0
+          local nx, nw = trim(x, width, b.x, b.w, border)
+          local ny, nh = trim(y, height, b.y, b.h, border)
+          hl.dispatch(hl.dsp.window.resize({ x = nw, y = nh, window = w }))
+          hl.dispatch(hl.dsp.window.move({ x = nx, y = ny, window = w }))
+          frames[w.address] = { class = w.class, monitor = w.monitor.name, x = nx - b.x, y = ny - b.y, w = nw, h = nh }
+        else
+          frames[w.address] = f
+          if slotted(w) or own then stray[w.address] = true end
+        end
       end
     end
   end

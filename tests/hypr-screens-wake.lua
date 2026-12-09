@@ -16,6 +16,7 @@ package.loaded["hypr.screens.config"] = { main = "main", top = "top", side = "si
 package.loaded["hypr.screens.side"] = { place = function(w) calls[#calls + 1] = { kind = "slot", window = w } end }
 hl = {
   get_monitor = function() return monitor end, get_windows = function() return windows end,
+  get_config = function() return "2" end,
   on = function(event, fn) callbacks[event] = fn end,
   timer = function(fn, opts)
     local t = { fn = fn, kind = opts.type, enabled = true, expired = false }
@@ -77,4 +78,22 @@ for cycle = 1, 2 do
   end
   assert(snapshot_enabled, "reconnect cycle " .. cycle .. " must resume snapshots")
 end
-print("ok: custom frames and repeated monitor recovery")
+calls = {}
+stray.at.x = 800
+custom.size.y = 1100
+timers[1].fn()
+local trimmed = false
+for _, call in ipairs(calls) do
+  assert(call.kind ~= "slot", "a window resized past the screen edge must not snap back to its slot")
+  if call.kind == "resize" and call.args.window == custom then
+    assert(call.args.y == 996, "a window resized past the screen edge keeps its new height, trimmed to the screen")
+    trimmed = true
+  end
+end
+assert(trimmed, "a window resized past the screen edge is trimmed to the screen")
+calls = {}
+timers[1].fn()
+for _, call in ipairs(calls) do
+  assert(not (call.args and call.args.window == custom and call.args.y == 600), "the trimmed frame replaces the old saved frame")
+end
+print("ok: custom frames, repeated monitor recovery and resizes past the edge")
