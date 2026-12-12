@@ -12,6 +12,13 @@ hl.config({
   render = { cm_auto_hdr = 1 },
 })
 
+-- Omarchy's games.lua hides the cursor after 2 s while a game has focus; these handlers run after its own and undo that.
+local function keep_cursor()
+  if hl.get_config("cursor.inactive_timeout") ~= 0 then hl.config({ cursor = { inactive_timeout = 0 } }) end
+end
+hl.on("window.active", keep_cursor)
+hl.on("config.reloaded", keep_cursor)
+
 for _, leaf in ipairs({ "specialWorkspace", "specialWorkspaceIn", "specialWorkspaceOut" }) do
   hl.animation({ leaf = leaf, enabled = true, speed = 3, bezier = "easeOutQuint", style = "slidevert" })
 end
