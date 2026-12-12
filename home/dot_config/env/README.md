@@ -14,7 +14,7 @@ Every AI agent CLI starts through `bin/agent-run <client>`:
 | `codex`, `cx`, `cx-sb` | `codex` | `secrets/codex.envmap` | |
 | `opencode`, `oc`, `oc-sb` | `opencode` | `secrets/opencode.envmap` | `opencode` via `~/.local/bin/opencode` |
 
-On Linux, `cc`, `cx`, and `oc` skip the bubblewrap sandbox; `cc-sb`, `cx-sb`, and `oc-sb` explicitly enable it. They all retain the launcher's client profiles and credentials. The longer command names retain their existing defaults. On macOS all of them run without bubblewrap.
+On Linux, `claude`, `cc`, `codex`, `cx`, and `oc` skip the bubblewrap sandbox; `cc-sb`, `cx-sb`, and `oc-sb` explicitly enable it. They all retain the launcher's client profiles and credentials. The other names (`claude-hass`, `ccs`) stay sandboxed. On macOS all of them run without bubblewrap.
 
 For each launch `agent-run`:
 
@@ -63,6 +63,8 @@ For each launch `agent-run`:
    a missing `bwrap`, another vault account or an unlisted work directory
    stops the launch; `AGENT_SANDBOX=0` skips the sandbox with a warning. macOS
    has no sandbox by decision: clients start unsandboxed there.
+   `xdg-open` and `BROWSER` are `bin/agent-sandbox-open`, which prints the link
+   and fails: a browser can't start without the profile and the session bus.
 
    A sandboxed agent that needs a command run outside writes it to
    `/tmp/agent/do/request.sh`; `agent-do` in a terminal outside shows it,

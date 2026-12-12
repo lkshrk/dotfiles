@@ -31,7 +31,8 @@ bad_line() {
 }
 
 set -- "$@" --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --proc /proc --dev /dev \
-  --ro-bind /usr /usr --ro-bind /etc /etc --ro-bind-try /opt /opt --ro-bind-try /sys /sys
+  --ro-bind /usr /usr --ro-bind /etc /etc --ro-bind-try /opt /opt --ro-bind-try /sys /sys \
+  --ro-bind-try "$(dirname "$0")/agent-sandbox-open" /usr/bin/xdg-open --setenv BROWSER /usr/bin/xdg-open
 # Root-owned files show as nobody's in the user namespace, and ssh rejects included configs it thinks are foreign.
 [ ! -d /etc/ssh/ssh_config.d ] || set -- "$@" --tmpfs /etc/ssh/ssh_config.d
 for dir in /bin /sbin /lib /lib64; do

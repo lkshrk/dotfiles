@@ -17,6 +17,7 @@ env_dir=$tmpdir/env
 
 ln -s "$ENV_PACKAGE_DIR/bin/agent-run" "$env_dir/bin/agent-run"
 ln -s "$ENV_PACKAGE_DIR/bin/agent-sandbox" "$env_dir/bin/agent-sandbox"
+ln -s "$ENV_PACKAGE_DIR/bin/agent-sandbox-open" "$env_dir/bin/agent-sandbox-open"
 ln -s "$ENV_PACKAGE_DIR/bin/vault-env" "$env_dir/bin/vault-env"
 ln -s "$ENV_PACKAGE_DIR/bin/vault-unlock" "$env_dir/bin/vault-unlock"
 ln -s "$ENV_PACKAGE_DIR/lib" "$env_dir/lib"
@@ -68,10 +69,12 @@ expect() {
 shortcut_test=$(PATH=$with_rbw ENV_DIR=$ENV_PACKAGE_DIR sh -ic '
   . "$ENV_DIR/functions/agents"
   agent_run() { printf "%s:%s:%s\n" "${AGENT_SANDBOX:-unset}" "$1" "$2"; }
-  cc prompt; cx prompt; oc prompt; cc-sb prompt; cx-sb prompt; oc-sb prompt
+  claude prompt; codex prompt; cc prompt; cx prompt; oc prompt; cc-sb prompt; cx-sb prompt; oc-sb prompt
   exit 0
 ' 2>/dev/null)
 [ "$shortcut_test" = "0:claude:prompt
+0:codex:prompt
+0:claude:prompt
 0:codex:prompt
 0:opencode:prompt
 1:claude:prompt
@@ -214,9 +217,10 @@ refused() {
   grep -qF -- "$want" "$tmpdir/err" || fail "$label: no '$want' message"
 }
 
-out=$(PATH=$with_bwrap sandboxed claude --model m)
+out=$(PATH=$with_bwrap sandboxed cc_sb --model m)
 label='claude in the sandbox'
 has "$out" "--tmpfs /tmp --bind /tmp/agent /tmp/agent --tmpfs $sbx_home " "$label"
+has "$out" "--ro-bind-try $env_dir/bin/agent-sandbox-open /usr/bin/xdg-open --setenv BROWSER /usr/bin/xdg-open " "$label"
 has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " "$label"
 has "$out" "--ro-bind-try $sbx_home/.config/env $sbx_home/.config/env " "$label"
 has "$out" "--ro-bind-try $tmpdir/rt/agent-vault $tmpdir/rt/agent-vault " "$label"
@@ -238,7 +242,7 @@ esac
 [ "$(cat "$sbx_state/private/.local_share_mise/shims/tool")" = owner ] || fail 'the copy was not seeded from the owner directory'
 echo agent > "$sbx_state/private/.local_share_mise/shims/tool"
 echo newer > "$sbx_home/.local/share/mise/shims/tool"
-PATH=$with_bwrap sandboxed claude >/dev/null
+PATH=$with_bwrap sandboxed cc_sb >/dev/null
 [ "$(cat "$sbx_state/private/.local_share_mise/shims/tool")" = agent ] || fail 'a later launch overwrote the agent copy'
 expect "$out" args '--model m' "$label"
 expect "$out" gh_token secret-gh-cli "$label"
@@ -248,13 +252,13 @@ for file in "$login/helm-registry.json" "$login/docker/config.json"; do
   grep -qF "\"ghcr.io\":{\"auth\":\"$want\"}" "$file" || fail "$file lacks the ghcr login"
 done
 expect "$out" ghcr '' "$label"
-out=$(PATH=$with_bwrap GH_TOKEN=mine sandboxed claude)
+out=$(PATH=$with_bwrap GH_TOKEN=mine sandboxed cc_sb)
 expect "$out" gh_token secret-gh-cli 'the owner GH_TOKEN stays outside the sandbox'
 out=$(PATH=$with_rbw claude)
 expect "$out" gh_token '' 'claude outside the sandbox'
 out=$(PATH=$with_bwrap sandboxed claude_hass x)
 has "$out" " -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
-out=$(PATH=$with_bwrap sandboxed codex exec x)
+out=$(PATH=$with_bwrap sandboxed cx_sb exec x)
 expect "$out" bwrap '' 'codex without a profile'
 expect "$out" name codex 'codex without a profile'
 expect "$out" args 'exec x' 'codex without a profile'
@@ -278,7 +282,7 @@ grep -q 'agent-run: sandbox disabled' "$tmpdir/err" || fail 'AGENT_SANDBOX=0 gav
 
 refused 'agent-run: bwrap not found' 'claude without bwrap' env PATH="$with_rbw" sh -c "cd '$sbx_home/proj/w' && HOME='$sbx_home' AGENT_SANDBOX_PROFILES='$tmpdir/profiles' '$env_dir/bin/agent-run' claude"
 mkdir -p "$tmpdir/darwin"; printf '#!/bin/sh\necho Darwin\n' > "$tmpdir/darwin/uname"; chmod +x "$tmpdir/darwin/uname"
-out=$(PATH="$tmpdir/darwin:$with_rbw" sandboxed claude 2>"$tmpdir/err")
+out=$(PATH="$tmpdir/darwin:$with_rbw" sandboxed cc_sb 2>"$tmpdir/err")
 expect "$out" name claude 'macOS without bwrap'
 [ ! -s "$tmpdir/err" ] || fail 'macOS without bwrap printed a warning'
 run_sbx() { sandboxed_in "$1" env PATH="$with_bwrap" "$env_dir/bin/agent-run" claude; }
@@ -290,17 +294,17 @@ refused "agent-sandbox: $tmpdir/profiles/claude.paths: unknown line: exec ~/x" '
 write_profile 'setenv ONLYNAME'
 refused "agent-sandbox: $tmpdir/profiles/claude.paths: unknown line: setenv ONLYNAME" 'setenv without a value' run_sbx "$sbx_home/proj/w"
 printf 'rw ~/proj \r\nunsetenv EXTRA\r\n' > "$tmpdir/profiles/claude.paths"
-out=$(PATH=$with_bwrap sandboxed claude)
+out=$(PATH=$with_bwrap sandboxed cc_sb)
 has "$out" "--bind-try $sbx_home/proj $sbx_home/proj " 'a profile with CRLF and trailing blanks'
 has "$out" '--unsetenv EXTRA ' 'a profile with CRLF and trailing blanks'
 write_profile
 
 mkdir -p "$sbx_home/extra/w"
 printf '%s\n' 'rw ~/extra' 'setenv LOCAL yes' > "$tmpdir/profiles/claude.local.paths"
-out=$(PATH=$with_bwrap sandboxed claude)
+out=$(PATH=$with_bwrap sandboxed cc_sb)
 before "$out" "--bind-try $sbx_home/proj $sbx_home/proj" "--bind-try $sbx_home/extra $sbx_home/extra" 'a local list'
 has "$out" '--setenv LOCAL yes ' 'a local list'
-out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/extra/w" claude)
+out=$(PATH=$with_bwrap sandboxed_in "$sbx_home/extra/w" cc_sb)
 has "$out" " --chdir $sbx_home/extra/w -- " 'a work directory under a local list path'
 echo 'exec ~/x' > "$tmpdir/profiles/claude.local.paths"
 refused "agent-sandbox: $tmpdir/profiles/claude.local.paths: unknown line: exec ~/x" 'a bad local list line' run_sbx "$sbx_home/proj/w"
@@ -311,14 +315,14 @@ wl=$tmpdir/rt/wayland-7
 wl_args="--ro-bind $wl $wl --setenv WAYLAND_DISPLAY wayland-7"
 mkdir -p "$tmpdir/rt"
 python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$wl"
-out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed claude)
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed cc_sb)
 case $(field "$out" bwrap) in
   *wayland-7*) fail 'a profile without a wayland line got the Wayland socket' ;;
 esac
 write_profile wayland
-out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed claude)
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed cc_sb)
 before "$out" '--unsetenv WAYLAND_DISPLAY' "$wl_args" 'a wayland line'
-out=$(unset WAYLAND_DISPLAY; PATH=$with_bwrap sandboxed claude)
+out=$(unset WAYLAND_DISPLAY; PATH=$with_bwrap sandboxed cc_sb)
 has "$out" "$wl_args" 'a wayland line without WAYLAND_DISPLAY'
 out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed_in "$sbx_home/Dev/x" env -u AGENT_SANDBOX_PROFILES "$env_dir/bin/agent-run" claude)
 has "$out" "$wl_args" 'the shipped claude.paths'
@@ -329,7 +333,7 @@ for name in codex opencode; do
   esac
 done
 rm "$wl"
-out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed claude)
+out=$(PATH=$with_bwrap WAYLAND_DISPLAY=wayland-7 sandboxed cc_sb)
 case $(field "$out" bwrap) in
   *'--setenv WAYLAND_DISPLAY'*) fail 'a wayland line without a socket set WAYLAND_DISPLAY' ;;
 esac

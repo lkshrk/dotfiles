@@ -1,11 +1,11 @@
 # Claude's installer owns ~/.local/bin/claude, so claude and codex route here; opencode uses a ~/.local/bin symlink.
 agent_run() { "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$@"; }
 
-claude() { agent_run claude "$@"; }
+claude() { AGENT_SANDBOX=0 agent_run claude "$@"; }
 claude_hass() { agent_run claude-hass "$@"; }
 claude_sub() { agent_run claude-sub "$@"; }
 ccs() { agent_run claude-sub "$@"; }
-codex() { agent_run codex "$@"; }
+codex() { AGENT_SANDBOX=0 agent_run codex "$@"; }
 cx() { AGENT_SANDBOX=0 agent_run codex "$@"; }
 oc() { AGENT_SANDBOX=0 agent_run opencode "$@"; }
 cc_sb() { AGENT_SANDBOX=1 agent_run claude "$@"; }

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Mounted over xdg-open inside the agent sandbox, where a browser can't start: names the link and fails.
+printf 'xdg-open: the agent sandbox opens no browser; open it yourself: %s\n' "$*" >&2
+exit 3
