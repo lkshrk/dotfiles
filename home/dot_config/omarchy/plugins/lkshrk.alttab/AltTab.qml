@@ -17,11 +17,10 @@ Item {
   property var windows: []
   // Window addresses (no 0x), most recently focused first.
   property var mru: []
-  // A commit that arrives before its open (the two IPC calls race on a tap).
-  property double pendingCommitAt: 0
-  property double closedAt: 0
-  // Escape ends the session; the release commit that follows must neither focus nor arm the next open.
-  property bool cancelled: false
+  // Switch ids from hypr/alttab.lua: each IPC call is its own process, so a commit can overtake its open.
+  property string session: ""
+  property string pendingCommit: ""
+  property string finished: ""
 
   property string focusTarget: ""
   // Omarchy sets no_screen_share on these, so their capture comes back blank.
@@ -98,18 +97,17 @@ Item {
     return protectedClass.test(appClass(toplevel))
   }
 
-  function open(delta) {
+  function open(delta, id) {
+    if (id === finished) return
     if (!opened) {
-      cancelled = false
       Hyprland.refreshToplevels()
       buildWindows()
       if (windows.length === 0) return
       // Start on the previous window, like Windows and macOS.
       selectedIndex = windows.length > 1 ? (delta < 0 ? windows.length - 1 : 1) : 0
       opened = true
-      Qt.callLater(function() { keyCatcher.forceActiveFocus() })
-      if (Date.now() - pendingCommitAt < 400) commit()
-      pendingCommitAt = 0
+      session = id
+      if (pendingCommit === id) commit(id)
       return
     }
     step(delta)
@@ -120,22 +118,17 @@ Item {
     selectedIndex = (selectedIndex + delta + windows.length) % windows.length
   }
 
-  function commit() {
-    if (cancelled) {
-      cancelled = false
-      return
-    }
-    if (!opened) {
-      // The overlay and the release bind both commit; the second one must not arm the next open.
-      if (Date.now() - closedAt > 400) pendingCommitAt = Date.now()
+  function commit(id) {
+    if (id === finished) return
+    if (!opened || id !== session) {
+      pendingCommit = id
       return
     }
     var target = windows[selectedIndex]
-    close()
+    close(id)
     if (!target) return
     focusTarget = normalize(target.address)
     focusSelected()
-    refocus.restart()
   }
 
   function focusSelected() {
@@ -145,17 +138,15 @@ Item {
     Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = \"top\", window = \"" + window + "\" })")
   }
 
-  function cancel() {
-    if (!opened) return
-    close()
-    cancelled = true
+  function cancel(id) {
+    if (opened && id === session) close(id)
+    else finished = id
   }
 
-  function close() {
+  function close(id) {
     opened = false
     windows = []
-    pendingCommitAt = 0
-    closedAt = Date.now()
+    finished = id
   }
 
   function iconFor(toplevel) {
@@ -202,24 +193,19 @@ Item {
     onTriggered: if (Hyprland.activeToplevel) root.touch(Hyprland.activeToplevel.address)
   }
 
-  // Hyprland drops a focus sent while the overlay still holds the keyboard, so send it again once it has unmapped.
-  Timer {
-    id: refocus
-    interval: 80
-    onTriggered: root.focusSelected()
-  }
-
   ShellIpc {
     target: "alttab"
-    function next(): void { root.open(1) }
-    function prev(): void { root.open(-1) }
-    function commit(): void { root.commit() }
-    function cancel(): void { root.cancel() }
+    function next(id: string): void { root.open(1, id) }
+    function prev(id: string): void { root.open(-1, id) }
+    function commit(id: string): void { root.commit(id) }
+    function cancel(id: string): void { root.cancel(id) }
   }
 
   OverlayWindow {
     id: panel
     shown: root.opened
+    // Hyprland's alttab submap handles every key; holding the keyboard would hand focus back to the window below on close.
+    shownKeyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "lkshrk-alttab"
 
     Rectangle {
@@ -229,28 +215,7 @@ Item {
 
     MouseArea {
       anchors.fill: parent
-      onClicked: root.cancel()
-    }
-
-    Item {
-      id: keyCatcher
-      anchors.fill: parent
-      focus: true
-
-      Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Escape) root.cancel()
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.commit()
-        else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Left || event.key === Qt.Key_H) root.step(-1)
-        else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Right || event.key === Qt.Key_L) root.step(1)
-        else return
-        event.accepted = true
-      }
-      Keys.onReleased: function(event) {
-        if (event.key === Qt.Key_Alt || event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L || event.key === Qt.Key_Super_R) {
-          event.accepted = true
-          root.commit()
-        }
-      }
+      onClicked: root.cancel(root.session)
     }
 
     BorderSurface {
@@ -364,7 +329,7 @@ Item {
               anchors.fill: parent
               onClicked: {
                 root.selectedIndex = tile.index
-                root.commit()
+                root.commit(root.session)
               }
             }
           }

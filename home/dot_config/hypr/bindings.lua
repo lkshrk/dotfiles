@@ -319,34 +319,21 @@ if #stale > 0 then
 end
 
 -- Cmd + Tab arrives as Super + Tab (keyd's cmdtab layer); the submap keeps Super + Esc from opening the system menu.
-local switching = false
+local alttab = require("hypr.alttab")
 
-local function switcher(action, leave)
-  return function()
-    if action == "commit" and not switching then return end
-    switching = not leave
-    hl.exec_cmd("omarchy-shell -q alttab " .. action)
-    hl.dispatch(hl.dsp.submap(leave and "reset" or "alttab"))
-  end
-end
-
-bind(nil, "SUPER + TAB", "Switch windows", switcher("next"))
-bind(nil, "SUPER + SHIFT + TAB", "Switch windows backwards", switcher("prev"))
--- A quick tap can release Cmd before the submap is entered, so the release also commits outside it, but only mid-switch.
-bind(nil, "SUPER + SUPER_L", "Finish window switch", switcher("commit", true), { release = true, transparent = true })
+bind(nil, "SUPER + TAB", "Switch windows", alttab.step("next"))
+bind(nil, "SUPER + SHIFT + TAB", "Switch windows backwards", alttab.step("prev"))
 note("Windows", "SUPER + TAB", "Switch windows (Cmd + Tab; Shift: backwards, Esc: cancel)")
 
 hl.define_submap("alttab", function()
-  omarchy_bind("SUPER + TAB", "Next window", switcher("next"))
-  omarchy_bind("SUPER + SHIFT + TAB", "Previous window", switcher("prev"))
-  omarchy_bind("SUPER + ESCAPE", "Cancel window switch", switcher("cancel", true))
-  -- The release bind also covers a tap that ends before the overlay grabs the keyboard.
-  omarchy_bind("SUPER + SUPER_L", "Finish window switch", switcher("commit", true), { release = true, transparent = true })
-  -- Adding Shift mid-switch steps backwards on the next Tab, so the Shift press itself must not reach the catchall.
-  for _, shift in ipairs({ "Shift_L", "Shift_R" }) do
-    omarchy_bind("SUPER + " .. shift, "Hold Shift in window switch", function() end)
-    omarchy_bind("SUPER + SHIFT + " .. shift, "Hold Shift in window switch", function() end)
+  omarchy_bind("SUPER + TAB", "Next window", alttab.step("next"))
+  omarchy_bind("SUPER + SHIFT + TAB", "Previous window", alttab.step("prev"))
+  omarchy_bind("SUPER + ESCAPE", "Cancel window switch", alttab.finish("cancel"))
+  -- Modifier presses mid-switch (Shift to step back, keyd re-sending Cmd) must not reach the catchall.
+  for _, modifier in ipairs({ "Shift_L", "Shift_R", "Super_L", "Super_R" }) do
+    omarchy_bind("SUPER + " .. modifier, "Hold modifier in window switch", function() end)
+    omarchy_bind("SUPER + SHIFT + " .. modifier, "Hold modifier in window switch", function() end)
   end
   -- Any other key leaves the switcher, so a missed release can never strand the keyboard in this submap.
-  omarchy_bind("catchall", "Leave window switch", switcher("cancel", true))
+  omarchy_bind("catchall", "Leave window switch", alttab.finish("cancel"))
 end)
