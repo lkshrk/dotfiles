@@ -1,15 +1,15 @@
 --- a/LockView.qml
 +++ b/LockView.qml
-@@ -19,6 +19,8 @@
+@@ -21,6 +21,8 @@
    property bool loadBackground: true
    property string passwordText: ""
    property bool syncingPasswordText: false
 +  // Side screens hide the field but keep it focusable, so typing still works wherever the keyboard focus lands.
 +  property bool primary: true
+   property bool viewReady: false
  
    readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
-   readonly property int fieldWidth: 381
-@@ -144,6 +146,7 @@
+@@ -161,6 +163,7 @@
        width: root.fieldWidth
        height: root.fieldHeight
        anchors.centerIn: parent
@@ -19,7 +19,7 @@
        radius: Style.cornerRadius
 --- a/Service.qml
 +++ b/Service.qml
-@@ -90,6 +90,13 @@
+@@ -98,6 +98,13 @@
      return realScreenCount() > 0
    }
  
@@ -33,11 +33,21 @@
    function queueSessionLock() {
      pendingSessionLock = true
      if (!sessionLockStabilizeTimer.running) logEvent("lock-pending: screen-stabilizing")
-@@ -508,6 +515,7 @@
+@@ -534,6 +541,7 @@
        LockView {
          id: lockView
          anchors.fill: parent
 +        primary: !lockSurface.screen || root.mainScreenName() === "" || lockSurface.screen.name === root.mainScreenName()
+         readonly property var wallpaperRequest: root.lockWallpaperRequest(lockSurface.screen, width, height)
          backgroundPath: root.backgroundPath
          videoPosterPath: root.videoPosterPath
-         backgroundVersion: root.backgroundVersion
+@@ -853,7 +861,8 @@
+ 
+   Timer {
+     id: idleBlankTimer
+-    readonly property int idleMs: 5000
++    // Waking the monitors takes seconds of the run-up, so a short one blanks them almost as soon as they light.
++    readonly property int idleMs: 15000
+     // A resume reaches this as soon as the kernel thaws, seconds before the
+     // panel lights (on NVIDIA it waits out a VT switch and a modeset), so the
+     // idle run-up blanked the lock just as it appeared.

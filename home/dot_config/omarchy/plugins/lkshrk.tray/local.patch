@@ -32,7 +32,7 @@
    property var activeTrayItem: null
    property var activeTrayAnchor: null
    readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
-@@ -74,7 +76,8 @@
+@@ -76,7 +78,8 @@
    property var submenuStack: []
    readonly property int submenuDepth: submenuStack.length
    readonly property string currentTitle: submenuDepth > 0 ? submenuStack[submenuDepth - 1].title : ""
@@ -42,7 +42,7 @@
      ? submenuStack[submenuDepth - 1].opener.children
      : trayMenuOpener.children
  
-@@ -141,10 +144,42 @@
+@@ -143,14 +146,45 @@
      trayMenuOpen = false
    }
  
@@ -69,6 +69,7 @@
 +  }
 +
    function openTrayMenu(item, anchorItem, mouse) {
+     if (!item) return
 +    if (TrayModel.isBattleNet(item)) {
 +      resetTrayMenu()
 +      customMenu = battleNetMenu()
@@ -78,16 +79,17 @@
 +      return
 +    }
 +    customMenu = null
-+
-+    // Quickshell's display() only knows D-Bus menus; Wine items offer just the SNI ContextMenu method.
-     if (!item || !item.menu) {
--      var point = anchorItem.QsWindow.contentItem.mapFromItem(anchorItem, mouse.x, mouse.y)
--      item.display(anchorItem.QsWindow.window, point.x, point.y)
-+      if (item) Quickshell.execDetached([Qt.resolvedUrl("tray-context-menu").toString().replace("file://", ""), item.id])
+ 
+     // Apps that draw their own context menu (Windows apps under Wine) publish
+     // no D-Bus menu, and Quickshell can only show D-Bus menus. Ask the app
+     // for its menu instead.
+     if (!item.hasMenu) {
+-      Util.execArgv(["omarchy-tray-context-menu", item.id])
++      Util.execArgv([Qt.resolvedUrl("tray-context-menu").toString().replace("file://", ""), item.id])
        return
      }
  
-@@ -913,6 +948,8 @@
+@@ -988,6 +1022,8 @@
            trayItemRoot.modelData.secondaryActivate()
          } else if (trayItemRoot.modelData.onlyMenu) {
            trayItemRoot.displayMenu(mouse)
