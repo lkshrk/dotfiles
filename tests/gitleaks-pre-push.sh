@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+# A git hook exports these for the real repository; the fixture repositories must not inherit them.
+unset $(git rev-parse --local-env-vars)
 
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 hook=$repo/scripts/gitleaks-pre-push.sh

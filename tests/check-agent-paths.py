@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Exercise the hook against a real index, including partially staged fixes."""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+# A git hook exports these for the real repository; the fixture repository must not inherit them.
+for name in subprocess.run(["git", "rev-parse", "--local-env-vars"], check=True, capture_output=True, text=True).stdout.split():
+    os.environ.pop(name, None)
 
 checker = Path(__file__).resolve().parents[1] / "scripts/check-agent-paths.py"
 with tempfile.TemporaryDirectory() as directory:
