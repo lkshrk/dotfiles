@@ -28,6 +28,13 @@ pre-push:
       run: sh tests/gateway-models.sh
     gii-union:
       run: bash tests/gii-union.sh
+    # Lefthook skips jobs when HEAD has no unpushed files; listing the script itself keeps this one running.
+    gitleaks:
+      files: echo scripts/gitleaks-pre-push.sh
+      use_stdin: true
+      run: sh {files}
+    gitleaks-pre-push:
+      run: sh tests/gitleaks-pre-push.sh
     hammerspoon-hotkeys:
       run: lua tests/hammerspoon-hotkeys.lua
     hypr-focus-app:
