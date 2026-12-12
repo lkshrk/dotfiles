@@ -7,12 +7,12 @@ url=$(head -c "${length:-0}" | jq -r '.url // empty')
 printf '\x02\x00\x00\x00{}'
 [[ $url =~ ^https?:// ]] || exit 0
 
-# Helium opens a URL in its most recently active window, so activate the window named "Main" first.
-main=$(hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class == "helium" and .title == "Main")][0].address // empty' || true)
-if [[ -n $main ]]; then
-  hyprctl dispatch "hl.dsp.focus({ window = \"address:$main\" })" >/dev/null
+# Helium opens a URL in its most recently active window: make that the Helium window used last (web apps have their own class).
+last=$(hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class == "helium")] | sort_by(.focusHistoryID)[0].address // empty' || true)
+if [[ -n $last ]]; then
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$last\" })" >/dev/null
   for _ in {1..20}; do
-    [[ $(hyprctl activewindow -j | jq -r .address) == "$main" ]] && break
+    [[ $(hyprctl activewindow -j | jq -r .address) == "$last" ]] && break
     sleep 0.01
   done
 fi
