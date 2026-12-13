@@ -1,0 +1,3 @@
+[tools]
+# The omarchy build writes its bar widget to match each new binary; the bar entry lives in shell.json, so a failed enable is harmless.
+"github:patvuk/warlogger" = { version = "latest", asset_pattern = "warlogger-*-linux-x86_64-omarchy.tar.gz", postinstall = "warlogger omarchy install || true" }
