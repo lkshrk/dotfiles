@@ -54,7 +54,8 @@ q '.autoMode.allow[0] == "$defaults" and (.autoMode.soft_deny | length) > 1' 'au
 q '.permissions.allow | index("Bash(clicked:*)")' 'an always-allow click was dropped'
 q '[.permissions.allow[] | select(. == "Bash(git:*)")] | length == 1' 'an allow rule was duplicated'
 q '.permissions.ask | index("mcp__litellm-tools__kube_debug-*")' 'the kube_debug prompt rule is missing'
-q '.permissions.deny == ["Bash(nope)"]' 'a deny rule was dropped'
+q '.permissions.deny | index("Bash(nope)")' 'a deny rule was dropped'
+q '.permissions.deny | index("Read(~/.ssh/**)") and index("Edit(//run/user/*/vault/**)")' 'a tracked deny rule is missing'
 q '.hooks.PreToolUse[0].hooks[0]._apm_source == "pkg"' "another writer's hook was dropped"
 q '[.hooks.PreToolUse[].hooks[].command] | index("rtk hook claude")' 'the rtk hook is missing'
 q '[.hooks.SessionStart[].hooks[].command] | index("~/.claude/hooks/knowledge-sync")' 'the knowledge-sync hook is missing'

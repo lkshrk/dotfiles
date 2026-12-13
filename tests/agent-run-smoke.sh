@@ -255,7 +255,7 @@ expect "$out" ghcr '' "$label"
 out=$(PATH=$with_bwrap GH_TOKEN=mine sandboxed cc_sb)
 expect "$out" gh_token secret-gh-cli 'the owner GH_TOKEN stays outside the sandbox'
 out=$(PATH=$with_rbw claude)
-expect "$out" gh_token '' 'claude outside the sandbox'
+expect "$out" gh_token secret-gh-cli 'claude outside the sandbox'
 out=$(PATH=$with_bwrap sandboxed claude_hass x)
 has "$out" " -- $tmpdir/bin/claude x" 'claude-hass in the sandbox'
 out=$(PATH=$with_bwrap sandboxed cx_sb exec x)
