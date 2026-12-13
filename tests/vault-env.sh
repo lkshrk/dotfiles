@@ -6,7 +6,7 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 home="$("$repo/scripts/render-home.sh" towerr "$tmp/render")"
-export ENV_DIR="$home/.config/env" XDG_RUNTIME_DIR="$tmp/run" FAKE_VAULT="$tmp/state" DISPLAY=:0 VAULT_BACKEND=bw
+export ENV_DIR="$home/.config/env" XDG_RUNTIME_DIR="$tmp/run" XDG_CONFIG_HOME="$tmp/config" FAKE_VAULT="$tmp/state" DISPLAY=:0 VAULT_BACKEND=bw
 unset VAULT_ACCOUNT AGENT_VAULT_STATE BITWARDENCLI_APPDATA_DIR
 mkdir -p "$tmp/bin" "$XDG_RUNTIME_DIR" "$FAKE_VAULT" "$ENV_DIR/secrets"
 env_cmd="$ENV_DIR/bin/vault-env"
@@ -29,6 +29,12 @@ cat > "$tmp/bin/bw" <<'EOF'
 #!/bin/sh
 interactive=true
 [ "$1" = --nointeraction ] && { interactive=false; shift; }
+case $1 in
+  list | sync)
+    mkdir "$FAKE_VAULT/running" 2>/dev/null || echo x >> "$FAKE_VAULT/overlaps"
+    trap 'rmdir "$FAKE_VAULT/running" 2>/dev/null' EXIT
+    sleep 0.2 ;;
+esac
 case $1 in
   unlock)
     echo x >> "$FAKE_VAULT/prompts"
@@ -67,6 +73,10 @@ out=$("$env_cmd" test -- sh -c 'printf "%s|%s|%s|%s" "$LITELLM_API" "$GITHUB_TOK
 out=$(GITHUB_TOKEN=keep "$env_cmd" test -- sh -c 'printf %s "$GITHUB_TOKEN"' </dev/null 2>/dev/null)
 [ "$out" = keep ] || fail 'an already-set variable was overwritten'
 [ "$(count prompts)" = 1 ] || fail 'an unlocked vault prompted again'
+
+"$get_cmd" gh-cli >/dev/null 2>&1 </dev/null & "$get_cmd" note-only >/dev/null 2>&1 </dev/null & "$env_cmd" test -- true </dev/null >/dev/null 2>&1 &
+wait
+[ "$(count overlaps)" = 0 ] || fail "bw ran $(count overlaps) times alongside another bw on the same data.json"
 
 out=$("$env_cmd" missing -- true </dev/null 2>&1) && fail 'strict mode ran with a missing secret'
 case $out in *'could not retrieve missing-item for MISSING'*) ;; *) fail "missing secret gave no reason: $out" ;; esac

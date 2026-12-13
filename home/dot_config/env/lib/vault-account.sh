@@ -16,3 +16,13 @@ vault_account_init() {
       ;;
   esac
 }
+
+# Concurrent bw commands corrupt data.json, and bw then empties it and logs out (bitwarden/clients#2735).
+vault_bw_serial() {
+  vault_bw_lock=${BITWARDENCLI_APPDATA_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/Bitwarden CLI}/vault.lock
+  if command -v flock >/dev/null 2>&1 && mkdir -p "${vault_bw_lock%/*}"; then
+    flock -w 170 "$vault_bw_lock" "$@"
+  else
+    "$@"
+  fi
+}
