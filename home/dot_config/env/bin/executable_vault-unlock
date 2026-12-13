@@ -47,7 +47,7 @@ case $mode in
     [ "$backend" = bw ] && unlocked || exit 0
     [ -n "$(find "$dir/bw-synced" -mmin -60 2>/dev/null)" ] && exit 0
     : >"$dir/bw-synced"
-    (BW_SESSION=$(cat "$session_file") env "$no_proxy" bw sync >/dev/null 2>&1) </dev/null >/dev/null 2>&1 &
+    (BW_SESSION=$(cat "$session_file") vault_bw_serial env "$no_proxy" bw sync >/dev/null 2>&1) </dev/null >/dev/null 2>&1 &
     exit 0
     ;;
   --lock)
@@ -120,7 +120,7 @@ bw_unlock() {
   rm -f "$out"
   [ -n "$key" ] || return 1
   printf '%s' "$key" >"$session_file.$$" && mv "$session_file.$$" "$session_file" || return 1
-  (BW_SESSION=$key env "$no_proxy" bw sync >/dev/null 2>&1 && : >"$dir/bw-synced") </dev/null >/dev/null 2>&1 9>&- &
+  (BW_SESSION=$key vault_bw_serial env "$no_proxy" bw sync >/dev/null 2>&1 && : >"$dir/bw-synced") </dev/null >/dev/null 2>&1 9>&- &
   return 0
 }
 
