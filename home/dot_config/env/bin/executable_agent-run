@@ -125,6 +125,14 @@ if [ -z "$real" ]; then
   exit 127
 fi
 
+# Agents use the narrower gh-cli PAT in every mode; gh's token file is hidden only in the sandbox.
+unset GH_TOKEN GITHUB_TOKEN
+if [ -n "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]; then
+  export GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN"
+elif [ "${AGENT_SANDBOX:-1}" = 0 ] || [ "$(uname -s)" = Darwin ]; then
+  printf '%s\n' "agent-run: no GITHUB_PERSONAL_ACCESS_TOKEN, so gh in $client falls back to the owner's login" >&2
+fi
+
 sandbox_profile=${AGENT_SANDBOX_PROFILES:-$ENV_DIR/sandbox}/$bin.paths
 if [ -r "$sandbox_profile" ]; then
   if [ "${AGENT_SANDBOX:-1}" = 0 ]; then
@@ -140,9 +148,6 @@ if [ -r "$sandbox_profile" ]; then
       printf '%s\n' 'agent-run: the sandbox needs the agent vault account; unset VAULT_ACCOUNT or set AGENT_SANDBOX=0' >&2
       exit 1
     fi
-    # The owner's GitHub tokens stay outside; gh's own token file is hidden in the sandbox.
-    unset GH_TOKEN GITHUB_TOKEN
-    [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] || export GH_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN"
     if [ -n "${GHCR_TOKEN:-}" ]; then
       # Lands in the agent-only ~/.cache that the path list mounts, where its HELM_REGISTRY_CONFIG and DOCKER_CONFIG point.
       login=${XDG_STATE_HOME:-$HOME/.local/state}/agent-sandbox/private/.cache/agent-sandbox

@@ -10,7 +10,7 @@ Agents read the agents' account, not the user's: `agent-run` sets `VAULT_ACCOUNT
 - If a call exits 2 ("no terminal or display"), says an unlock was cancelled, or says the vault is locked, stop and ask the user to run `~/.config/env/bin/vault-unlock`. Don't retry in a loop, and don't look for the secret elsewhere or ask the user to paste it.
 - Never run raw `bw`: without `BITWARDEN_DESKTOP_PROXY_PATH=/nonexistent/…` and `--nointeraction` it hangs (desktop proxy, hidden password prompt). The wrappers handle both.
 - Read only: don't create or edit vault items; the user does that in the web vault.
-- No sops and no age key: don't encrypt or decrypt SOPS files, and don't unset `VAULT_ACCOUNT` or read `$XDG_RUNTIME_DIR/vault` or `~/.local/state/agent-vault` to reach the user's vault. Prepare the file in cleartext outside any repository (e.g. `/tmp`), tell the user its path and which file it replaces, and let them encrypt or decrypt it.
+- No sops and no age key: don't encrypt or decrypt SOPS files, and don't unset `VAULT_ACCOUNT` or read `$XDG_RUNTIME_DIR/vault` or `~/.local/state/agent-vault` to reach the user's vault. Unsandboxed, those paths are readable: the rule still holds. Prepare the file in cleartext outside any repository (e.g. `/tmp`), tell the user its path and which file it replaces, and let them encrypt or decrypt it.
 - A secret the agents' account lacks: name the item the user should add to the agents collection; don't ask for its value.
 - Never print, copy, commit or write secret values to the knowledge vault, notes or logs.
 

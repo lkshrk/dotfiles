@@ -77,6 +77,18 @@
     "ask": [
       "mcp__litellm-tools__flux_write-*",
       "mcp__litellm-tools__kube_debug-*"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.config/gh/**)",
+      "Edit(~/.config/gh/**)",
+      "Read(~/.kube/**)",
+      "Edit(~/.kube/**)",
+      "Read(~/.local/state/agent-vault/**)",
+      "Edit(~/.local/state/agent-vault/**)",
+      "Read(//run/user/*/vault/**)",
+      "Edit(//run/user/*/vault/**)"
     ]
   },
   "hooks": {
