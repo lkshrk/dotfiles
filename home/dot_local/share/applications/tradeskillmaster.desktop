@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TradeSkillMaster
+Comment=TradeSkillMaster Desktop Application
+Exec=tradeskillmaster %U
+Icon=tradeskillmaster
+Terminal=false
+Categories=Game;
+StartupWMClass=TradeSkillMaster

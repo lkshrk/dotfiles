@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The AppImage updates itself in place, so it lives outside chezmoi; --no-sandbox matches its bundled desktop entry.
+exec "$HOME/Applications/TradeSkillMaster.AppImage" --no-sandbox "$@"
