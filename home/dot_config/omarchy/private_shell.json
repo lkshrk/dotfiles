@@ -219,7 +219,7 @@
       "YouTube"
     ],
     "position": "bottom",
-    "visibility": "hidden"
+    "visibility": "off"
   },
   "idle": {
     "lock": 5400,
