@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Warlogger
+Comment=Upload WoW combat logs to Warcraft Logs as fights happen
+Exec=xdg-terminal-exec --app-id=TUI.float -e warlogger live
+Icon=warlogger
+Terminal=false
+Categories=Game;
+StartupNotify=true
