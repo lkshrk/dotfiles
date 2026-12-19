@@ -67,9 +67,10 @@ C.helium_main_title = "Main"
 C.helium_main_workspace = "3"
 
 -- Passphrase prompts (SSH keys, keyrings) are app-independent, so they always ask on the main monitor.
-C.password_prompt_rule = "^(gcr-prompter|[Pp]inentry.*)$"
+C.password_prompt_rule = "^(gcr-prompter|(org\\.gnupg\\.)?[Pp]inentry.*)$"
 function C.password_prompt(class)
-  return class == "gcr-prompter" or (class or ""):match("^[Pp]inentry") ~= nil
+  class = class or ""
+  return class == "gcr-prompter" or class:match("^[Pp]inentry") ~= nil or class:match("^org%.gnupg%.[Pp]inentry") ~= nil
 end
 
 return C
