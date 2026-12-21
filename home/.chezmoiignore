@@ -52,6 +52,7 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 .config/opendeck
 .config/signal-desktop-flags.conf
 .config/systemd
+.config/user-tmpfiles.d
 .config/xkb
 .local/bin/battlenet
 .local/bin/brave-media

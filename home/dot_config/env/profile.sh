@@ -1,4 +1,4 @@
-ENV_PROFILE_CURRENT_VERSION=12
+ENV_PROFILE_CURRENT_VERSION=13
 ENV_DIR="${ENV_DIR:-$HOME/.config/env}"
 
 # Functions load before the guard: the guarded env may predate them.
@@ -46,6 +46,7 @@ fi
 
 export EDITOR="${EDITOR:-nvim}"
 export GOPATH="${GOPATH:-$HOME/go}"
+export PYTEST_XDIST_AUTO_NUM_WORKERS="${PYTEST_XDIST_AUTO_NUM_WORKERS:-8}"
 
 # shellcheck disable=SC3028
 env_os="${ENV_OS:-${ENV_NEXT_OS:-${OSTYPE:-}}}"

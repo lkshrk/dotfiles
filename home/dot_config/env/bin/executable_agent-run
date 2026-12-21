@@ -60,6 +60,13 @@ esac
 
 # The first pass runs before vault-env injects the profile; it re-enters with --launch.
 if [ "$launched" = 0 ]; then
+  # A scope per session caps its memory softly and lets systemd-oomd end one session instead of the desktop.
+  if [ "${AGENT_SCOPE:-1}" != 0 ] && command -v systemd-run >/dev/null 2>&1 &&
+    [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ] &&
+    ! grep -q '/agents\.slice/' /proc/self/cgroup 2>/dev/null; then
+    exec systemd-run --user --scope --quiet --collect --slice=agents.slice \
+      -p MemoryHigh="${AGENT_MEMORY_HIGH:-12G}" -- "$self" "$client" "$@"
+  fi
   # shellcheck disable=SC2086
   unset $drop
   export VAULT_ACCOUNT="${VAULT_ACCOUNT:-agent}"

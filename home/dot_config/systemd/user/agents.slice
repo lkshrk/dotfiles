@@ -1,0 +1,8 @@
+[Unit]
+Description=AI agent sessions started through agent-run
+
+[Slice]
+ManagedOOMMemoryPressure=kill
+ManagedOOMMemoryPressureLimit=80%
+ManagedOOMMemoryPressureDurationSec=30s
+ManagedOOMSwap=kill

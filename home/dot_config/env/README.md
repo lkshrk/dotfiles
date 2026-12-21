@@ -18,6 +18,10 @@ On Linux, `claude`, `cc`, `codex`, `cx`, and `oc` skip the bubblewrap sandbox; `
 
 For each launch `agent-run`:
 
+0. on Linux with a systemd user manager, re-runs itself in a scope under
+   `agents.slice` with `MemoryHigh=${AGENT_MEMORY_HIGH:-12G}`; past that the
+   session's idle memory goes to swap, and systemd-oomd ends the one session
+   under sustained memory pressure. `AGENT_SCOPE=0` turns it off;
 1. points the Claude clients at `LITELLM_BASE_URL` (default
    `https://api.ai.h-cloud.lan`); `claude-sub` clears every gateway variable;
 2. sets `NODE_EXTRA_CA_CERTS` to the LAN CA when one is readable

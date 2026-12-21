@@ -60,6 +60,8 @@ for unit in ntfsfix-stuff.service mnt-stuff.mount.d/ntfsfix.conf; do
   differs "$repo/omarchy/systemd/$unit" "/etc/systemd/system/$unit" && todo+=(units)
 done
 
+differs "$repo/omarchy/systemd/tmp.mount.d/size.conf" /etc/systemd/system/tmp.mount.d/size.conf && todo+=(tmpsize)
+
 if have cloudflared; then
   differs "$repo/omarchy/systemd/cloudflared.service.d/wait-dns.conf" /etc/systemd/system/cloudflared.service.d/wait-dns.conf && todo+=(cloudflared)
 fi
@@ -135,8 +137,15 @@ if want cloudflared; then
   install -Dm644 "$REPO/omarchy/systemd/cloudflared.service.d/wait-dns.conf" /etc/systemd/system/cloudflared.service.d/wait-dns.conf
   reload=1
 fi
+if want tmpsize; then
+  install -Dm644 "$REPO/omarchy/systemd/tmp.mount.d/size.conf" /etc/systemd/system/tmp.mount.d/size.conf
+  reload=1
+fi
 if ((reload || mounts)); then
   systemctl daemon-reload
+fi
+if want tmpsize; then
+  mount -o remount,size=10G /tmp || echo "system: /tmp holds more than 10G; the limit applies at next boot" >&2
 fi
 if ((mounts)); then
   systemctl start mnt-stuff.mount mnt-gaming.automount || echo "system: a mount did not come up; it retries at next boot" >&2
