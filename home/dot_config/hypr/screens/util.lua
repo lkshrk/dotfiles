@@ -12,6 +12,7 @@ function U.app(w)
   if class:match("^steam_app_%d+$") then return "steam" end
   -- Chatterino's X11 class is bare "chatterino"; its Wayland app id is the reverse-DNS one.
   if class == "chatterino" then return "com.chatterino.chatterino" end
+  if (class == "steam_app_battlenet" or class == "battle.net.exe") and (w.title or ""):match("^Battle%.net") then return "battle.net-launcher" end
   return class
 end
 

@@ -37,11 +37,12 @@ o.window("^org\\.omarchy\\.markdown$", {
   size = { "(monitor_w*0.4)", "(monitor_h*0.75)" },
 })
 
--- Launchers float (screens/frames.lua restores their frame) and never take focus on their own, which would raise them over the fullscreen game.
+-- Launchers float (screens/frames.lua restores their frame) and never take focus on their own, which would pull focus away from the fullscreen game.
 o.window("^wowupcf$", { float = true, suppress_event = "maximize activatefocus" })
 o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net$" }, { float = true, suppress_event = "maximize activatefocus" })
--- Wine sends no keys to a window whose activation was refused, so the launcher's other windows (chat) only float.
-o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net ." }, { float = true })
+-- Wine makes a window covering its monitor fullscreen and Battle.net saves that size, so chat floats; focus requests stay, as Wine sends no keys otherwise.
+o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net - .*$" }, { float = true, suppress_event = "fullscreen maximize" })
+o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net.*$" }, { workspace = C.homes["battle.net-launcher"] })
 -- Games run borderless at monitor size without requesting fullscreen, which leaves the bar above them; their own (un)fullscreen requests are ignored so Hyprland alone decides.
 -- Wine games also ask for focus back the moment they lose it, which undoes a switch to another window.
 o.window("^(steam_app_[0-9]+|gamescope|wow\\.exe)$", { fullscreen = true, tag = "+game", suppress_event = "fullscreen maximize activatefocus", render_unfocused = true })

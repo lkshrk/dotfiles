@@ -37,8 +37,11 @@ local apps = {
   { "com.obsproject.Studio", workspace = "7", slot = { row = MID } },
   { "opendeck", workspace = "7", slot = { row = BOT } },
   { "1password", "1Password", "com.onepassword.OnePassword", workspace = "8" },
-  { "steam", "gamescope", "com.moonlight_stream.Moonlight", "wowupcf", workspace = "9" },
+  { "steam", "gamescope", "com.moonlight_stream.Moonlight", workspace = "9" },
   { "steam_app_battlenet", "battle.net.exe", "wow.exe", workspace = "9", multi = true },
+  -- Battle.net's own windows share its games' class (U.app tells them apart) and stay off the fullscreen game's workspace.
+  { "battle.net-launcher", workspace = "1", multi = true },
+  { "wowupcf", workspace = "1" },
   { "discord", "equibop", "md.obsidian.Obsidian", workspace = "10" },
 }
 
@@ -61,6 +64,8 @@ C.settle_ms = 1500
 C.remember_after_ms = 10000
 C.frame_snapshot_ms = 5000
 C.frame_max_age_days = 60
+-- Battle.net's menus share its launcher's title, and the launcher restores its own position.
+C.frameless = { ["steam_app_battlenet|Battle.net"] = true, ["battle.net.exe|Battle.net"] = true }
 
 -- Helium windows look identical; the one named this (Name window…) lives on main, the rest on the portrait screen.
 C.helium_main_title = "Main"

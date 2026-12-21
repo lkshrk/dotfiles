@@ -13,6 +13,7 @@ end
 local function in_scope(w, closing)
   return live(w) and (closing or w.mapped) and w.floating and (w.fullscreen or 0) == 0 and w.workspace ~= nil
     and not w.workspace.special and not U.layout_placed(w) and not U.transient(w) and not U.has_tag(w, "game")
+    and not C.frameless[D.title_key(w.class, w.title) or ""]
 end
 
 local function multi(w)
@@ -62,7 +63,7 @@ end
 -- A title frame must win over its app's frame, so a new app rule is followed by fresh copies of that app's title rules.
 local function register(key, frames, mons)
   local frame = D.frame(frames[key])
-  if not frame then return drop(key) end
+  if not frame or C.frameless[key] then return drop(key) end
   local class, title = split(key)
   local fresh_app = title == nil and rules[key] == nil
   create(key, frame, mons)
