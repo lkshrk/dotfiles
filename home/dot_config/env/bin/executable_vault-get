@@ -12,9 +12,8 @@ if [ "${1:-}" = --field ]; then
   field=${2:-}
   shift 2 || true
 fi
-case $field in password | username | notes) ;; *) field= ;; esac
 [ "$#" = 1 ] && [ -n "$1" ] && [ -n "$field" ] || {
-  printf '%s\n' 'usage: vault-get [--field password|username|notes] <item | folder/item>' >&2
+  printf '%s\n' 'usage: vault-get [--field password|username|notes|<custom field>] <item | folder/item>' >&2
   exit 2
 }
 item=$1

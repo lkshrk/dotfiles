@@ -11,7 +11,7 @@ vault_bw_load() {
   folders=$(vault_bw list folders 2>/dev/null)
 }
 
-# Prints FIELD of the one item named ITEM or FOLDER/NAME (a password falls back to notes, like rbw get).
+# Prints FIELD (password, username, notes or a custom field) of the one item named ITEM or FOLDER/NAME; password falls back to notes, like rbw get.
 vault_bw_value() {
   printf '%s' "$1" | jq -er --argjson folders "$2" --arg field "$3" --arg item "$4" '
     ($item | if contains("/") then [split("/")[0], (split("/")[1:] | join("/"))] else [null, .] end) as [$folder, $name]
@@ -20,6 +20,8 @@ vault_bw_value() {
     | if length == 1 then .[0] else error("\(length) items match") end
     | if $field == "username" then .login.username
       elif $field == "notes" then .notes
-      else (.login.password // .notes) end
+      elif $field == "password" then (.login.password // .notes)
+      else [.fields[]? | select(.name == $field) | .value]
+        | if length == 1 then .[0] else error("\(length) fields match") end end
     | select(. != null and . != "")' 2>/dev/null
 }
