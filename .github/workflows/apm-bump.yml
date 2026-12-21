@@ -1,0 +1,52 @@
+name: APM bump
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open a PR for a new lkshrk/apm release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          script=home/.chezmoiscripts/run_onchange_after_50-apm.sh.tmpl
+          current=$(sed -n 's/^version="\(.*\)"$/\1/p' "$script")
+          tag=$(gh api repos/lkshrk/apm/releases --jq '[.[] | select(.draft | not)][0].tag_name')
+          latest=${tag#v}
+          if [[ -z $latest || $latest == "$current" ]]; then echo "APM $current is current"; exit 0; fi
+          branch="apm/v$latest"
+          if [[ -n $(gh pr list --head "$branch" --state open --json number --jq '.[].number') ]]; then
+            echo "PR for $branch is already open"; exit 0
+          fi
+
+          encoded=${latest//+/%2B}
+          wheel="apm_cli-$latest-py3-none-any.whl"
+          url="https://github.com/lkshrk/apm/releases/download/v$encoded/apm_cli-$encoded-py3-none-any.whl"
+          sha256=$(gh release download "$tag" -R lkshrk/apm -p SHA256SUMS -O - | awk -v w="$wheel" '$2 == w {print $1}')
+          [[ $sha256 =~ ^[0-9a-f]{64}$ ]] || { echo "no sha256 for $wheel in SHA256SUMS" >&2; exit 1; }
+          curl -fsSL --proto '=https' -o "$RUNNER_TEMP/$wheel" "$url"
+          echo "$sha256  $RUNNER_TEMP/$wheel" | sha256sum -c -
+
+          sed -i -e "s|^version=\".*\"$|version=\"$latest\"|" -e "s|^url=\".*\"$|url=\"$url\"|" \
+            -e "s|^sha256=\".*\"$|sha256=\"$sha256\"|" "$script"
+          git diff --stat --exit-code "$script" && { echo "nothing changed in $script" >&2; exit 1; }
+
+          git switch -c "$branch"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "chore(apm): install APM $latest" "$script"
+          git push -q --force origin "$branch"
+          gh pr create --head "$branch" --title "chore(apm): install APM $latest" --body \
+            "Pins the patched APM build [$tag](https://github.com/lkshrk/apm/releases/tag/v$encoded) (was $current). After merging, \`chezmoi apply\` installs it and runs \`apm install -g\`."
+          # Pushes made with the workflow token start no workflow; run CI on the branch explicitly.
+          gh workflow run ci.yml --ref "$branch"

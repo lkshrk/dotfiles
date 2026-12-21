@@ -1,7 +1,7 @@
 {{- $groups := index .hosts .host | default (list) -}}
 {{- if or (has "ai" $groups) (has "work-ai" $groups) -}}
 #!/bin/bash
-# Installs the pinned patched APM build (lkshrk/apm, branch lk: MCP secrets stay references), then on ai hosts the global agent manifest.
+# Installs the pinned patched APM build (lkshrk/apm, branch lk: Codex connections keep hand-set settings), then on ai hosts the global agent manifest.
 # inputs: {{ include "dot_apm/apm.yml.tmpl" | sha256sum }} {{ include "../apm/ai-plugins/apm.yml" | sha256sum }}
 set -euo pipefail
 # This may run before a shell has put the mise shims on PATH (first setup); uv installs apm into ~/.local/bin.
