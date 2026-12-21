@@ -1,0 +1,3 @@
+name: peon-hooks
+version: 1.0.0
+description: Claude Code hooks that run peon-ping (sound and desktop notification) from ~/.local/share/peon-ping, which chezmoi installs.

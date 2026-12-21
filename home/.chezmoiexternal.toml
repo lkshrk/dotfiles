@@ -33,3 +33,16 @@ url = "https://github.com/tmux-plugins/tmux-continuum.git"
 refreshPeriod = "168h"
 clone.args = ["--depth", "1"]
 pull.args = ["--ff-only"]
+
+# peon-ping (sound + notification hooks, registered by apm/peon-hooks): the script and one sound pack, pinned.
+[".local/share/peon-ping/peon.sh"]
+type = "file"
+url = "https://raw.githubusercontent.com/PeonPing/peon-ping/c9e8dadaede5a303209d2ef7180f46f0e18ce5ac/peon.sh"
+checksum.sha256 = "5f5e02467e32f85bbd9c7f1545c15ca31b610c1cd5185659f84b8a59568fb959"
+executable = true
+
+[".local/share/peon-ping/packs/wow-tauren"]
+type = "archive"
+url = "https://github.com/taylan/openpeon-wow-tauren/archive/refs/tags/v1.0.0.tar.gz"
+checksum.sha256 = "65e8d777b1b304f9e593e98826a0b0815b9fb754a47b022db532a0ddd509114d"
+stripComponents = 1

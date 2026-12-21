@@ -1,0 +1,6 @@
+{
+  "name": "peon-hooks",
+  "description": "Sound and desktop notification when Claude needs input, a Bash command fails, or a session starts (peon-ping)",
+  "version": "1.0.0",
+  "license": "MIT"
+}

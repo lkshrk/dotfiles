@@ -9,6 +9,7 @@ Library
 .codex
 .config/opencode
 .local/bin/opencode
+.local/share/peon-ping
 .local/bin/agent-do
 .config/env/bin/agent-do
 .config/env/bin/agent-run

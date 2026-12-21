@@ -55,6 +55,9 @@ dependencies:
   - path: ~/Dev/dotfiles/apm/wiki-hooks
     targets:
     - claude
+  - path: ~/Dev/dotfiles/apm/peon-hooks
+    targets:
+    - claude
   - git: obra/superpowers
     ref: 22f0b463e7a5e579904dd6211a520321035526f7
     targets:
