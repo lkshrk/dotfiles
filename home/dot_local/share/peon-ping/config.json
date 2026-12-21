@@ -1,6 +1,6 @@
 {
   "default_pack": "wow-tauren",
-  "volume": 0.5,
+  "volume": 1.0,
   "enabled": true,
   "desktop_notifications": true,
   "categories": {
