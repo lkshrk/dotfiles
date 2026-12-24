@@ -318,22 +318,7 @@ if #stale > 0 then
   end, { type = "oneshot", timeout = 15000 })
 end
 
--- Cmd + Tab arrives as Super + Tab (keyd's cmdtab layer); the submap keeps Super + Esc from opening the system menu.
-local alttab = require("hypr.alttab")
-
-bind(nil, "SUPER + TAB", "Switch windows", alttab.step("next"))
-bind(nil, "SUPER + SHIFT + TAB", "Switch windows backwards", alttab.step("prev"))
+-- Cmd + Tab arrives as Super + Tab (keyd's cmdtab layer); its submap keeps Super + Esc from opening the system menu.
+require("hypr.alttab").setup()
 note("Windows", "SUPER + TAB", "Switch windows (Cmd + Tab; Shift: backwards, Esc: cancel)")
 
-hl.define_submap("alttab", function()
-  omarchy_bind("SUPER + TAB", "Next window", alttab.step("next"))
-  omarchy_bind("SUPER + SHIFT + TAB", "Previous window", alttab.step("prev"))
-  omarchy_bind("SUPER + ESCAPE", "Cancel window switch", alttab.finish("cancel"))
-  -- Modifier presses mid-switch (Shift to step back, keyd re-sending Cmd) must not reach the catchall.
-  for _, modifier in ipairs({ "Shift_L", "Shift_R", "Super_L", "Super_R" }) do
-    omarchy_bind("SUPER + " .. modifier, "Hold modifier in window switch", function() end)
-    omarchy_bind("SUPER + SHIFT + " .. modifier, "Hold modifier in window switch", function() end)
-  end
-  -- Any other key leaves the switcher, so a missed release can never strand the keyboard in this submap.
-  omarchy_bind("catchall", "Leave window switch", alttab.finish("cancel"))
-end)
