@@ -6,6 +6,13 @@ omarchy_default_bindings = false
 package.loaded["default.hypr.monitor-workspaces"] = require("hypr.screens.workspaces")
 require("default.hypr.omarchy")
 
+-- Omarchy puts its own bin first, which would bypass the omarchy-agent wrappers in ~/.local/bin.
+local path = { os.getenv("HOME") .. "/.local/bin" }
+for entry in (os.getenv("PATH") or "/usr/local/bin:/usr/bin"):gmatch("[^:]+") do
+  if entry ~= path[1] then path[#path + 1] = entry end
+end
+hl.env("PATH", table.concat(path, ":"))
+
 require("hypr.monitors")
 require("hypr.rules")
 require("hypr.traymenu")
