@@ -30,7 +30,7 @@ rerun by `chezmoi apply` when its inputs change:
 |---|---|---|
 | `10-packages`, `20-mise`, `30-rust`, `40-agent-extras`, `50-apm` | per group | packages, mise tools, agents |
 | `55-lan-ca` | personal | LAN root CA from the vault to `~/.local/share/certs/lan-ca.pem` once the vault is unlocked |
-| `60-omarchy-system` | omarchy | `/etc` from `omarchy/` (keyd, fstab mounts, units, cloudflared, irqbalance, ufw, CA trust, keyd/docker groups, zsh login shell) in one pkexec call, only when something differs |
+| `60-omarchy-system` | omarchy | `/etc` from `omarchy/` (keyd, fstab mounts, units, cloudflared, irqbalance, ufw, CA trust, keyd group, zsh login shell) in one pkexec call, only when something differs |
 | `61-omarchy-apps` | omarchy | removes `omarchy/remove.*`, installs `omarchy/webapps`, Helium and File Roller as defaults |
 | `62-omarchy-user` | omarchy | clones the Omarchy shell plugins if missing; Steam Proton prefixes off the NTFS library |
 | `63-systemd-user` | omarchy | daemon-reload when a user unit changes; units are enabled by the `.wants` links chezmoi writes |

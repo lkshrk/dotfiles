@@ -193,8 +193,4 @@ ROOT
 if [[ " ${todo[*]} " == *" keyd-group "* ]]; then
   echo "system: added $user to keyd; log out and back in for terminal Cmd + C/V"
 fi
-if [[ " ${todo[*]} " == *" docker-group "* ]]; then
-  omarchy-state set reboot-required 2>/dev/null || true
-  echo "system: added $user to docker; reboot to use docker without sudo"
-fi
 {{- end }}
