@@ -4,7 +4,7 @@
   // Quit apps whole instead of closing each window, so browsers keep all their windows.
   "system.logout": {"icon":"󰍃","label":"Logout","action":"~/.config/hypr/scripts/power logout"},
   "system.reboot": {"icon":"󰜉","label":"Reboot","action":"~/.config/hypr/scripts/power reboot"},
-  "system.shutdown": {"icon":"󰐥","label":"Shutdown","action":"~/.config/hypr/scripts/power poweroff"},
+  "system.shutdown": {"icon":"󰐥","label":"Shutdown","action":"~/.config/hypr/scripts/power shutdown"},
 
   // Omarchy's list shows its Super defaults, which keyd leaves no key for; this one lists bindings.lua.
   "learn.keybindings": {"icon":"","label":"Keybindings","action":"~/.config/hypr/scripts/keybindings"},
