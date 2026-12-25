@@ -32,7 +32,7 @@ When running shell inside `ctx_execute`/`ctx_batch_execute`, prefix the command 
 
 context-mode cuts a tool result over 4 KB to a pointer; it has no setting for that size. For text that has to be read whole:
 
-- Skill documents and rules: use the `Read` tool, which passes files under `~/.claude` whole. `cat` gets cut, because the hook turns it into `rtk read`.
-- Linear issues and other MCP results: call `ctx_search` with `queries: [""]` and the `source` from the pointer. It returns the text in order, up to 16 KB a page, and later results of that tool pass whole for the rest of the session.
+- Skill documents and rules under `~/.claude`: use the `Read` tool, which passes them whole. `cat` gets cut, because the hook turns it into `rtk read`.
+- Plugin skills under `~/.agents/plugins`, Linear issues and other MCP results: these are cut, so call `ctx_search` with `queries: [""]` and the `source` from the pointer. It returns the text in order, up to 16 KB a page.
 
 Run `rtk --help` for full command reference.
