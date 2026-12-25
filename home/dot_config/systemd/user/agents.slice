@@ -5,4 +5,3 @@ Description=AI agent sessions started through agent-run
 ManagedOOMMemoryPressure=kill
 ManagedOOMMemoryPressureLimit=80%
 ManagedOOMMemoryPressureDurationSec=30s
-ManagedOOMSwap=kill
