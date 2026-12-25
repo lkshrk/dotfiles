@@ -11,6 +11,7 @@ unset VAULT_ACCOUNT AGENT_VAULT_STATE BITWARDENCLI_APPDATA_DIR
 mkdir -p "$tmp/bin" "$XDG_RUNTIME_DIR" "$FAKE_VAULT" "$ENV_DIR/secrets"
 env_cmd="$ENV_DIR/bin/vault-env"
 get_cmd="$ENV_DIR/bin/vault-get"
+set_cmd="$ENV_DIR/bin/vault-set"
 
 cat > "$FAKE_VAULT/items.json" <<'EOF'
 [
@@ -40,7 +41,7 @@ case $1 in
     echo x >> "$FAKE_VAULT/prompts"
     printf '%s' "$(cat "$FAKE_VAULT/next-key" 2>/dev/null || echo good-key)"
     rm -f "$FAKE_VAULT/next-key"
-    sleep 30 ;;
+    exec sleep 30 ;;
   list)
     # Real bw asks for the master password on a locked vault unless told not to.
     [ "$interactive" = true ] && { echo x >> "$FAKE_VAULT/interactive"; exit 1; }
@@ -48,6 +49,16 @@ case $1 in
     echo x >> "$FAKE_VAULT/lists"
     cat "$FAKE_VAULT/$2.json" ;;
   sync) : > "$FAKE_VAULT/synced" ;;
+  encode) exit 1 ;;
+  create | edit)
+    [ "$interactive" = false ] && [ "${BW_SESSION:-}" = good-key ] && [ ! -e "$FAKE_VAULT/read-only" ] || exit 1
+    base64 -d > "$FAKE_VAULT/new.json"
+    if [ "$1" = create ]; then
+      jq --slurpfile new "$FAKE_VAULT/new.json" '. + [$new[0] + {id: "created"}]' "$FAKE_VAULT/items.json"
+    else
+      jq --slurpfile new "$FAKE_VAULT/new.json" --arg id "$3" 'map(if .id == $id then $new[0] else . end)' "$FAKE_VAULT/items.json"
+    fi > "$FAKE_VAULT/items.next" && mv "$FAKE_VAULT/items.next" "$FAKE_VAULT/items.json"
+    cat "$FAKE_VAULT/new.json" ;;
   *) exit 1 ;;
 esac
 EOF
@@ -104,4 +115,23 @@ reset
 for _ in $(seq 50); do [ -e "$FAKE_VAULT/synced" ] && break; sleep 0.1; done
 [ -e "$FAKE_VAULT/synced" ] || fail 'unlock did not sync'
 
-printf '%s\n' 'vault-env: profiles, --pairs, strict mode, ambiguity, session retry and vault-get passed'
+jq '. + [{"id": "org", "type": 1, "name": "shared", "organizationId": "o1", "login": {"password": "x"}},
+  {"id": "note", "type": 2, "name": "typed-note", "organizationId": null, "notes": "x"}]' "$FAKE_VAULT/items.json" > "$tmp/items" &&
+  mv "$tmp/items" "$FAKE_VAULT/items.json"
+out=$(printf first | "$set_cmd" fresh 2>&1) || fail "vault-set could not create: $out"
+case $out in *first*) fail 'vault-set printed the value' ;; esac
+[ "$("$get_cmd" fresh </dev/null)" = first ] || fail 'vault-set created the wrong value'
+printf second | "$set_cmd" fresh 2>/dev/null || fail 'vault-set could not update'
+[ "$("$get_cmd" fresh </dev/null)" = second ] || fail 'vault-set did not update the item in place'
+before=$(cat "$FAKE_VAULT/items.json")
+for name in dup shared typed-note; do
+  printf new | "$set_cmd" "$name" 2>/dev/null && fail "vault-set wrote to $name"
+done
+printf '' | "$set_cmd" fresh 2>/dev/null && fail 'vault-set stored an empty value'
+printf new | VAULT_ACCOUNT=agent "$set_cmd" fresh 2>/dev/null && fail 'vault-set ran on the agents account'
+printf new | VAULT_BACKEND=rbw "$set_cmd" fresh 2>/dev/null && fail 'vault-set ran on rbw'
+: > "$FAKE_VAULT/read-only"
+printf new | "$set_cmd" fresh 2>/dev/null && fail 'vault-set hid a failed write'
+[ "$(cat "$FAKE_VAULT/items.json")" = "$before" ] || fail 'a refused vault-set changed the vault'
+
+printf '%s\n' 'vault-env: profiles, --pairs, strict mode, ambiguity, session retry, vault-get and vault-set passed'

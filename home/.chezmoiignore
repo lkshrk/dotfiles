@@ -78,6 +78,7 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 {{- if not (has "personal" $groups) }}
 .config/env/bin/vault-env
 .config/env/bin/vault-get
+.config/env/bin/vault-set
 .config/env/bin/vault-ssh-pubkeys
 .config/env/bin/vault-unlock
 .config/env/functions/hass

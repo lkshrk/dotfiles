@@ -1,0 +1,61 @@
+#!/bin/sh
+# Stores stdin as the password of one login item in the owner's vault, creating the item if it does not exist.
+set -u
+
+ENV_DIR="${ENV_DIR:-$HOME/.config/env}"
+unlock="$ENV_DIR/bin/vault-unlock"
+# shellcheck source=../lib/vault-account.sh
+. "$ENV_DIR/lib/vault-account.sh"
+vault_account_init || exit 2
+
+die() {
+  printf 'vault-set: %s\n' "$1" >&2
+  exit "${2:-1}"
+}
+
+[ "$#" = 1 ] && [ -n "$1" ] || die 'usage: vault-set <item> < value' 2
+item=$1
+[ -z "$vault_account" ] || die 'agents have read-only vault access; run this as the owner' 2
+[ "$("$unlock" --backend)" = bw ] || die 'needs the bw backend; rbw cannot write to this server' 2
+
+value=$(cat)
+[ -n "$value" ] || die 'refusing to store an empty value'
+
+# shellcheck source=../lib/vault.sh
+. "$ENV_DIR/lib/vault.sh"
+"$unlock" || exit
+load() {
+  BW_SESSION=$("$unlock" --session) || return 1
+  export BW_SESSION
+  vault_bw sync >/dev/null 2>&1 && vault_bw_load "$item"
+}
+load || { "$unlock" --forget && load; } || die 'could not sync and read the vault; nothing was written'
+
+# Not bw encode: two bw commands in one pipe deadlock on the vault lock.
+encode() {
+  base64 | tr -d '\n'
+}
+
+matches=$(printf '%s' "$items" | jq -c --arg name "$item" '[.[] | select(.name == $name)]') || die 'unreadable item list'
+case $(printf '%s' "$matches" | jq length) in
+  0)
+    action=created
+    VALUE=$value jq -n --arg name "$item" '{type: 1, name: $name, notes: null, favorite: false, fields: [], reprompt: 0,
+      organizationId: null, collectionIds: null, folderId: null, login: {uris: [], username: null, password: env.VALUE, totp: null}}' |
+      encode | vault_bw create item >/dev/null 2>&1 || die "could not create $item"
+    ;;
+  1)
+    action=updated
+    current=$(printf '%s' "$matches" | jq -c '.[0]')
+    printf '%s' "$current" | jq -e '.type == 1' >/dev/null || die "$item is not a login item; delete or rename it first"
+    printf '%s' "$current" | jq -e '.organizationId == null' >/dev/null || die "$item is shared with an organization; refusing to write to it"
+    id=$(printf '%s' "$current" | jq -r .id)
+    printf '%s' "$current" | VALUE=$value jq -c '.login.password = env.VALUE' |
+      encode | vault_bw edit item "$id" >/dev/null 2>&1 || die "could not update $item"
+    ;;
+  *) die "several items are named $item; keep one" ;;
+esac
+
+vault_bw_load "$item" && stored=$(vault_bw_value "$items" "$folders" password "$item") && [ "$stored" = "$value" ] ||
+  die "$item was $action, but reading it back gave a different value"
+printf 'vault-set: %s %s\n' "$action" "$item" >&2

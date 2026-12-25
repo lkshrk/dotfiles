@@ -185,6 +185,8 @@ such as `executable_agent-run`.
   `~/.local/state/agent-vault/password` (0600, placed by hand). Log it in once:
   `BITWARDENCLI_APPDATA_DIR=~/.local/state/agent-vault/bw bw login local-agents@h-cloud.io`.
 - `bin/vault-get`: prints one item's password, username or notes.
+- `bin/vault-set`: stores stdin as the password of one login item, creating it if
+  needed. Owner's account and `bw` only; refuses items shared with an organization.
 - `lib/vault.sh`: the `bw` item lookup `vault-env` and `vault-get` share.
 - `bin/vault-ssh-pubkeys`: writes fingerprint-named public-key selectors for
   the vault's SSH agent to `~/.ssh/vault` (the `IdentityFile`s in `~/.ssh/config`).

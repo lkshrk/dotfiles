@@ -75,6 +75,8 @@ pre-push:
       run: bash tests/usb-hang-recover.sh
     usb-hang-udev:
       run: bash tests/usb-hang-udev.sh
+    h-cloud-renewal:
+      run: bash tests/h-cloud-renewal.sh
     vault-env:
       run: bash tests/vault-env.sh
     vault-unlock:

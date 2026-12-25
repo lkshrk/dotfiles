@@ -24,11 +24,35 @@ h_cloud_auth() {
   [[ -z $others ]] || export KUBECONFIG="$KUBECONFIG:$others"
 }
 
+# Offers once a day to renew a talosconfig that is about to expire; never outside an owner's terminal.
+h_cloud_offer_renewal() {
+  (( ${+compstate} )) && return 0
+  [[ -t 0 && -t 1 && -t 2 && ${VAULT_ACCOUNT:-} != agent && -n ${TALOSCONFIG:-} ]] || return 0
+  local script=$HOME/Dev/h-cloud/scripts/cluster-auth.sh asked=${TALOSCONFIG:h}/renew-asked days
+  local -a recent=($asked(Nmh-24))
+  (( $#recent )) && return 0
+  : >| $asked
+  days=$("$script" expiring) || return 0
+  if [[ $("${ENV_DIR:-$HOME/.config/env}/bin/vault-unlock" --backend) != bw ]]; then
+    print -u2 "h-cloud: the talosconfig expires in $days days; run 'just talos renew-config' on Linux."
+    return 0
+  fi
+  if ! read -q "?h-cloud: the talosconfig expires in $days days. Renew it in the vault now? [y/N] "; then
+    print -u2
+    return 0
+  fi
+  print -u2
+  "$script" talosconfig >&2 || print -u2 'h-cloud: renewal failed; continuing with the current credentials'
+  # Renewing drops the kubeconfig, so fetch it again before the command runs.
+  _H_CLOUD_AUTH_AT=0
+  h_cloud_auth
+}
+
 if [[ -x $HOME/Dev/h-cloud/scripts/cluster-auth.sh ]]; then
   # A failed auth only warns, so contexts outside h-cloud keep working.
   for _cmd in talosctl kubectl flux helm helmfile k9s; do
     (( $+commands[$_cmd] )) || continue
-    eval "$_cmd() { h_cloud_auth || print -u2 'h-cloud: no cluster credentials; other contexts only'; command $_cmd \"\$@\"; }"
+    eval "$_cmd() { { h_cloud_auth && h_cloud_offer_renewal } || print -u2 'h-cloud: no cluster credentials; other contexts only'; command $_cmd \"\$@\"; }"
   done
   unset _cmd
 fi
