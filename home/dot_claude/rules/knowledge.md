@@ -12,7 +12,7 @@ Clone a repository you'll commit to, fork, open a PR on or write vault pages abo
 ## Before working in a repository
 
 - `~/knowledge/scripts/sync.sh` once per session (a SessionStart hook usually does it already). Exit 1 means uncommitted changes, 2 a rebase conflict: resolve before relying on the vault. Offline (exit 3) is fine.
-- Read `~/knowledge/projects/<repo>/<repo>.md` (`<repo>` = directory name under `~/Dev`), then the pages it links whose `paths` overlap the files you will touch. Check `pitfalls/` before changing code in an area that has one.
+- Read `~/knowledge/projects/<repo>/<repo>.md` (`<repo>` = directory name under `~/Dev`; no such page: the one `grep -rl '^checkout: <directory>$' ~/knowledge/projects` finds), then the pages it links whose `paths` overlap the files you will touch. Check `pitfalls/` before changing code in an area that has one.
 - Cross-repository knowledge lives in `~/knowledge/{decisions,patterns,pitfalls,runbooks,components,references}/`; search `~/knowledge/index.md` for it.
 - For structure (definitions, callers, impact, outlines) use the code graph (codebase-memory MCP) before grepping whole files; grep for strings, config and non-code files.
 

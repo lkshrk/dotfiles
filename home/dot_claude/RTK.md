@@ -30,4 +30,9 @@ Example: `git status` → `rtk git status` (transparent, 0 tokens overhead)
 
 When running shell inside `ctx_execute`/`ctx_batch_execute`, prefix the command with `rtk` (e.g. `rtk go test ./...`). rtk compresses the output; context-mode sandboxes it — they stack, not conflict.
 
+context-mode cuts a tool result over 4 KB to a pointer; it has no setting for that size. For text that has to be read whole:
+
+- Skill documents and rules: use the `Read` tool, which passes files under `~/.claude` whole. `cat` gets cut, because the hook turns it into `rtk read`.
+- Linear issues and other MCP results: call `ctx_search` with `queries: [""]` and the `source` from the pointer. It returns the text in order, up to 16 KB a page, and later results of that tool pass whole for the rest of the session.
+
 Run `rtk --help` for full command reference.
