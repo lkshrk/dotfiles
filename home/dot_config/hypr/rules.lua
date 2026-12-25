@@ -62,7 +62,7 @@ o.window({ tag = "dialog" }, { float = true, center = true, pin = true })
 o.window({ tag = "dialog" }, { workspace = "unset" })
 o.window({ tag = "pip" }, { workspace = "unset" })
 o.window({ tag = "floating-window" }, { workspace = "unset" })
-o.window("^(org\\.omarchy\\..*|omacalc|dev\\.tensaku\\.Tensaku|WebcamOverlay-.*|(org\\.localsend\\.)?localsend(_app)?|Share|Hermes)$", { workspace = "unset" })
+o.window("^(org\\.omarchy\\..*|omacalc|dev\\.tensaku\\.Tensaku|WebcamOverlay-.*|(org\\.localsend\\.)?localsend(_app)?|Share|Hermes|com\\.nousresearch\\.hermes)$", { workspace = "unset" })
 o.window("^org\\.omarchy\\.screensaver$", { workspace = "special:screensaver silent" })
 -- Re-applied because the per-app workspace rules above override Omarchy's for browser windows.
 o.window({ title = ".*is sharing.*" }, { workspace = "special silent" })
@@ -85,7 +85,7 @@ for _, match in ipairs({
   { tag = "pip" },
   { tag = "game" },
   { tag = "chromium-based-browser", title = "^Meet - .+" },
-  { class = "^Hermes$", title = "^Hermes HUD$" },
+  { class = "^(Hermes|com\\.nousresearch\\.hermes)$", title = "^Hermes HUD$" },
   { class = "^WebcamOverlay-(small|medium|large)$", title = "^WebcamOverlay$" },
 }) do
   o.window(match, { tag = "+opaque" })
