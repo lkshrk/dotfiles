@@ -19,6 +19,16 @@ function M.move_window_to_monitor(direction)
   return hl.dsp.window.move({ monitor = direction })
 end
 
+-- Omarchy's monitor-settings.lua looks up the monitor panel's saved choices by these.
+function M.identities()
+  local identities = {}
+  for _, monitor in ipairs(hl.get_monitors()) do
+    local description = monitor.description or ""
+    identities[monitor.name] = description ~= "" and description or monitor.name
+  end
+  return identities
+end
+
 o.workspaces = M
 
 return M
