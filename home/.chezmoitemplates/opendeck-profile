@@ -1,16 +1,18 @@
-{{- /* The repo's OpenDeck profile, keeping each key's live toggle state (current_state), which OpenDeck rewrites at runtime. */ -}}
+{{- /* The repo's OpenDeck profile, keeping each key's live toggle state (current_state) and DeckWeaver's mute state (mute_profile_index), which change at runtime. */ -}}
 {{- $profile := include (printf ".chezmoitemplates/opendeck/%s.json" .profile) | fromJson -}}
 {{- $state := dict -}}
+{{- $mute := dict -}}
 {{- if trim .live -}}
 {{-   $live := fromJson .live -}}
 {{-   range concat ($live.keys | default list) ($live.sliders | default list) -}}
-{{-     if . }}{{ range prepend (.children | default list) . }}{{ $_ := set $state .context .current_state }}{{ end }}{{ end -}}
+{{-     if . }}{{ range prepend (.children | default list) . }}{{ $_ := set $state .context .current_state }}{{ if kindIs "map" .settings }}{{ if hasKey .settings "mute_profile_index" }}{{ $_ := set $mute .context .settings.mute_profile_index }}{{ end }}{{ end }}{{ end }}{{ end -}}
 {{-   end -}}
 {{- end -}}
 {{- range concat $profile.keys $profile.sliders -}}
 {{-   if . -}}
 {{-     range prepend (.children | default list) . -}}
 {{-       if and (hasKey $state .context) (lt (int (get $state .context)) (len .states)) }}{{ $_ := set . "current_state" (get $state .context) }}{{ end -}}
+{{-       if and (hasKey $mute .context) (kindIs "map" .settings) }}{{ if hasKey .settings "mute_profile_index" }}{{ $_ := set .settings "mute_profile_index" (get $mute .context) }}{{ end }}{{ end -}}
 {{-     end -}}
 {{-   end -}}
 {{- end -}}

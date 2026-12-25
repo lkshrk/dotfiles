@@ -110,7 +110,8 @@ chezmoi status              # managed files that differ, either direction
   (`dot_config/git/config.tmpl`, `dot_zshrc.tmpl`); `home/.chezmoitemplates/`
   holds snippets the scripts share and the bases of modify templates (files
   an app rewrites): the Zed settings and the OpenDeck profiles, whose live
-  toggle state (`current_state`) survives an apply. `dotpush` skips modify
+  toggle and mute state (`current_state`, `mute_profile_index`) survives an
+  apply. `dotpush` skips modify
   templates: copy profile edits made in OpenDeck into the base by hand.
 - Source names follow chezmoi: `dot_config/` for `.config/`, `executable_`
   for scripts, `symlink_` for the few links that stay links.

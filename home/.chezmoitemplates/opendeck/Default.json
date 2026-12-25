@@ -19,6 +19,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "opendeck/toggle-action.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": true,
@@ -27,6 +28,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -54,6 +56,7 @@
                 "colour": "#FFFFFF",
                 "family": "Liberation Sans",
                 "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/unmuted.svg",
+                "image_override": null,
                 "image_scale": 100,
                 "name": "",
                 "show": true,
@@ -62,6 +65,7 @@
                 "stroke_size": 3,
                 "style": "Regular",
                 "text": "",
+                "text_override": null,
                 "underline": false
               },
               {
@@ -70,6 +74,7 @@
                 "colour": "#FFFFFF",
                 "family": "Liberation Sans",
                 "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/muted.svg",
+                "image_override": null,
                 "image_scale": 100,
                 "name": "",
                 "show": true,
@@ -78,6 +83,7 @@
                 "stroke_size": 3,
                 "style": "Regular",
                 "text": "",
+                "text_override": null,
                 "underline": false
               }
             ],
@@ -103,6 +109,7 @@
               "colour": "#FFFFFF",
               "family": "Liberation Sans",
               "image": "0.svg",
+              "image_override": null,
               "image_scale": 100,
               "name": "",
               "show": true,
@@ -111,6 +118,7 @@
               "stroke_size": 3,
               "style": "Regular",
               "text": "",
+              "text_override": null,
               "underline": false
             },
             {
@@ -119,6 +127,7 @@
               "colour": "#FFFFFF",
               "family": "Liberation Sans",
               "image": "1.svg",
+              "image_override": null,
               "image_scale": 100,
               "name": "",
               "show": true,
@@ -127,6 +136,7 @@
               "stroke_size": 3,
               "style": "Regular",
               "text": "",
+              "text_override": null,
               "underline": false
             }
           ]
@@ -149,6 +159,7 @@
                 "colour": "#FFFFFF",
                 "family": "Liberation Sans",
                 "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/unmuted.svg",
+                "image_override": null,
                 "image_scale": 100,
                 "name": "",
                 "show": true,
@@ -157,6 +168,7 @@
                 "stroke_size": 3,
                 "style": "Regular",
                 "text": "",
+                "text_override": null,
                 "underline": false
               },
               {
@@ -165,6 +177,7 @@
                 "colour": "#FFFFFF",
                 "family": "Liberation Sans",
                 "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/muted.svg",
+                "image_override": null,
                 "image_scale": 100,
                 "name": "",
                 "show": true,
@@ -173,6 +186,7 @@
                 "stroke_size": 3,
                 "style": "Regular",
                 "text": "",
+                "text_override": null,
                 "underline": false
               }
             ],
@@ -198,6 +212,7 @@
               "colour": "#FFFFFF",
               "family": "Liberation Sans",
               "image": "0.svg",
+              "image_override": null,
               "image_scale": 100,
               "name": "",
               "show": true,
@@ -206,6 +221,7 @@
               "stroke_size": 3,
               "style": "Regular",
               "text": "",
+              "text_override": null,
               "underline": false
             },
             {
@@ -214,6 +230,7 @@
               "colour": "#FFFFFF",
               "family": "Liberation Sans",
               "image": "1.svg",
+              "image_override": null,
               "image_scale": 100,
               "name": "",
               "show": true,
@@ -222,6 +239,7 @@
               "stroke_size": 3,
               "style": "Regular",
               "text": "",
+              "text_override": null,
               "underline": false
             }
           ]
@@ -237,6 +255,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -245,6 +264,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         },
         {
@@ -253,6 +273,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "1.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -261,6 +282,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -284,6 +306,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "0.svg",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -292,6 +315,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -317,6 +341,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -325,6 +350,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -348,6 +374,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "0.svg",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -356,6 +383,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -381,6 +409,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -389,6 +418,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -412,6 +442,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "0.svg",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -420,6 +451,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -445,6 +477,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -453,6 +486,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -475,6 +509,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "opendeck/toggle-action.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": true,
@@ -483,6 +518,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -511,6 +547,7 @@
                 "colour": "#FFFFFF",
                 "family": "Liberation Sans",
                 "image": "0.svg",
+                "image_override": null,
                 "image_scale": 100,
                 "name": "",
                 "show": false,
@@ -519,6 +556,7 @@
                 "stroke_size": 3,
                 "style": "Regular",
                 "text": "",
+                "text_override": null,
                 "underline": false
               }
             ],
@@ -544,6 +582,7 @@
               "colour": "#FFFFFF",
               "family": "Liberation Sans",
               "image": "plugins/me.amankhanna.oadiscord.sdPlugin/actions/mute_0.svg",
+              "image_override": null,
               "image_scale": 100,
               "name": "",
               "show": false,
@@ -552,6 +591,7 @@
               "stroke_size": 3,
               "style": "Regular",
               "text": "",
+              "text_override": null,
               "underline": false
             }
           ]
@@ -575,6 +615,7 @@
                 "colour": "#FFFFFF",
                 "family": "Liberation Sans",
                 "image": "0.svg",
+                "image_override": null,
                 "image_scale": 100,
                 "name": "",
                 "show": false,
@@ -583,6 +624,7 @@
                 "stroke_size": 3,
                 "style": "Regular",
                 "text": "",
+                "text_override": null,
                 "underline": false
               }
             ],
@@ -608,6 +650,7 @@
               "colour": "#FFFFFF",
               "family": "Liberation Sans",
               "image": "plugins/me.amankhanna.oadiscord.sdPlugin/actions/mute_1.svg",
+              "image_override": null,
               "image_scale": 100,
               "name": "",
               "show": false,
@@ -616,6 +659,7 @@
               "stroke_size": 3,
               "style": "Regular",
               "text": "",
+              "text_override": null,
               "underline": false
             }
           ]
@@ -631,6 +675,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "plugins/me.amankhanna.oadiscord.sdPlugin/actions/mute_0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -639,6 +684,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         },
         {
@@ -647,6 +693,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "plugins/me.amankhanna.oadiscord.sdPlugin/actions/mute_1.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -655,6 +702,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -678,6 +726,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "0.svg",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -686,6 +735,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -711,6 +761,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -719,6 +770,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "RODE\n​",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -741,6 +793,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/replay.svg",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": true,
@@ -749,6 +802,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           },
           {
@@ -757,6 +811,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/replay-on.svg",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": true,
@@ -765,6 +820,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -801,6 +857,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/replay.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -809,6 +866,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         },
         {
@@ -817,6 +875,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "plugins/de.felitendo.obs-tools.sdPlugin/images/keys/replay-on.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -825,6 +884,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -848,6 +908,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/switchProfile.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": true,
@@ -856,6 +917,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -880,6 +942,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.svg",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": true,
@@ -888,6 +951,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -923,6 +987,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/com.designgears.deckweaver.sdPlugin/icons/knob.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -931,6 +996,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -967,6 +1033,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.png",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -975,6 +1042,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "Voice",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -1008,6 +1076,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/com.designgears.deckweaver.sdPlugin/icons/knob.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -1016,6 +1085,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -1052,6 +1122,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.png",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -1060,6 +1131,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "Browser",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -1093,6 +1165,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/com.designgears.deckweaver.sdPlugin/icons/knob.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -1101,6 +1174,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -1137,6 +1211,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.png",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -1145,6 +1220,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "Music",
+          "text_override": null,
           "underline": false
         }
       ]
@@ -1178,6 +1254,7 @@
             "colour": "#FFFFFF",
             "family": "Liberation Sans",
             "image": "plugins/com.designgears.deckweaver.sdPlugin/icons/knob.png",
+            "image_override": null,
             "image_scale": 100,
             "name": "",
             "show": false,
@@ -1186,6 +1263,7 @@
             "stroke_size": 3,
             "style": "Regular",
             "text": "",
+            "text_override": null,
             "underline": false
           }
         ],
@@ -1222,6 +1300,7 @@
           "colour": "#FFFFFF",
           "family": "Liberation Sans",
           "image": "0.png",
+          "image_override": null,
           "image_scale": 100,
           "name": "",
           "show": false,
@@ -1230,6 +1309,7 @@
           "stroke_size": 3,
           "style": "Regular",
           "text": "Games",
+          "text_override": null,
           "underline": false
         }
       ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# OpenDeck profiles come from the repo but keep the live file's toggle state per key.
+# OpenDeck profiles come from the repo but keep the live file's toggle and mute state per key.
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
@@ -29,6 +29,9 @@ toggle["children"][1]["current_state"] = 1
 p["keys"][1]["current_state"] = 5
 p["keys"][1]["settings"]["down"] = "stale-live-command"
 toggle["action"]["name"] = "stale live name"
+knob = p["sliders"][1]["settings"]
+knob["mute_profile_index"] = 1 - knob["mute_profile_index"]
+knob["icon_fa"] = "stale-live-icon"
 json.dump(p, open(sys.argv[2], "w"), indent=2)
 EOF
 render Default < "$tmp/live.json" > "$tmp/out.json"
@@ -43,8 +46,11 @@ assert toggle["children"][0]["current_state"] == 0
 assert out["keys"][1]["current_state"] == 0, "an out-of-range live state was kept"
 assert out["keys"][1]["settings"] == want["keys"][1]["settings"], "settings must come from the repo"
 assert toggle["action"]["name"] == want["keys"][0]["action"]["name"], "actions must come from the repo"
+knob, base = out["sliders"][1]["settings"], want["sliders"][1]["settings"]
+assert knob["mute_profile_index"] == 1 - base["mute_profile_index"], "live mute state was not kept"
+knob["mute_profile_index"] = base["mute_profile_index"]
 toggle["current_state"] = toggle["children"][1]["current_state"] = 0
-assert out == want, "fields other than current_state differ from the repo"
+assert out == want, "fields other than the live state differ from the repo"
 EOF
 
-echo "PASS: OpenDeck profiles keep live toggle state; everything else comes from the repo"
+echo "PASS: OpenDeck profiles keep live toggle and mute state; everything else comes from the repo"
