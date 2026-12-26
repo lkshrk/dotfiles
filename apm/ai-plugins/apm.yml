@@ -27,7 +27,7 @@ dependencies:
     targets:
     - claude
   - git: lkshrk/useful-skills
-    ref: e5061b1460eee94d5e1db94ecba52df107f1da61
+    ref: 9da9ee4d9fa8a60e52e133ea91099bd1c214b54d
   - git: Ar9av/obsidian-wiki
     ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
     path: skills/cross-linker
