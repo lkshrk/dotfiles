@@ -29,10 +29,11 @@ cat > "$tmp/live.json" <<'JSON'
 {
   "model": "sonnet",
   "theme": "light",
+  "includeCoAuthoredBy": false,
   "env": {"STALE": "1"},
   "attribution": {"commit": "x", "pr": "y"},
   "autoMode": {"allow": ["mine"]},
-  "permissions": {"allow": ["Bash(clicked:*)", "Bash(git:*)"], "deny": ["Bash(nope)"]},
+  "permissions": {"allow": ["Bash(clicked:*)", "Bash(git:*)", "Bash(git status:*)"], "deny": ["Bash(nope)"]},
   "hooks": {
     "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "other-tool", "_apm_source": "pkg"}]}],
     "Stop": [{"hooks": [{"type": "command", "command": "bell"}]}]
@@ -49,10 +50,12 @@ q() { jq -e "$1" "$tmp/out.json" >/dev/null || fail "$2"; }
 q '.model == "sonnet" and .theme == "light"' 'a preference set in the app was overwritten'
 q '.effortLevel == "high"' 'a missing preference was not seeded'
 q '.env | has("STALE") | not' 'env was not replaced'
-q '.attribution == {"commit": "", "pr": ""} and .includeCoAuthoredBy == false' 'attribution is not enforced'
+q '.attribution == {"commit": "", "pr": ""}' 'attribution is not enforced'
+q 'has("includeCoAuthoredBy") | not' 'a retired key was kept'
 q '.autoMode.allow[0] == "$defaults" and (.autoMode.soft_deny | length) > 1' 'autoMode was not replaced'
 q '.permissions.allow | index("Bash(clicked:*)")' 'an always-allow click was dropped'
-q '[.permissions.allow[] | select(. == "Bash(git:*)")] | length == 1' 'an allow rule was duplicated'
+q '[.permissions.allow[] | select(. == "Bash(git status:*)")] | length == 1' 'an allow rule was duplicated'
+q '.permissions.allow | index("Bash(git:*)") | not' 'the blanket git rule was kept'
 q '.permissions.ask | index("mcp__litellm-tools__kube_debug-*")' 'the kube_debug prompt rule is missing'
 q '.permissions.deny | index("Bash(nope)")' 'a deny rule was dropped'
 q '.permissions.deny | index("Read(~/.ssh/**)") and index("Edit(//run/user/*/vault/**)")' 'a tracked deny rule is missing'

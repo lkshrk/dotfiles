@@ -102,9 +102,10 @@ described below.
 into it (`home/dot_claude/modify_settings.json`) from
 `home/.chezmoitemplates/claude-settings.json`: `replace` keys (auto mode rules,
 attribution, status line, `env`) are overwritten, `permissions` rules and
-`hooks` entries are added when missing and never removed, and `defaults` are
-set only when the key is absent. Plugins and everything else stay as found.
-Remove a retired rule or hook from the live file by hand.
+`hooks` entries are added when missing, and `defaults` are set only when the key
+is absent. `remove` lists retired keys and allow rules to take out. Plugins and
+everything else stay as found. Remove a retired hook, ask or deny rule from the
+live file by hand.
 
 Inside the sandbox `agent-run` starts Codex with `--sandbox danger-full-access`:
 its own sandbox would only nest inside ours. Approvals stay as configured.

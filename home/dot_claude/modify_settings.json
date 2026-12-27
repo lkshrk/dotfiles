@@ -6,9 +6,11 @@
 {{- if trim .chezmoi.stdin }}{{ $s = fromJson .chezmoi.stdin }}{{ $found = fromJson .chezmoi.stdin }}{{ end -}}
 {{- range $k, $v := $t.replace }}{{ $_ := set $s $k $v }}{{ end -}}
 {{- range $k, $v := $t.defaults }}{{ if not (hasKey $s $k) }}{{ $_ := set $s $k $v }}{{ end }}{{ end -}}
+{{- range $t.remove.keys }}{{ $_ := unset $s . }}{{ end -}}
 {{- $p := dig "permissions" (dict) $s -}}
 {{- range $kind, $rules := $t.permissions -}}
 {{-   $cur := dig $kind (list) $p -}}
+{{-   if eq $kind "allow" }}{{ range $t.remove.allow }}{{ $cur = without $cur . }}{{ end }}{{ end -}}
 {{-   range $rules }}{{ if not (has . $cur) }}{{ $cur = append $cur . }}{{ end }}{{ end -}}
 {{-   $_ := set $p $kind $cur -}}
 {{- end -}}
