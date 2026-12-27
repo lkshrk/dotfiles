@@ -1,0 +1,58 @@
+#!/bin/sh
+# Say what the memory limits killed in one agent session: agent-kill-report <unit> <client> <exit-code> <start-epoch>
+set -u
+unit=$1.scope client=$2 code=$3 since=$4
+# The unit is agent-<client>-<directory>-<pid>-<epoch>.
+project=${1#agent-"$client"-}
+project=${project%-*-*}
+command -v journalctl >/dev/null 2>&1 || exit 0
+
+kernel_kills() {
+  journalctl -k --since "@$since" -q --no-pager -o short-unix \
+    --grep 'memory: usage|oom-kill:|Killed process' 2>/dev/null | awk -v unit="/$unit" -v project="$project" '
+    function gb(kb) { return kb >= 1048576 ? sprintf("%.1f GB", kb / 1048576) : sprintf("%.0f MB", kb / 1024) }
+    function num(key) { return match($0, key "[0-9]+") ? substr($0, RSTART + length(key), RLENGTH - length(key)) + 0 : 0 }
+    /memory: usage/ { limit = num("limit ") }
+    /oom-kill:/ { pid = index($0, unit) ? num(",pid=") : 0; whole = /CONSTRAINT_MEMCG/ ? 0 : 1 }
+    /Killed process/ && pid && num("Killed process ") == pid {
+      name = $0; sub(/.*Killed process [0-9]+ \(/, "", name); sub(/\) total-vm.*/, "", name)
+      why = whole ? "the whole PC ran out of memory" : "session limit " gb(limit)
+      printf "  %s  %s (%s) used %s, %s\n", strftime("%H:%M:%S", int($1)), name, project, gb(num("anon-rss:") + num("shmem-rss:")), why
+      pid = 0
+    }'
+}
+
+session_kill() {
+  journalctl -t systemd-oomd --since "@$since" -q --no-pager -o cat --grep 'Marked .* for killing' 2>/dev/null |
+    grep -F "/$unit " | tail -n 1 |
+    sed -nE 's/.*being ([0-9]+)[.0-9]*% > ([0-9]+)[.0-9]*% for > ([0-9a-z]+).*/agent sessions spent \1% of the time waiting for memory (limit: \2% for \3)/p'
+}
+
+peak() {
+  journalctl --user -u "$unit" --since "@$since" -q --no-pager -o cat 2>/dev/null |
+    sed -nE 's/.* ([0-9.]+[KMGT]?) memory peak.*/\1/p' | tail -n 1
+}
+
+client_killed() {
+  case $kills in *"  ${client%%-*} ($project) used "*) return 0 ;; esac
+  return 1
+}
+
+kills=$(kernel_kills)
+whole=
+if [ "$code" = 137 ]; then
+  for _ in 1 2 3 4 5; do
+    whole=$(session_kill)
+    if [ -n "$whole" ] || client_killed; then break; fi
+    sleep 0.3
+    kills=$(kernel_kills)
+  done
+fi
+
+if [ -n "$whole" ]; then
+  used=$(peak)
+  printf 'Killed: %s (%s), the whole session, by systemd-oomd.\nReason: %s.%s\n' "$client" "$project" "$whole" "${used:+ This session peaked at $used.}"
+elif [ "$code" = 137 ] && ! client_killed; then
+  printf 'No memory limit is logged as killing %s itself, so something else sent the signal.\n' "${client%%-*}"
+fi
+[ -z "$kills" ] || printf 'Killed for memory during this session:\n%s\n' "$(printf '%s\n' "$kills" | tail -n 10)"

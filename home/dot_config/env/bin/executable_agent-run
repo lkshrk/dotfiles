@@ -22,6 +22,17 @@ resolve() {
   printf '%s/%s\n' "$(cd -P "$(dirname "$r")" && pwd -P)" "${r##*/}"
 }
 
+# At MemoryMax the kernel should kill what the client started, whichever shell or MCP server ran it, not the client.
+prefer_children_for_oom() {
+  procs=/sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)/cgroup.procs
+  while kill -0 "$1" && [ -r "$procs" ]; do
+    while read -r pid; do
+      [ "$pid" = "$1" ] || echo 700 >"/proc/$pid/oom_score_adj" || :
+    done <"$procs"
+    sleep 5 || return 0
+  done
+}
+
 self=$(resolve "$0")
 launched=0
 if [ "${1:-}" = --launch ]; then
@@ -60,12 +71,15 @@ esac
 
 # The first pass runs before vault-env injects the profile; it re-enters with --launch.
 if [ "$launched" = 0 ]; then
-  # A scope per session caps its memory softly and lets systemd-oomd end one session instead of the desktop.
+  # MemoryHigh would throttle the session until systemd-oomd ends all of it; at MemoryMax the kernel kills one process.
   if [ "${AGENT_SCOPE:-1}" != 0 ] && command -v systemd-run >/dev/null 2>&1 &&
     [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ] &&
     ! grep -q '/agents\.slice/' /proc/self/cgroup 2>/dev/null; then
-    exec systemd-run --user --scope --quiet --collect --slice=agents.slice \
-      -p MemoryHigh="${AGENT_MEMORY_HIGH:-12G}" -- "$self" "$client" "$@"
+    unit=${AGENT_UNIT:-agent-$client-$(printf %s "${PWD##*/}" | tr -c 'A-Za-z0-9_.' -)-$$-$(date +%s)}
+    unset AGENT_UNIT
+    export AGENT_SESSION=1 AGENT_OOM_GUARD=1
+    exec systemd-run --user --scope --quiet --collect --slice=agents.slice --unit="$unit" \
+      -p MemoryMax="${AGENT_MEMORY_MAX:-16G}" -p OOMPolicy=continue -- "$self" "$client" "$@"
   fi
   # shellcheck disable=SC2086
   unset $drop
@@ -140,6 +154,9 @@ elif [ "${AGENT_SANDBOX:-1}" = 0 ] || [ "$(uname -s)" = Darwin ]; then
   printf '%s\n' "agent-run: no GITHUB_PERSONAL_ACCESS_TOKEN, so gh in $client falls back to the owner's login" >&2
 fi
 
+oom_guard=${AGENT_OOM_GUARD:-}
+unset AGENT_OOM_GUARD
+
 sandbox_profile=${AGENT_SANDBOX_PROFILES:-$ENV_DIR/sandbox}/$bin.paths
 if [ -r "$sandbox_profile" ]; then
   if [ "${AGENT_SANDBOX:-1}" = 0 ]; then
@@ -171,5 +188,9 @@ if [ -r "$sandbox_profile" ]; then
     [ "$bin" != codex ] || set -- --sandbox danger-full-access "$@"
     exec "$ENV_DIR/bin/agent-sandbox" "$sandbox_profile" "$real" "$@"
   fi
+fi
+if [ -n "$oom_guard" ]; then
+  # The extra fork keeps the watcher from being the client's child.
+  (prefer_children_for_oom "$$" </dev/null >/dev/null 2>&1 &)
 fi
 exec "$real" "$@"

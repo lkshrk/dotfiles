@@ -19,9 +19,13 @@ On Linux, `claude`, `cc`, `codex`, `cx`, and `oc` skip the bubblewrap sandbox; `
 For each launch `agent-run`:
 
 0. on Linux with a systemd user manager, re-runs itself in a scope under
-   `agents.slice` with `MemoryHigh=${AGENT_MEMORY_HIGH:-12G}`; past that the
-   session's idle memory goes to swap, and systemd-oomd ends the one session
-   under sustained memory pressure. `AGENT_SCOPE=0` turns it off;
+   `agents.slice` with `MemoryMax=${AGENT_MEMORY_MAX:-16G}`; at the limit the
+   kernel kills one process, preferring what the agent started: `~/.zshenv`
+   raises `oom_score_adj` for its zsh shells at once, and unsandboxed a watcher
+   raises it for every other process in the scope within 5 seconds. systemd-oomd still ends a whole
+   session under sustained memory pressure, and `agent_run` then restores the
+   terminal. When a session ends, `bin/agent-kill-report` names every process
+   the limits killed, its size and the limit it hit. `AGENT_SCOPE=0` turns the scope off;
 1. points the Claude clients at `LITELLM_BASE_URL` (default
    `https://api.ai.h-cloud.lan`); `claude-sub` clears every gateway variable;
 2. sets `NODE_EXTRA_CA_CERTS` to the LAN CA when one is readable

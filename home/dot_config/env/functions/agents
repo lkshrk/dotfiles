@@ -1,5 +1,27 @@
 # Claude's installer owns ~/.local/bin/claude, so claude and codex route here; opencode uses a ~/.local/bin symlink.
-agent_run() { "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$@"; }
+agent_run() {
+  agent_tty=
+  [ ! -t 0 ] || [ ! -t 1 ] || agent_tty=$(stty -g)
+  agent_code=0
+  agent_start=$(date +%s)
+  agent_unit=agent-$1-$(printf %s "${PWD##*/}" | tr -c 'A-Za-z0-9_.' -)-$$-$agent_start
+  AGENT_UNIT=$agent_unit "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$@" || agent_code=$?
+  case $agent_code in
+    129 | 134 | 135 | 136 | 137 | 139 | 143) [ -z "$agent_tty" ] || agent_tty_restore "$1" "$agent_code" "$agent_tty" ;;
+  esac
+  [ -z "$agent_tty" ] || [ ! -x "${ENV_DIR:-$HOME/.config/env}/bin/agent-kill-report" ] ||
+    "${ENV_DIR:-$HOME/.config/env}/bin/agent-kill-report" "$agent_unit" "$1" "$agent_code" "$agent_start" >&2
+  return "$agent_code"
+}
+
+# A killed TUI leaves mouse reporting, the alternate screen and raw mode on, so the shell fills with escape codes.
+agent_tty_restore() {
+  printf '\033[?2026l\033[=0u\033[?1000l\033[?1002l\033[?1003l\033[?1006l\033[?1004l\033[?2004l\033[?1049l\033[=0u\033[>4m\033[?25h\033[0m'
+  stty -icanon -echo min 0 time 2
+  cat >/dev/null
+  stty "$3"
+  printf '\r\nagent-run: %s was killed (signal %s); the terminal is restored\n' "$1" "$(($2 - 128))" >&2
+}
 
 claude() { AGENT_SANDBOX=0 agent_run claude "$@"; }
 claude_hass() { agent_run claude-hass "$@"; }

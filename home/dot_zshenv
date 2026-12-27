@@ -1,5 +1,8 @@
 # ~/.zshenv adapter.
 # Keep this tiny: every zsh process reads it, including scripts.
 
+# At the session's memory limit the kernel should kill what an agent started, not the agent (oom_score_adj 200).
+[ -z "${AGENT_SESSION:-}" ] || { echo 700 >/proc/self/oom_score_adj; } 2>/dev/null
+
 : "${ENV_DIR:=$HOME/.config/env}"
 [ -r "$ENV_DIR/profile.sh" ] && . "$ENV_DIR/profile.sh"

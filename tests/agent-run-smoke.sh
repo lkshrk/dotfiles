@@ -10,7 +10,7 @@ trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
 ENV_PACKAGE_DIR="$("$repo/scripts/render-home.sh" towerr "$tmpdir/render")/.config/env"
 mkdir -p "$tmpdir/env/bin" "$tmpdir/bin" "$tmpdir/rbw" "$tmpdir/shim" "$tmpdir/sys"
 # A PATH without a real bw or rbw, so no test can read the vault.
-for tool in sh sed readlink tr cat uname dirname env mkdir id find grep base64 cp mv rm; do
+for tool in sh sed readlink tr cat uname dirname env mkdir id find grep base64 cp mv rm date; do
   ln -s "$(command -v "$tool")" "$tmpdir/sys/$tool"
 done
 env_dir=$tmpdir/env
@@ -347,5 +347,54 @@ PATH=$with_rbw opencode >/dev/null 2>&1
 status=$?
 set -e
 [ "$status" = 127 ] || fail "missing opencode binary exited $status, want 127"
+
+if [ "$(uname -s)" = Linux ] && command -v script >/dev/null 2>&1; then
+  mkdir -p "$tmpdir/killed/bin"
+  printf '#!/bin/sh\nstty raw\nkill -9 $$\n' >"$tmpdir/killed/bin/agent-run"
+  chmod +x "$tmpdir/killed/bin/agent-run"
+  # shellcheck disable=SC2016
+  printf '%s\n' '. "$1"' 'agent_run claude || echo "code=$?"' 'stty -a' >"$tmpdir/killed/session"
+  out=$(ENV_DIR="$tmpdir/killed" script -qec "sh '$tmpdir/killed/session' '$ENV_PACKAGE_DIR/functions/agents'" /dev/null </dev/null)
+  for want in 'code=137' 'claude was killed (signal 9)' "$(printf '\033[?1003l')" ' icanon'; do
+    case $out in
+      *"$want"*) ;;
+      *) fail "a killed client did not restore the terminal: $want missing" ;;
+    esac
+  done
+fi
+
+mkdir "$tmpdir/journal"
+cat >"$tmpdir/journal/journalctl" <<'EOF'
+#!/bin/sh
+case "$*" in
+  *' systemd-oomd '*)
+    printf '%s\n' 'Marked /agents.slice/agent-claude-my-app-1-2.scope for killing due to memory pressure for /agents.slice being 91.15% > 80.00% for > 30s with reclaim activity' ;;
+  -k*)
+    for unit in other agent-claude-my-app-1-2; do
+      printf '%s\n' '1.5 h kernel: memory: usage 16777216kB, limit 16777216kB, failcnt 1' \
+        "1.5 h kernel: oom-kill:constraint=CONSTRAINT_MEMCG,task_memcg=/agents.slice/$unit.scope,task=node,pid=42,uid=1" \
+        "1.5 h kernel: Memory cgroup out of memory: Killed process 42 (node) total-vm:1kB, anon-rss:9437184kB, file-rss:0kB, shmem-rss:0kB"
+    done ;;
+  *) printf '%s\n' 'agent-claude-my-app-1-2.scope: Consumed 1h CPU time over 2h wall clock time, 12.1G memory peak, 1M memory swap peak.' ;;
+esac
+EOF
+chmod +x "$tmpdir/journal/journalctl"
+report() { PATH="$tmpdir/journal:$PATH" "$ENV_PACKAGE_DIR/bin/agent-kill-report" "$@" 0; }
+out=$(report agent-claude-my-app-1-2 claude 0)
+case $out in
+  *node*node*) fail "the kill report names another session's process" ;;
+  *'node (my-app) used 9.0 GB, session limit 16.0 GB'*) ;;
+  *) fail "the kill report misses the killed process: $out" ;;
+esac
+out=$(report agent-claude-my-app-1-2 claude 137)
+case $out in
+  *'claude (my-app), the whole session'*'91% of the time'*'limit: 80% for 30s'*'peaked at 12.1G'*) ;;
+  *) fail "the kill report misses the systemd-oomd kill: $out" ;;
+esac
+case $(report other claude 137) in
+  *'killing claude itself, so something else'*node*) ;;
+  *) fail 'the kill report blames the memory limit for a client it did not kill' ;;
+esac
+[ -z "$(report quiet claude 0)" ] || fail 'the kill report speaks up without a kill'
 
 printf '%s\n' 'agent-run: profiles, gateway fallback, isolation, CA, binary lookup, sandbox wrap and argument checks passed'

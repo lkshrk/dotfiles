@@ -12,6 +12,7 @@ Library
 .local/share/peon-ping
 .local/bin/agent-do
 .config/env/bin/agent-do
+.config/env/bin/agent-kill-report
 .config/env/bin/agent-run
 .config/env/bin/agent-sandbox
 .config/env/bin/local-agents-token
