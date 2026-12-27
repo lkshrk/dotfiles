@@ -23,8 +23,8 @@ Item {
   property string finished: ""
 
   property string focusTarget: ""
-  // Omarchy sets no_screen_share on these, so their capture comes back blank.
-  readonly property var protectedClass: /^(Bitwarden|1[pP]assword|com\.onepassword\.OnePassword|.*nngceckbapebfimnlniiiahkandclblb.*)$/
+  // Omarchy sets no_screen_share on these, so a capture shows whatever lies below them.
+  readonly property var protectedClass: /^(bitwarden|1password|com\.onepassword\.OnePassword|.*nngceckbapebfimnlniiiahkandclblb.*)$/i
 
   property color background: Commons.Color.menu.background
   property color foreground: Commons.Color.menu.text
@@ -151,6 +151,7 @@ Item {
 
   function iconFor(toplevel) {
     var cls = appClass(toplevel)
+    if (cls.indexOf("nngceckbapebfimnlniiiahkandclblb") >= 0) return Quickshell.iconPath("bitwarden", "application-x-executable")
     var entry = cls ? entryFor(cls, toplevel.title || "") : null
     var icon = entry && entry.icon ? entry.icon : cls.toLowerCase()
     if (icon.charAt(0) === "/") return "file://" + icon
@@ -294,11 +295,45 @@ Item {
 
               Image {
                 anchors.centerIn: parent
-                visible: tile.protectedWindow || !preview.hasContent
+                visible: !tile.protectedWindow && !preview.hasContent
                 width: Style.space(64)
                 height: width
                 sourceSize: Qt.size(width, height)
                 source: tile.icon
+              }
+
+              Rectangle {
+                id: placeholder
+                anchors.centerIn: parent
+                visible: tile.protectedWindow
+                width: preview.width
+                height: preview.height
+                radius: root.cornerRadius
+                color: Qt.alpha(root.foreground, 0.05)
+                border.width: 1
+                border.color: Qt.alpha(root.foreground, 0.14)
+
+                Column {
+                  anchors.centerIn: parent
+                  spacing: Style.space(12)
+
+                  Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Style.space(64)
+                    height: width
+                    sourceSize: Qt.size(width * 2, height * 2)
+                    source: tile.icon
+                  }
+
+                  Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    textFormat: Text.PlainText
+                    text: placeholder.width < Style.space(150) ? "\u{F033E}" : "\u{F033E}  Preview hidden"
+                    color: Qt.alpha(root.foreground, 0.6)
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.body * 0.9
+                  }
+                }
               }
             }
 
