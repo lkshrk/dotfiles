@@ -14,7 +14,7 @@ import urllib.request
 
 import websockets
 
-HASS_SERVER = os.environ.get("HASS_SERVER", "https://hass.h-cloud.io").rstrip("/")
+HASS_SERVER = os.environ.get("HASS_SERVER", "").rstrip("/")
 ENTITY = os.environ.get("DOORBELL_ENTITY", "binary_sensor.haustur_offner_ring_action")
 ASSETS = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "ha-doorbell")
 SOUND = os.environ.get("DOORBELL_SOUND") or os.path.join(ASSETS, "dingdong.wav")
@@ -142,6 +142,9 @@ async def main() -> int:
             tasks.append(asyncio.create_task(alert()))
         await asyncio.gather(*tasks)
         return 0
+    if not HASS_SERVER:
+        log("HASS_SERVER is not set, see ~/.config/hass/server.env")
+        return 2
     token = os.environ.get("HASS_TOKEN")
     if not token:
         log("HASS_TOKEN is not set")

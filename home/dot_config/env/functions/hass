@@ -1,4 +1,6 @@
+# ~/.config/hass/server.env is not in this public repository: HASS_SERVER=https://<host>
 hass() (
-  export HASS_SERVER="${HASS_SERVER:-https://hass.h-cloud.io}"
+  [ -n "${HASS_SERVER:-}" ] || . "$HOME/.config/hass/server.env" || exit 1
+  export HASS_SERVER
   "${ENV_DIR:-$HOME/.config/env}/bin/vault-env" hass-cli -- hass-cli "$@"
 )
