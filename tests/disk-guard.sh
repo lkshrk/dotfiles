@@ -32,13 +32,17 @@ guard 40 PreToolUse b 'docker build .' | jq -e '.hookSpecificOutput | .additiona
 
 for command in 'docker build -t x .' 'docker compose up -d' 'cd app && pnpm install' 'cargo build --release' \
   'wget https://example.org/a' 'curl -fLo a.pbf https://example.org/a' 'curl -O https://example.org/a' \
-  'git clone https://example.org/a' 'nice -n 19 make all' 'uv sync' $'cd x\ngo test ./...'; do
+  'git clone https://example.org/a' 'nice -n 19 make all' 'uv sync' $'cd x\ngo test ./...' \
+  'git -C /x clone https://example.org/a' 'gh repo clone a/b' 'docker buildx bake' 'make -j8' 'cd x && make; ls' \
+  'curl https://example.org/a > a.pbf' './gradlew :app:build'; do
   guard 10 PreToolUse d "$command" | denied || fail "not refused: $command"
 done
 guard 10 PreToolUse d 'docker pull x' code | denied || fail 'a context-mode command was not refused'
 
 for command in 'rm -rf ~/.cache/agent/x' 'docker system prune' 'docker image rm x' 'df -h' 'git status' 'dev-clean --apply' \
-  'curl -s https://example.org' 'curl --proto =https -sSf https://example.org' 'pnpm store prune' 'go clean -cache' 'cat Makefile'; do
+  'curl -s https://example.org' 'curl --proto =https -sSf https://example.org' 'pnpm store prune' 'go clean -cache' 'cat Makefile' \
+  'curl -so /dev/null -w %{http_code} https://example.org' 'curl -s https://example.org >/dev/null 2>&1' \
+  'go run ./cmd/firewall' 'make clean'; do
   ! guard 10 PreToolUse e "$command" | denied || fail "refused: $command"
 done
 

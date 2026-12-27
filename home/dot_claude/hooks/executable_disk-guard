@@ -24,9 +24,10 @@ if [ "$event" = SessionStart ]; then
 fi
 [ "$event" = PreToolUse ] || exit 0
 
-heavy='(^|[^[:alnum:]_./-])(docker( +(buildx|compose|image))? +(build|pull|up|run|load)|(cargo|go|gradle|\./gradlew|mvn|cmake|ninja|make|just) +[^|;&]*(build|test|install|assemble|package|all)|(pnpm|npm|yarn|bun) +(i|install|ci|add|build|run +build)|uv +(sync|pip +install)|pip3? +install|git +clone|wget|aria2c|curl +([^|;&]* +)?(-[a-zA-Z]*[oO]|--output|--remote-name)|osmium +(extract|merge|cat)|(playwright|mise) +install)([^[:alnum:]_-]|$)'
+heavy='(^|[^[:alnum:]_./-])(docker( +(buildx|compose|image))? +(build|bake|pull|up|run|load)|(cargo|go|gradle|\./gradlew|mvn|cmake|ninja|make|just) +([^|;&]*[ :])?(build|test|install|assemble|package|all)|make( +-[^ ]+)* *($|[|;&])|(pnpm|npm|yarn|bun) +(i|install|ci|add|build|run +build)|uv +(sync|pip +install)|pip3? +install|git( +-C +[^ ]+)? +clone|gh +repo +clone|wget|aria2c|curl +([^|;&]* +)?(-[a-zA-Z]*[oO]|--output|--remote-name)|curl +[^|;&]*[^0-9&|;]> *[^&]|osmium +(extract|merge|cat)|(playwright|mise) +install)([^[:alnum:]_-]|$)'
 if [ "$free_gb" -lt "$block_gb" ]; then
   command=$(jq -r '.tool_input | .command // .code // ([.. | strings] | join("\n"))' <<<"$input")
+  command=$(sed -E 's#(-[a-zA-Z]*o|--output)[ =]*/dev/null##g; s#[0-9&]?> */dev/null##g' <<<"$command")
   if grep -Eq -- "$heavy" <<<"$command"; then
     jq -n --arg reason "Refused: only $free_gb GB free on the home drive, and this command may write a lot. $advice Then run it again. Do not work around this check; if you cannot free enough, tell the user." \
       '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
