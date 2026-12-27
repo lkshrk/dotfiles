@@ -62,7 +62,7 @@
   },
   "remove": {
     "keys": ["includeCoAuthoredBy", "skipAutoPermissionPrompt", "feedbackDrafts"],
-    "allow": ["Bash(git:*)", "Bash(rtk git:*)"]
+    "allow": ["Bash(git:*)", "Bash(rtk git:*)", "mcp__plugin_context-mode_context-mode__*"]
   },
   "permissions": {
     "allow": [
@@ -78,7 +78,10 @@
       "Bash(rtk git commit:*)",
       "Bash(git fetch:*)",
       "Bash(rtk git fetch:*)",
-      "mcp__plugin_context-mode_context-mode__*",
+      "mcp__plugin_context-mode_context-mode__ctx_search",
+      "mcp__plugin_context-mode_context-mode__ctx_stats",
+      "mcp__plugin_context-mode_context-mode__ctx_doctor",
+      "mcp__plugin_context-mode_context-mode__ctx_resume",
       "mcp__litellm-tools__linear-*",
       "mcp__litellm-tools__home_assistant-*",
       "Bash({{ .chezmoi.homeDir }}/knowledge/scripts/sync.sh)",
@@ -98,6 +101,10 @@
       "Edit(~/.config/gh/**)",
       "Read(~/.kube/**)",
       "Edit(~/.kube/**)",
+      "Read(~/.talos/**)",
+      "Edit(~/.talos/**)",
+      "Read(//run/user/*/h-cloud/**)",
+      "Edit(//run/user/*/h-cloud/**)",
       "Read(~/.local/state/agent-vault/**)",
       "Edit(~/.local/state/agent-vault/**)",
       "Read(//run/user/*/vault/**)",

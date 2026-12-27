@@ -33,7 +33,7 @@ cat > "$tmp/live.json" <<'JSON'
   "env": {"STALE": "1"},
   "attribution": {"commit": "x", "pr": "y"},
   "autoMode": {"allow": ["mine"]},
-  "permissions": {"allow": ["Bash(clicked:*)", "Bash(git:*)", "Bash(git status:*)"], "deny": ["Bash(nope)"]},
+  "permissions": {"allow": ["Bash(clicked:*)", "Bash(git:*)", "Bash(git status:*)", "mcp__plugin_context-mode_context-mode__*"], "deny": ["Bash(nope)"]},
   "hooks": {
     "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "other-tool", "_apm_source": "pkg"}]}],
     "Stop": [{"hooks": [{"type": "command", "command": "bell"}]}]
@@ -56,9 +56,10 @@ q '.autoMode.allow[0] == "$defaults" and (.autoMode.soft_deny | length) > 1' 'au
 q '.permissions.allow | index("Bash(clicked:*)")' 'an always-allow click was dropped'
 q '[.permissions.allow[] | select(. == "Bash(git status:*)")] | length == 1' 'an allow rule was duplicated'
 q '.permissions.allow | index("Bash(git:*)") | not' 'the blanket git rule was kept'
+q '[.permissions.allow[] | select(test("context-mode__(\\*|ctx_(execute|batch))"))] == []' 'context-mode may run commands without review'
 q '.permissions.ask | index("mcp__litellm-tools__kube_debug-*")' 'the kube_debug prompt rule is missing'
 q '.permissions.deny | index("Bash(nope)")' 'a deny rule was dropped'
-q '.permissions.deny | index("Read(~/.ssh/**)") and index("Edit(//run/user/*/vault/**)")' 'a tracked deny rule is missing'
+q '.permissions.deny | index("Read(~/.ssh/**)") and index("Edit(//run/user/*/vault/**)") and index("Read(//run/user/*/h-cloud/**)")' 'a tracked deny rule is missing'
 q '.hooks.PreToolUse[0].hooks[0]._apm_source == "pkg"' "another writer's hook was dropped"
 q '[.hooks.PreToolUse[].hooks[].command] | index("rtk hook claude")' 'the rtk hook is missing'
 q '[.hooks.SessionStart[].hooks[].command] | index("~/.claude/hooks/knowledge-sync")' 'the knowledge-sync hook is missing'
