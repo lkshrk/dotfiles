@@ -58,7 +58,8 @@
     },
     "env": {
       "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-      "CLAUDE_CODE_SYNTAX_HIGHLIGHT": "false"
+      "CLAUDE_CODE_SYNTAX_HIGHLIGHT": "false",
+      "MCP_TIMEOUT": "90000"
     }
   },
   "permissions": {
