@@ -133,7 +133,7 @@ Item {
 
   function focusSelected() {
     var window = "address:0x" + focusTarget
-    Hyprland.dispatch("hl.dsp.focus({ window = \"" + window + "\" })")
+    Hyprland.dispatch("switch_window and switch_window(\"" + window + "\") or hl.dsp.focus({ window = \"" + window + "\" })")
     // Focus alone leaves a floating window behind any it overlaps.
     Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = \"top\", window = \"" + window + "\" })")
   }

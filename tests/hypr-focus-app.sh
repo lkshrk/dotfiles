@@ -29,7 +29,7 @@ expect() {
   : > "$HYPR_TEST_ACTIONS"
 }
 focused() {
-  printf 'dispatch hl.dsp.focus({ window = "address:%s" })\ndispatch hl.dsp.window.alter_zorder({ mode = "top", window = "address:%s" })' "$1" "$1"
+  printf "eval hl.dispatch(switch_window and switch_window('address:%s') or hl.dsp.focus({ window = 'address:%s' })) hl.dispatch(hl.dsp.window.alter_zorder({ mode = 'top', window = 'address:%s' }))" "$1" "$1" "$1"
 }
 
 # focus-app: nothing open launches, unless --no-launch.
@@ -79,5 +79,9 @@ HYPR_TEST_ACTIVE=0x2 editor --reverse
 expect "$(focused 0x1)"
 HYPR_TEST_ACTIVE=0x1 editor
 expect "$(focused 0x2)"
+
+# A window hidden on a special workspace is put back before it gets focus, in the same call.
+HYPR_TEST_CLIENTS='[{"address":"0x9","class":"signal","title":"Signal","mapped":true,"stableId":"1","focusHistoryID":1,"workspace":{"name":"special:minimized"}}]' "$scripts/focus-app" '^signal$'
+expect "eval unhide_window('0x9') $(focused 0x9 | sed 's/^eval //')"
 
 echo "focus tests passed"

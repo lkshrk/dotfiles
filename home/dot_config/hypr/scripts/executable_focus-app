@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The mise shim in front of jq adds a noticeable delay to every key press.
+jq=/usr/bin/jq
+[ -x "$jq" ] || jq=jq
+
 usage() {
   echo "usage: $0 [--title RE] [--exclude-title RE] [--order history|stable] [--reverse] [--no-launch] CLASS_RE [LAUNCH_CMD...]" >&2
   exit 1
@@ -27,14 +31,14 @@ case "$ORDER" in history|stable) ;; *) usage ;; esac
 CLASS_RE="$1"
 shift
 
-ACTIVE="$(hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty')" || ACTIVE=""
+ACTIVE="$(hyprctl activewindow -j 2>/dev/null | "$jq" -r '.address // empty')" || ACTIVE=""
 
 # Like macOS Cmd + `: entering the app picks its most recent window; once inside, a fixed order visits every window instead of bouncing between the last two.
 NEXT="$(
   hyprctl clients -j \
-    | jq -r --arg re "$CLASS_RE" --arg title "$TITLE" --arg exclude "$EXCLUDE_TITLE" \
+    | "$jq" -r --arg re "$CLASS_RE" --arg title "$TITLE" --arg exclude "$EXCLUDE_TITLE" \
         --arg order "$ORDER" --argjson reverse "$REVERSE" --arg active "$ACTIVE" '
-        map(select(
+        . as $all | map(select(
           .mapped
           and ((.class | test($re; "i")) or ($title != "" and (.title | test($title))))
           and ($exclude == "" or (.title | test($exclude) | not))
@@ -50,6 +54,8 @@ NEXT="$(
               elif $reverse then .[($i - 1 + length) % length].address
               else .[($i + 1) % length].address end
           end
+        | . as $next
+        | "\($next) \($all | any(.address == $next and ((.workspace.name // "") | startswith("special:"))))"
       '
 )"
 
@@ -58,10 +64,10 @@ if [ -z "$NEXT" ]; then
   exit 0
 fi
 
+read -r NEXT HIDDEN <<<"$NEXT"
+window="address:$NEXT"
 # A hidden window goes back to its app's workspace first; focusing it in place would open the scratchpad on whichever screen is active.
-if hyprctl clients -j | jq -e --arg a "$NEXT" 'any(.[]; .address == $a and ((.workspace.name // "") | startswith("special:")))' >/dev/null; then
-  hyprctl eval "unhide_window('$NEXT')" >/dev/null
-fi
-hyprctl dispatch "hl.dsp.focus({ window = \"address:$NEXT\" })" >/dev/null
-# Focus alone leaves a floating window behind any it overlaps.
-hyprctl dispatch "hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:$NEXT\" })" >/dev/null
+unhide=""
+[ "$HIDDEN" != true ] || unhide="unhide_window('$NEXT') "
+# One call, since each hyprctl start is felt; focus alone leaves a floating window behind any it overlaps.
+hyprctl eval "${unhide}hl.dispatch(switch_window and switch_window('$window') or hl.dsp.focus({ window = '$window' })) hl.dispatch(hl.dsp.window.alter_zorder({ mode = 'top', window = '$window' }))" >/dev/null

@@ -1,6 +1,7 @@
 local C = require("hypr.screens.config")
 local P = require("hypr.screens.wow_protection")
 local U = require("hypr.screens.util")
+local F = require("hypr.screens.pointer")
 -- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
 local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
 require("hypr.screens.fullscreen")
@@ -11,6 +12,7 @@ if type(M.arrow) ~= "function" or type(W.place_all) ~= "function" then
   M = { arrow = noop, column = noop, send = noop, send_to = noop, menu = function() hl.exec_cmd("omarchy-menu toggle") end }
   W = { place_all = function() end }
 end
+local go = F.workspace or function(name) return hl.dsp.focus({ workspace = name }) end
 
 -- keyd turns Caps Lock into this chord.
 local HYPER = "SUPER + CTRL + ALT"
@@ -233,23 +235,15 @@ bind("Windows", HYPER .. " + mouse:273", "Resize window", windowed_mouse(hl.dsp.
 for workspace = 1, 10 do
   if workspace ~= 7 and workspace ~= 9 then
     local key = "code:" .. tostring(workspace + 9)
-    hyper(nil, key, "Switch to workspace " .. workspace, hl.dsp.focus({ workspace = tostring(workspace) }))
+    hyper(nil, key, "Switch to workspace " .. workspace, go(tostring(workspace)))
     hyper(nil, "SHIFT + " .. key, "Send window to workspace " .. workspace, M.send_to(tostring(workspace)))
   end
 end
 note("Workspaces", HYPER .. " + 1…6, 8, 0", "Go to workspace 1–6, 8, 10")
 note("Workspaces", HYPER .. " + SHIFT + 1…6, 8, 0", "Send window to workspace 1–6, 8, 10")
-hyper("Workspaces", "G", "Go to the gaming workspace (9)", function()
-  hl.dispatch(hl.dsp.focus({ workspace = C.gaming_workspace }))
-  local window = hl.get_active_window()
-  if not window or not window.at or not window.size then return end
-  hl.dispatch(hl.dsp.cursor.move({
-    x = window.at.x + math.floor(window.size.x / 2),
-    y = window.at.y + math.floor(window.size.y / 2),
-  }))
-end)
+hyper("Workspaces", "G", "Go to the gaming workspace (9)", go(C.gaming_workspace))
 hyper("Workspaces", "SHIFT + G", "Send window to the gaming workspace", M.send_to(C.gaming_workspace))
-hyper("Workspaces", "U", "Go to the sound workspace (7)", hl.dsp.focus({ workspace = C.homes.opendeck }))
+hyper("Workspaces", "U", "Go to the sound workspace (7)", go(C.homes.opendeck))
 hyper("Workspaces", "SHIFT + U", "Send window to the sound workspace", M.send_to(C.homes.opendeck))
 
 note("Screens", HYPER .. " + SHIFT + ARROWS", "Send window to the screen in that direction")

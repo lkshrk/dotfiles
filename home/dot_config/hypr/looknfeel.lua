@@ -8,7 +8,8 @@ hl.config({
   },
   decoration = { dim_special = 0.2 },
   -- Hyprland warps before a new window has a position, so a window opening onto another workspace threw the cursor to the side screen's corner.
-  cursor = { no_warps = true, warp_on_change_workspace = 0 },
+  -- Only real mouse movement brings a hidden cursor back, so a focus shortcut would leave it invisible on the new screen.
+  cursor = { no_warps = true, warp_on_change_workspace = 0, hide_on_key_press = false },
   render = { cm_auto_hdr = 1 },
 })
 
