@@ -1,6 +1,6 @@
 {
   "name": "peon-hooks",
-  "description": "Sound and desktop notification when Claude needs input or a session starts (peon-ping)",
+  "description": "Sound and desktop notification when Claude needs input, finishes or starts a session (peon-ping)",
   "version": "1.0.0",
   "license": "MIT"
 }

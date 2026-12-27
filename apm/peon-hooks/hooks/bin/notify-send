@@ -1,0 +1,6 @@
+#!/bin/sh
+# The notification plugin shows the sender "Claude" over fullscreen games.
+case ${PEON_NOTIFY_TYPE:-} in
+  permission | question) set -- --app-name=Claude "$@" ;;
+esac
+exec /usr/bin/notify-send "$@"
