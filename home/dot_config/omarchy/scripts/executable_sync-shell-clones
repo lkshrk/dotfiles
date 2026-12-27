@@ -3,7 +3,8 @@
 set -u
 
 plugins="$HOME/.config/omarchy/plugins"
-upstream_root=/usr/share/omarchy/shell/plugins
+published="$HOME/Dev/omarchy-plugins/plugins"
+upstream_root=${UPSTREAM_ROOT:-/usr/share/omarchy/shell/plugins}
 
 # clone id, upstream plugin dir relative to upstream_root, scope: whole (mirrors the dir) or files (only those in upstream.sha256)
 clones=(
@@ -18,11 +19,19 @@ alert() {
 }
 
 synced=()
+unpublished=()
 conflicts=()
 
 for entry in "${clones[@]}"; do
   read -r clone updir scope <<<"$entry"
   dir="$plugins/$clone"
+  # A linked clone lives in a checkout chezmoi pulls, which local edits would block.
+  linked=0
+  if [[ -L $dir ]]; then
+    linked=1
+    dir="$published/${clone#lkshrk.}"
+    [[ -d $dir ]] || { conflicts+=("$clone (no checkout at $dir)"); continue; }
+  fi
   upstream="$upstream_root/$updir"
   baseline="$dir/upstream.sha256"
   [[ -f $baseline && -f $dir/local.patch ]] || continue
@@ -52,7 +61,7 @@ for entry in "${clones[@]}"; do
     done
     (cd "$work" && diff -ru old new | sed -e 's|^--- old/\([^[:space:]]*\).*|--- a/\1|' -e 's|^+++ new/\([^[:space:]]*\).*|+++ b/\1|' -e '/^diff -ru /d') >"$(readlink -f "$dir/local.patch")"
     (cd "$upstream" && sha256sum "${files[@]}") >"$(readlink -f "$baseline")"
-    synced+=("$clone")
+    if ((linked)); then unpublished+=("$clone"); else synced+=("$clone"); fi
   else
     conflicts+=("$clone")
   fi
@@ -63,6 +72,9 @@ done
 if ((${#synced[@]})); then
   omarchy-restart-shell >/dev/null 2>&1
   alert 1 "rgb(88c0d0)" "Shell clones updated" "Re-applied local changes onto Omarchy's new version: ${synced[*]}. Review and commit in ~/Dev/dotfiles."
+fi
+if ((${#unpublished[@]})); then
+  alert 1 "rgb(88c0d0)" "Published plugins updated" "Omarchy's new version is merged into ~/Dev/omarchy-plugins: ${unpublished[*]}. Test and push it there; until then the previous version runs."
 fi
 if ((${#conflicts[@]})); then
   alert 0 "rgb(ff5555)" "Shell clones need a manual re-sync" "Omarchy changed what these patch: ${conflicts[*]}. They still run the previous version."

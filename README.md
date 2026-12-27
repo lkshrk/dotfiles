@@ -57,8 +57,8 @@ the same role groups as `topaz` except `macos`, plus `omarchy`
 (keyd, Hyprland and Omarchy shell config) and `audio`; see `home/.chezmoidata/hosts.yaml`.
 The shell plugins `~/Dev/omarchy-stats` and `~/Dev/omarchy-quotatank` are
 cloned if missing by `run_after_62-omarchy-user` (working copies, never pulled);
-`lkshrk.vram-watch` is linked from [omarchy-plugins](https://github.com/lkshrk/omarchy-plugins),
-a chezmoi external;
+`lkshrk.confirm`, `lkshrk.focus`, `lkshrk.lock` and `lkshrk.vram-watch` are linked from
+[omarchy-plugins](https://github.com/lkshrk/omarchy-plugins), a chezmoi external;
 the Stream Deck images are `create_` files, written once and then left to OpenDeck.
 
 Omarchy owns most of `~/.config/hypr` and `~/.config/omarchy` and rewrites them
@@ -280,7 +280,6 @@ packages/                 # Brewfiles and pacman/AUR lists per role group
 
 [MIT](LICENSE). Not covered:
 
-- `home/dot_config/omarchy/plugins/lkshrk.lock`, `lkshrk.notifications` and
-  `lkshrk.tray` are modified copies of [Omarchy](https://github.com/omacom/omarchy)
+- `home/dot_config/omarchy/plugins/lkshrk.notifications` and `lkshrk.tray` are modified copies of [Omarchy](https://github.com/omacom/omarchy)
   plugins: MIT, Copyright (c) David Heinemeier Hansson.
 - Product icons and logos belong to their owners.
