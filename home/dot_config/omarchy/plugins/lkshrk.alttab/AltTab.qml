@@ -201,9 +201,14 @@ Item {
     function cancel(id: string): void { root.cancel(id) }
   }
 
+  MainScreen { id: main }
+  Binding { target: panel; property: "screen"; value: main.screen; when: main.screen !== null }
+
   OverlayWindow {
     id: panel
     shown: root.opened
+    // OverlayWindow otherwise waits 250 ms for the focused monitor to match its own.
+    onShownChanged: if (shown && main.screen) focusConfirmed = true
     // Hyprland's alttab submap handles every key; holding the keyboard would hand focus back to the window below on close.
     shownKeyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "lkshrk-alttab"
