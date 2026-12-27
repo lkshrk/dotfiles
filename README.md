@@ -67,6 +67,10 @@ on refresh. chezmoi writes only the files the repo tracks (`bindings.lua`,
 Omarchy update, the `check-dots-links` hook reports managed files that changed;
 `chezmoi diff` shows them and `chezmoi re-add` takes a change into the repo.
 
+`hass` and `ha-doorbell.service` read `HASS_SERVER=https://<host>` from
+`~/.config/hass/server.env`. Write it by hand: this repository is public. Without
+it the doorbell service doesn't start.
+
 ### Audio
 
 The `audio` group (one block in `home/.chezmoiignore`) holds the PipeWire and

@@ -2,9 +2,10 @@
 Description=Doorbell chime and notification from Home Assistant
 After=graphical-session.target
 PartOf=graphical-session.target
+ConditionPathExists=%h/.config/hass/server.env
 
 [Service]
-EnvironmentFile=-%h/.config/hass/server.env
+EnvironmentFile=%h/.config/hass/server.env
 # Waits silently for the vault to unlock so vault-env never has to prompt.
 ExecStartPre=/usr/bin/bash -c 'until %h/.config/env/bin/vault-unlock --check; do sleep 30; done'
 ExecStart=%h/.config/env/bin/vault-env hass-cli -- %h/.local/bin/ha-doorbell
