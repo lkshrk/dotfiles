@@ -14,7 +14,7 @@
        width: root.fieldWidth
        height: root.fieldHeight
        anchors.centerIn: parent
-+      opacity: root.primary || passwordInput.text.length > 0 || root.authenticatingPassword || root.failureMessage.length > 0 ? 1 : 0
++      opacity: root.primary ? 1 : 0
        color: Commons.Color.lock.background
        borderSpec: root.inputBorderSpec
        radius: Style.cornerRadius
