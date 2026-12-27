@@ -1,11 +1,11 @@
 local C = require("hypr.screens.config")
 local P = require("hypr.screens.wow_protection")
 local U = require("hypr.screens.util")
-local F = require("hypr.screens.pointer")
+local found, F = pcall(require, os.getenv("HOME") .. "/.config/omarchy/plugins/lkshrk.focus/focus")
+if not found then F = {} end
+if F.setup then F.setup() end
 -- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
 local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
-require("hypr.screens.fullscreen")
-require("hypr.screens.raise")
 require("hypr.screens.frames")
 require("hypr.screens.wake")
 if type(M.arrow) ~= "function" or type(W.place_all) ~= "function" then
@@ -262,7 +262,7 @@ bind("System", "SUPER + CTRL + Q", "Lock and turn off screens (Fn + L)", "omarch
 bind("System", "XF86Calculator", "Calculator", "omacalc")
 
 -- Omarchy's defaults sit on plain Super, which keyd leaves no key for (hyprland.lua turns them off);
--- these are loaded from its files onto keys that exist: { section, new keys or same, better description, its description }.
+-- these are loaded from its files onto keys that exist: { section, new keys or same, better description, its description, own action }.
 local from_omarchy = {
   ["SUPER + code:20"] = { "Windows", HYPER .. " + code:20", "Make window narrower", "Expand window left" },
   ["SUPER + code:21"] = { "Windows", HYPER .. " + code:21", "Make window wider", "Shrink window left" },
@@ -270,8 +270,8 @@ local from_omarchy = {
   ["SUPER + SHIFT + code:21"] = { "Windows", HYPER .. " + SHIFT + code:21", "Make window taller", "Expand window down" },
   ["SUPER + S"] = { "Windows", HYPER .. " + SHIFT + H", "Show or hide hidden windows (scratchpad)", "Toggle scratchpad" },
   ["SUPER + CTRL + TAB"] = { "Workspaces", HYPER .. " + TAB", "Back to the previous workspace", "Former workspace" },
-  ["CTRL + ALT + TAB"] = { "Screens", nil, "Focus next screen", "Focus on next monitor" },
-  ["CTRL + ALT + SHIFT + TAB"] = { "Screens", nil, "Focus previous screen", "Focus on previous monitor" },
+  ["CTRL + ALT + TAB"] = { "Screens", nil, "Focus next screen", "Focus on next monitor", F.monitor and F.monitor("+1") },
+  ["CTRL + ALT + SHIFT + TAB"] = { "Screens", nil, "Focus previous screen", "Focus on previous monitor", F.monitor and F.monitor("-1") },
   ["PRINT"] = { "Capture", nil, "Screenshot (pick region, window or screen)", "Screenshot" },
   ["ALT + PRINT"] = { "Capture", nil, "Start or stop screen recording", "Screenrecording" },
   -- keyd sends Cmd + Shift + 5 here, the macOS capture menu key.
@@ -295,7 +295,7 @@ o.bind = function(keys, description, dispatcher, opts)
   local import = from_omarchy[keys]
   if import and import[4] == description then
     imported[keys] = true
-    bind(import[1], import[2] or keys, import[3], dispatcher, opts)
+    bind(import[1], import[2] or keys, import[3], import[5] or dispatcher, opts)
   end
 end
 -- utilities also adds the region picker's own keys while a selection is on screen.

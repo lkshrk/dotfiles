@@ -36,3 +36,6 @@
 .local/bin/vram-watch
 .config/systemd/user/vram-watch.service
 .config/systemd/user/graphical-session.target.wants/vram-watch.service
+.config/hypr/screens/pointer.lua
+.config/hypr/screens/raise.lua
+.config/hypr/screens/fullscreen.lua

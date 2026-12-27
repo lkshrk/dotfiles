@@ -47,10 +47,6 @@ pre-push:
       run: bash tests/hypr-focus-app.sh
     hypr-screens-decide:
       run: lua tests/hypr-screens-decide.lua
-    hypr-screens-pointer:
-      run: lua tests/hypr-screens-pointer.lua
-    hypr-screens-raise:
-      run: lua tests/hypr-screens-raise.lua
     hypr-screens-snap:
       run: lua tests/hypr-screens-snap.lua
     hypr-screens-wake:
