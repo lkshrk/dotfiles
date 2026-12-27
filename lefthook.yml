@@ -43,8 +43,6 @@ pre-push:
       run: sh tests/gitleaks-pre-push.sh
     hammerspoon-hotkeys:
       run: lua tests/hammerspoon-hotkeys.lua
-    hypr-focus-app:
-      run: bash tests/hypr-focus-app.sh
     hypr-screens-decide:
       run: lua tests/hypr-screens-decide.lua
     hypr-screens-move:

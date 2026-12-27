@@ -20,6 +20,7 @@ local go = F.workspace or function(name) return hl.dsp.focus({ workspace = name 
 -- keyd turns Caps Lock into this chord.
 local HYPER = "SUPER + CTRL + ALT"
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts"
+local apps = os.getenv("HOME") .. "/.config/omarchy/plugins/lkshrk.apps"
 
 -- Every listed binding is recorded here, so scripts/keybindings shows exactly this file, in this section order.
 local SECTIONS = { "Apps", "Windows", "Workspaces", "Screens", "Capture", "Notifications", "System" }
@@ -106,7 +107,7 @@ local function app(key, name, class, command)
 end
 
 local function focus(args)
-  return scripts .. "/focus-app " .. args
+  return apps .. "/focus-app " .. args
 end
 
 app("T", "Terminal", "foot", focus("--exclude-title '\\.nvim\\.' '^(foot|footclient|Alacritty|com\\.mitchellh\\.ghostty)$' xdg-terminal-exec"))
@@ -168,7 +169,7 @@ note("Apps", HYPER .. " + app key, again", "Next window of the same app")
 note("Apps", HYPER .. " + SHIFT + app key", "Send window to that app's workspace")
 
 hyper("Windows", "W", "Close window", hl.dsp.window.close())
-bind("Windows", "SUPER + Q", "Quit app (all its windows)", scripts .. "/quit-app")
+bind("Windows", "SUPER + Q", "Quit app (all its windows)", apps .. "/quit-app")
 local function protected_dispatch(dispatcher)
   return P.guard(function() hl.dispatch(dispatcher) end)
 end

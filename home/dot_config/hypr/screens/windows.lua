@@ -223,7 +223,7 @@ local function home_of(w)
   return C.homes[name] or (not w.floating and "1" or nil)
 end
 
--- Called by scripts/focus-app through hyprctl eval when an app key picks a hidden window, like a Dock click on macOS.
+-- Called by the Apps plugin's focus-app through hyprctl eval when an app key picks a hidden window, like a Dock click on macOS.
 function unhide_window(address)
   local w = hl.get_window("address:" .. address)
   if not w or not w.mapped then return end

@@ -49,6 +49,6 @@ EOF
 gpu_flags=(--disable-gpu)
 [[ $host != *figma.com ]] || gpu_flags=()
 
-exec "$HOME/.config/hypr/scripts/focus-app" "^${class//./\\.}\$" helium-browser \
+exec "$HOME/.config/omarchy/plugins/lkshrk.apps/focus-app" "^${class//./\\.}\$" helium-browser \
   --user-data-dir="$profile" --class="webapp-$app_id" --no-first-run --no-default-browser-check "${gpu_flags[@]}" \
   --load-extension="$HOME/.config/omarchy/webapp-links" --app="$url"

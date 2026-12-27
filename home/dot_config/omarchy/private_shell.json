@@ -205,6 +205,15 @@
     "lock": 5400,
     "screensaver": 3600
   },
+  "importantNotifications": {
+    "overDoNotDisturb": [
+      "Claude"
+    ],
+    "overFullscreen": [
+      "Claude",
+      "Signal"
+    ]
+  },
   "mainScreen": "Odyssey G80SH",
   "plugins": [
     {

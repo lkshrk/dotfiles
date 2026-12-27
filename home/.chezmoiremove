@@ -43,3 +43,10 @@
 .config/hypr/screens/snap.lua
 .config/hypr/screens/frames.lua
 .config/omarchy/shared/MainScreen.qml
+.config/hypr/scripts/focus-app
+.config/hypr/scripts/quit-app
+.config/hypr/scripts/quit-all
+.config/hypr/scripts/power
+.config/hypr/scripts/session
+.config/hypr/scripts/portal-ok
+.config/omarchy/shared/FocusedScreen.qml
