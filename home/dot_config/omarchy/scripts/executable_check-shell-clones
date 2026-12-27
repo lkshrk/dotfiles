@@ -64,6 +64,10 @@ if enabled lkshrk.polkit && load_failed lkshrk.polkit; then
   fall_back lkshrk.polkit omarchy.polkit "Password prompt"
 fi
 
+if enabled lkshrk.notifications && load_failed lkshrk.notifications; then
+  fall_back lkshrk.notifications omarchy.notifications "Notifications"
+fi
+
 if enabled lkshrk.tray && load_failed lkshrk.tray; then
   fall_back lkshrk.tray omarchy.tray "System tray"
 fi

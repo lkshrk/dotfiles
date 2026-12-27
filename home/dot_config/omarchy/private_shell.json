@@ -201,12 +201,14 @@
   "cloneSourceRestores": [
     "lkshrk.lock",
     "lkshrk.polkit",
-    "skal.menu"
+    "skal.menu",
+    "lkshrk.notifications"
   ],
   "disabledPlugins": [
     "omarchy.lock",
     "omarchy.polkit",
-    "omarchy.menu"
+    "omarchy.menu",
+    "omarchy.notifications"
   ],
   "dock": {
     "pinned": [
@@ -241,6 +243,9 @@
     },
     {
       "id": "skal.menu"
+    },
+    {
+      "id": "lkshrk.notifications"
     }
   ],
   "version": 1

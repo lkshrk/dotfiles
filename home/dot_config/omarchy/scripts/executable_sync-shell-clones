@@ -8,6 +8,7 @@ upstream_root=/usr/share/omarchy/shell/plugins
 # clone id, upstream plugin dir relative to upstream_root, scope: whole (mirrors the dir) or files (only those in upstream.sha256)
 clones=(
   "lkshrk.lock lock whole"
+  "lkshrk.notifications notifications whole"
   "lkshrk.tray bar/widgets files"
 )
 
