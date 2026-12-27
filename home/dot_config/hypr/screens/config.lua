@@ -71,7 +71,7 @@ C.frameless = { ["steam_app_battlenet|Battle.net"] = true, ["battle.net.exe|Batt
 C.helium_main_title = "Main"
 C.helium_main_workspace = "3"
 
--- Passphrase prompts (SSH keys, keyrings) are app-independent, so they always ask on the main monitor.
+-- Passphrase prompts (SSH keys, keyrings) are app-independent, so they ask centered on the screen in use.
 C.password_prompt_rule = "^(gcr-prompter|(org\\.gnupg\\.)?[Pp]inentry.*)$"
 function C.password_prompt(class)
   class = class or ""

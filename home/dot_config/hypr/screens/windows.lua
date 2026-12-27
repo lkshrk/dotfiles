@@ -145,21 +145,11 @@ local function helium_source(w)
   return best
 end
 
--- Popups and prompts always ask on the main screen's current workspace, whichever screen opened them.
-local function to_main(w)
-  local main = hl.get_monitor(C.main)
-  local target = main and main.active_workspace
-  if target and (not w.workspace or w.workspace.name ~= target.name) then
-    hl.dispatch(hl.dsp.window.move({ workspace = target.name, window = w }))
-  end
-  hl.dispatch(hl.dsp.window.center({ window = w }))
-end
-
--- Workspace 1 collects tiled apps without a home; floating ones are popups and go to the main screen.
+-- Workspace 1 collects tiled apps without a home; floating ones are popups and stay on the screen they opened on.
 local function collect(w)
   if (w.fullscreen or 0) ~= 0 or not w.workspace or w.workspace.special then return end
   if w.floating or U.has_tag(w, "dialog") then
-    to_main(w)
+    hl.dispatch(hl.dsp.window.center({ window = w }))
     focus_soon(w)
     return
   end
@@ -180,7 +170,7 @@ end
 
 hl.on("window.open", function(w)
   if C.password_prompt(w.class) then
-    to_main(w)
+    hl.dispatch(hl.dsp.window.center({ window = w }))
     return
   end
   if w.class == "helium" then
@@ -200,7 +190,7 @@ hl.on("window.open", function(w)
     -- The columns layout tiles everything, so Hyprland never floats a popup there on its own.
     if w.workspace and w.workspace.name == C.top_workspace then
       hl.dispatch(hl.dsp.window.float({ action = "enable", window = w }))
-      to_main(w)
+      hl.dispatch(hl.dsp.window.center({ window = w }))
       focus_soon(w)
     else
       collect_soon(w)

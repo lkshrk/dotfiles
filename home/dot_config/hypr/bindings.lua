@@ -1,5 +1,6 @@
 local C = require("hypr.screens.config")
 local P = require("hypr.screens.wow_protection")
+local U = require("hypr.screens.util")
 -- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
 local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
 require("hypr.screens.fullscreen")
@@ -148,6 +149,10 @@ hyper("Apps", "SLASH", "Bitwarden (again to hide)", function()
     if bw.pinned then hl.dispatch(hl.dsp.window.pin({ window = bw })) end
     hl.dispatch(hl.dsp.window.move({ workspace = ws.name, window = bw, follow = false }))
     bw = hl.get_window("address:" .. bw.address) or bw
+    -- Same size as the window rule in rules.lua.
+    local width = math.floor(math.min(1436, U.bounds(hl.get_active_monitor()).w * 0.85))
+    hl.dispatch(hl.dsp.window.resize({ x = width, y = 840, window = bw }))
+    hl.dispatch(hl.dsp.window.center({ window = bw }))
   end
   if not bw.pinned then hl.dispatch(hl.dsp.window.pin({ window = bw })) end
   hl.dispatch(hl.dsp.focus({ window = bw }))

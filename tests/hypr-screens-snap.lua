@@ -154,8 +154,8 @@ assert(active.fullscreen == 0 and #joins == before + 1 and joins[#joins].side ==
 require("hypr.screens.windows")
 local popup = window(monitors[3], "10"); popup.class, popup.address = "popup", "0x1"
 calls = {}; handlers["window.open"](popup)
-assert(popup.floating and popup.workspace.name == "3", "top-screen popup floats onto main's active workspace")
-assert(calls[#calls].kind == "center" and calls[#calls].args.window == popup, "popup is centered on main")
+assert(popup.floating and popup.workspace.name == "10", "top-screen popup floats on the top screen")
+assert(calls[#calls].kind == "center" and calls[#calls].args.window == popup, "popup is centered on its screen")
 local app = window(monitors[3], "10"); app.class = "kitty"
 before = #joins; handlers["window.open"](app)
 assert(not app.floating and #joins == before + 1, "homed app on the top screen keeps its column")
