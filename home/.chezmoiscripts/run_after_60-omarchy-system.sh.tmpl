@@ -65,6 +65,9 @@ differs "$repo/omarchy/systemd/tmp.mount.d/size.conf" /etc/systemd/system/tmp.mo
 if have cloudflared; then
   differs "$repo/omarchy/systemd/cloudflared.service.d/wait-dns.conf" /etc/systemd/system/cloudflared.service.d/wait-dns.conf && todo+=(cloudflared)
 fi
+if have dockerd; then
+  differs "$repo/omarchy/systemd/docker.service.d/address-pools.conf" /etc/systemd/system/docker.service.d/address-pools.conf && todo+=(docker)
+fi
 if have irqbalance; then
   differs "$repo/omarchy/default/irqbalance" /etc/default/irqbalance && todo+=(irqbalance)
 fi
@@ -136,6 +139,11 @@ fi
 if want cloudflared; then
   install -Dm644 "$REPO/omarchy/systemd/cloudflared.service.d/wait-dns.conf" /etc/systemd/system/cloudflared.service.d/wait-dns.conf
   reload=1
+fi
+if want docker; then
+  install -Dm644 "$REPO/omarchy/systemd/docker.service.d/address-pools.conf" /etc/systemd/system/docker.service.d/address-pools.conf
+  reload=1
+  echo "system: Docker uses its new address pools after: systemctl restart docker (stops running containers)"
 fi
 if want tmpsize; then
   install -Dm644 "$REPO/omarchy/systemd/tmp.mount.d/size.conf" /etc/systemd/system/tmp.mount.d/size.conf
