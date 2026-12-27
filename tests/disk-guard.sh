@@ -8,7 +8,7 @@ fail() { printf 'disk guard: %s\n' "$1" >&2; exit 1; }
 
 mkdir "$tmp/bin" "$tmp/run"
 # shellcheck disable=SC2016
-printf '#!/bin/sh\necho header\necho "disk 1 1 $((FREE_GB * 1048576)) 1%% /"\n' > "$tmp/bin/df"
+printf '#!/bin/sh\n[ "$2" != "$HOME" ] || exit 1\necho header\necho "disk 1 1 $((FREE_GB * 1048576)) 1%% /"\n' > "$tmp/bin/df"
 chmod +x "$tmp/bin/df"
 
 # usage: guard <free GB> <event> <session> [command] [input field]
@@ -38,7 +38,7 @@ done
 guard 10 PreToolUse d 'docker pull x' code | denied || fail 'a context-mode command was not refused'
 
 for command in 'rm -rf ~/.cache/agent/x' 'docker system prune' 'docker image rm x' 'df -h' 'git status' 'dev-clean --apply' \
-  'curl -s https://example.org' 'pnpm store prune' 'go clean -cache' 'cat Makefile'; do
+  'curl -s https://example.org' 'curl --proto =https -sSf https://example.org' 'pnpm store prune' 'go clean -cache' 'cat Makefile'; do
   ! guard 10 PreToolUse e "$command" | denied || fail "refused: $command"
 done
 
