@@ -124,7 +124,7 @@ case $out in *first*) fail 'vault-set printed the value' ;; esac
 printf second | "$set_cmd" fresh 2>/dev/null || fail 'vault-set could not update'
 [ "$("$get_cmd" fresh </dev/null)" = second ] || fail 'vault-set did not update the item in place'
 before=$(cat "$FAKE_VAULT/items.json")
-for name in dup shared typed-note; do
+for name in dup shared typed-note agents/fresh; do
   printf new | "$set_cmd" "$name" 2>/dev/null && fail "vault-set wrote to $name"
 done
 printf '' | "$set_cmd" fresh 2>/dev/null && fail 'vault-set stored an empty value'

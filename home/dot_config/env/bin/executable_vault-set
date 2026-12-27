@@ -15,6 +15,7 @@ die() {
 
 [ "$#" = 1 ] && [ -n "$1" ] || die 'usage: vault-set <item> < value' 2
 item=$1
+case $item in */*) die 'takes an item name without a folder' 2 ;; esac
 [ -z "$vault_account" ] || die 'agents have read-only vault access; run this as the owner' 2
 [ "$("$unlock" --backend)" = bw ] || die 'needs the bw backend; rbw cannot write to this server' 2
 
