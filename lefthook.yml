@@ -32,6 +32,8 @@ pre-push:
       run: sh tests/gateway-models.sh
     gii-union:
       run: bash tests/gii-union.sh
+    hypr-wow-protection:
+      run: lua tests/hypr-wow-protection.lua
     # Lefthook skips jobs when HEAD has no unpushed files; listing the script itself keeps this one running.
     gitleaks:
       files: echo scripts/gitleaks-pre-push.sh

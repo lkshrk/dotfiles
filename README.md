@@ -55,9 +55,9 @@ claude doctor
 `towerr` runs [Omarchy](https://omarchy.org/) (Arch Linux + Hyprland). It has
 the same role groups as `topaz` except `macos`, plus `omarchy`
 (keyd, Hyprland and Omarchy shell config) and `audio`; see `home/.chezmoidata/hosts.yaml`.
-The shell plugins `~/Dev/omarchy-stats` and `~/Dev/omarchy-quotatank` are
-cloned if missing by `run_after_62-omarchy-user` (working copies, never pulled);
-The Alt-Tab, apps, confirm, focus, frames, lock, notifications, polkit, snap and VRAM Watch plugins are linked from
+The shell plugins `~/Dev/omarchy-stats` and `~/Dev/omarchy-quotatank`, and `~/Dev/omarchy-plugins` for
+editing, are cloned if missing by `run_after_62-omarchy-user` (working copies, never pulled);
+all other `lkshrk.*` plugins except Workspaces are linked from
 [omarchy-plugins](https://github.com/lkshrk/omarchy-plugins), a chezmoi external;
 the Stream Deck images are `create_` files, written once and then left to OpenDeck.
 
