@@ -5,6 +5,7 @@ local F = require("hypr.screens.pointer")
 -- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
 local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
 require("hypr.screens.fullscreen")
+require("hypr.screens.raise")
 require("hypr.screens.frames")
 require("hypr.screens.wake")
 if type(M.arrow) ~= "function" or type(W.place_all) ~= "function" then

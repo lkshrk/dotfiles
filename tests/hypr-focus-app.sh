@@ -5,12 +5,17 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 scripts="$("$repo/scripts/render-home.sh" towerr "$tmp/render")/.config/hypr/scripts"
-export HYPR_TEST_ACTIONS="$tmp/actions"
+export HYPR_TEST_ACTIONS="$tmp/actions" XDG_RUNTIME_DIR="$tmp"
 
 cat > "$tmp/hyprctl" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
-  "clients -j") echo "${HYPR_TEST_CLIENTS:-[]}" ;;
+  "clients -j")
+    # After a focus, the history is what Hyprland would report then.
+    now="$(sed -n "s/.*mode = 'top', window = 'address:\([^']*\)'.*/\1/p" "$HYPR_TEST_ACTIONS" 2>/dev/null)"
+    jq --arg now "$now" '(map(select(.address == $now)) | .[0].focusHistoryID) as $old
+      | if $old == null then . else map(if .address == $now then .focusHistoryID = 0
+        elif .focusHistoryID < $old then .focusHistoryID += 1 else . end) end' <<<"${HYPR_TEST_CLIENTS:-[]}" ;;
   "activewindow -j") printf '{"address":"%s"}\n' "${HYPR_TEST_ACTIVE:-}" ;;
   *) echo "$*" >> "$HYPR_TEST_ACTIONS" ;;
 esac
@@ -47,20 +52,43 @@ HYPR_TEST_CLIENTS='[
 ]' "$scripts/focus-app" --exclude-title '\.nvim\.' '^foot$' xdg-terminal-exec
 expect "$(focused 0xb)"
 
-# Once inside the app, repeat presses step through every match in a fixed order and wrap, whatever the focus history says.
 clients() {
   printf '[{"address":"0xa","class":"foot","title":"a","mapped":true,"stableId":"1","focusHistoryID":%s},
     {"address":"0xb","class":"foot","title":"b","mapped":true,"stableId":"2","focusHistoryID":%s},
     {"address":"0xe","class":"foot","title":"e","mapped":true,"stableId":"3","focusHistoryID":%s}]' "$@"
 }
-HYPR_TEST_ACTIVE=0xa HYPR_TEST_CLIENTS="$(clients 0 1 2)" "$scripts/focus-app" '^foot$'
-expect "$(focused 0xb)"
-HYPR_TEST_ACTIVE=0xb HYPR_TEST_CLIENTS="$(clients 1 0 2)" "$scripts/focus-app" '^foot$'
-expect "$(focused 0xe)"
-HYPR_TEST_ACTIVE=0xe HYPR_TEST_CLIENTS="$(clients 2 1 0)" "$scripts/focus-app" '^foot$'
-expect "$(focused 0xa)"
-HYPR_TEST_ACTIVE=0xa HYPR_TEST_CLIENTS="$(clients 0 2 1)" "$scripts/focus-app" --reverse '^foot$'
-expect "$(focused 0xe)"
+press() {
+  local active=$1 history=$2 want=$3
+  shift 3
+  # shellcheck disable=SC2086
+  HYPR_TEST_ACTIVE=$active HYPR_TEST_CLIENTS="$(clients $history)" "$scripts/focus-app" "$@" '^foot$'
+  expect "$(focused "$want")"
+}
+
+# Repeat presses visit every window from most to least recently used and wrap, although each one reorders the history.
+press 0xd "3 1 2" 0xb
+press 0xb "3 0 2" 0xe
+press 0xe "3 1 0" 0xa
+press 0xa "0 2 1" 0xb
+press 0xb "1 0 2" 0xa --reverse
+
+# Once another window took focus, the current history counts again.
+press 0xe "1 2 0" 0xa
+press 0xd "2 3 1" 0xe
+press 0xe "2 3 0" 0xa
+press 0xa "0 3 1" 0xb
+
+# So does leaving the app and coming back to the very window the presses stopped at.
+press 0xb "2 0 3" 0xa
+
+# A window closed on the way is skipped, and one opened on the way comes last.
+press 0xd "1 2 3" 0xa
+press 0xa "0 2 3" 0xb
+HYPR_TEST_ACTIVE=0xb HYPR_TEST_CLIENTS='[
+  {"address":"0xa","class":"foot","title":"a","mapped":true,"focusHistoryID":1},
+  {"address":"0xb","class":"foot","title":"b","mapped":true,"focusHistoryID":0},
+  {"address":"0xf","class":"foot","title":"f","mapped":true,"focusHistoryID":2}]' "$scripts/focus-app" '^foot$'
+expect "$(focused 0xf)"
 
 # Editors: no match launches Zed; otherwise nvim titles and Zed in stable order, both directions.
 editor() { "$scripts/focus-app" --order stable --title '\.nvim\.' "$@" zed zeditor; }
