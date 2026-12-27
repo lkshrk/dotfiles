@@ -269,3 +269,12 @@ home/                     # files chezmoi writes into $HOME
   ...
 packages/                 # Brewfiles and pacman/AUR lists per role group
 ```
+
+## Licence
+
+[MIT](LICENSE). Not covered:
+
+- `home/dot_config/omarchy/plugins/lkshrk.lock`, `lkshrk.notifications` and
+  `lkshrk.tray` are modified copies of [Omarchy](https://github.com/omacom/omarchy)
+  plugins: MIT, Copyright (c) David Heinemeier Hansson.
+- Product icons and logos belong to their owners.
