@@ -89,3 +89,5 @@ o.window({ tag = "opaque" }, { opacity = "1 1" })
 
 -- The screenshot freeze would otherwise animate in and out over the live screen, showing as a flash.
 hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
+
+hl.on("window.open", require("hypr.screens.wow_protection").focus_new)

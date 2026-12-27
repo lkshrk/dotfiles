@@ -50,4 +50,20 @@ assert(not at(300, 150, win()), "just past the float's edge is the game")
 assert(not at(150, 150, win({ allowed_over_fullscreen = false })), "a float under the game stays protected")
 assert(at(150, 150, win({ allowed_over_fullscreen = false, pinned = true })), "a pinned float can be dragged")
 assert(not at(150, 150), "no float")
+local focused
+switch_window = function(selector) focused = selector end
+local function opened(fields, over)
+  focused = nil
+  active = over or { class = "steam_app_battlenet", tags = { "game*" }, workspace = { name = "9" } }
+  local w = { address = "0x1", class = "folio", floating = true, tags = {}, workspace = { name = "9" } }
+  for k, v in pairs(fields or {}) do w[k] = v end
+  P.focus_new(w)
+  return focused
+end
+assert(opened() == "address:0x1", "a float opened over the game takes focus")
+assert(not opened({ floating = false }), "tiled windows do not")
+assert(not opened({ workspace = { name = "1" } }), "nor windows on another workspace")
+assert(not opened({ class = "steam_app_battlenet" }), "nor the game's own helper windows")
+assert(not opened({ tags = { "game*" } }), "nor another game")
+assert(not opened(nil, { class = "foot", tags = {}, workspace = { name = "9" } }), "nothing changes outside games")
 print("WoW protection tests passed")
