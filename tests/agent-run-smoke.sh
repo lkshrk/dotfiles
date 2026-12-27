@@ -364,8 +364,16 @@ if [ "$(uname -s)" = Linux ] && command -v script >/dev/null 2>&1; then
   done
 fi
 
-mkdir "$tmpdir/journal"
-cat >"$tmpdir/journal/journalctl" <<'EOF'
+mkdir -p "$tmpdir/units/bin"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "$AGENT_UNIT"\n' >"$tmpdir/units/bin/agent-run"
+chmod +x "$tmpdir/units/bin/agent-run"
+units=$(ENV_DIR="$tmpdir/units" sh -c '. "$1"; agent_run claude & agent_run claude & wait' sh "$ENV_PACKAGE_DIR/functions/agents" | sort -u | wc -l)
+[ "$units" -eq 2 ] || fail 'two launches from one shell share a unit name'
+
+if [ "$(uname -s)" = Linux ]; then
+  mkdir "$tmpdir/journal"
+  cat >"$tmpdir/journal/journalctl" <<'EOF'
 #!/bin/sh
 case "$*" in
   *' systemd-oomd '*)
@@ -379,23 +387,24 @@ case "$*" in
   *) printf '%s\n' 'agent-claude-my-app-1-2.scope: Consumed 1h CPU time over 2h wall clock time, 12.1G memory peak, 1M memory swap peak.' ;;
 esac
 EOF
-chmod +x "$tmpdir/journal/journalctl"
-report() { PATH="$tmpdir/journal:$PATH" "$ENV_PACKAGE_DIR/bin/agent-kill-report" "$@" 0; }
-out=$(report agent-claude-my-app-1-2 claude 0)
-case $out in
-  *node*node*) fail "the kill report names another session's process" ;;
-  *'node (my-app) used 9.0 GB, session limit 16.0 GB'*) ;;
-  *) fail "the kill report misses the killed process: $out" ;;
-esac
-out=$(report agent-claude-my-app-1-2 claude 137)
-case $out in
-  *'claude (my-app), the whole session'*'91% of the time'*'limit: 80% for 30s'*'peaked at 12.1G'*) ;;
-  *) fail "the kill report misses the systemd-oomd kill: $out" ;;
-esac
-case $(report other claude 137) in
-  *'killing claude itself, so something else'*node*) ;;
-  *) fail 'the kill report blames the memory limit for a client it did not kill' ;;
-esac
-[ -z "$(report quiet claude 0)" ] || fail 'the kill report speaks up without a kill'
+  chmod +x "$tmpdir/journal/journalctl"
+  report() { PATH="$tmpdir/journal:$PATH" "$ENV_PACKAGE_DIR/bin/agent-kill-report" "$@" 0; }
+  out=$(report agent-claude-my-app-1-2 claude 0)
+  case $out in
+    *node*node*) fail "the kill report names another session's process" ;;
+    *'node (my-app) used 9.0 GB, session limit 16.0 GB'*) ;;
+    *) fail "the kill report misses the killed process: $out" ;;
+  esac
+  out=$(report agent-claude-my-app-1-2 claude 137)
+  case $out in
+    *'claude (my-app), the whole session'*'91% of the time'*'limit: 80% for 30s'*'peaked at 12.1G'*) ;;
+    *) fail "the kill report misses the systemd-oomd kill: $out" ;;
+  esac
+  case $(report other claude 137) in
+    *'killing claude itself, so something else'*node*) ;;
+    *) fail 'the kill report blames the memory limit for a client it did not kill' ;;
+  esac
+  [ -z "$(report quiet claude 0)" ] || fail 'the kill report speaks up without a kill'
+fi
 
 printf '%s\n' 'agent-run: profiles, gateway fallback, isolation, CA, binary lookup, sandbox wrap and argument checks passed'

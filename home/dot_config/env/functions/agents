@@ -4,7 +4,8 @@ agent_run() {
   [ ! -t 0 ] || [ ! -t 1 ] || agent_tty=$(stty -g)
   agent_code=0
   agent_start=$(date +%s)
-  agent_unit=agent-$1-$(printf %s "${PWD##*/}" | tr -c 'A-Za-z0-9_.' -)-$$-$agent_start
+  # $$ is the same for every background launch of one shell.
+  agent_unit=agent-$1-$(printf %s "${PWD##*/}" | tr -c 'A-Za-z0-9_.' -)-$(sh -c 'echo $$')-$agent_start
   AGENT_UNIT=$agent_unit "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$@" || agent_code=$?
   case $agent_code in
     129 | 134 | 135 | 136 | 137 | 139 | 143) [ -z "$agent_tty" ] || agent_tty_restore "$1" "$agent_code" "$agent_tty" ;;
