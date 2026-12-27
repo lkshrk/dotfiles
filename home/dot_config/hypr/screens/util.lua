@@ -34,16 +34,11 @@ function U.layout_placed(w)
   return not w.floating or C.side_workspaces[name] ~= nil or name == C.top_workspace
 end
 
-local roles, opened, settled, role_fns, generation = {}, {}, {}, {}, {}
+local roles, settled, role_fns, generation = {}, {}, {}, {}
 
 function U.role(address) return roles[address] end
 function U.settled(address) return settled[address] == true end
 function U.on_role(fn) role_fns[#role_fns + 1] = fn end
-
-function U.age_ms(address)
-  local t = opened[address]
-  return t and (os.time() - t) * 1000 or nil
-end
 
 local function classify(w)
   local others = {}
@@ -78,7 +73,7 @@ end
 hl.on("window.open", function(w)
   local address = w.address
   local gen = (generation[address] or 0) + 1
-  generation[address], opened[address], settled[address] = gen, os.time(), nil
+  generation[address], settled[address] = gen, nil
   if classify(w) == "main" then announce(w, "main") else roles[address] = "pending" end
   hl.timer(function()
     if generation[address] ~= gen then return end
@@ -89,13 +84,13 @@ hl.on("window.open", function(w)
   end, { timeout = C.settle_ms, type = "oneshot" })
 end)
 
--- Cleared after the other close handlers have run, so frames.lua can still save the closing window.
+-- Cleared after the other close handlers have run, so they can still ask for its role.
 hl.on("window.close", function(w)
   if not w or not w.address then return end
   local address, gen, class = w.address, generation[w.address], w.class
   hl.timer(function()
     if generation[address] ~= gen then return end
-    roles[address], opened[address], settled[address] = nil, nil, nil
+    roles[address], settled[address] = nil, nil
     if class then promote_after_close(class) end
   end, { timeout = 1, type = "oneshot" })
 end)
@@ -104,7 +99,6 @@ end)
 for _, w in ipairs(hl.get_windows()) do
   if w.mapped and w.address then
     generation[w.address], settled[w.address] = 1, true
-    opened[w.address] = os.time() - math.ceil(C.remember_after_ms / 1000)
     roles[w.address] = classify(w)
   end
 end

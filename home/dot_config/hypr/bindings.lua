@@ -1,16 +1,18 @@
 local C = require("hypr.screens.config")
 local P = require("hypr.screens.wow_protection")
 local U = require("hypr.screens.util")
-local found, F = pcall(require, os.getenv("HOME") .. "/.config/omarchy/plugins/lkshrk.focus/focus")
-if not found then F = {} end
+local plugin = require("hypr.plugin")
+local F, S, A = plugin("focus"), plugin("snap"), plugin("alttab")
 if F.setup then F.setup() end
+if S.setup then S.setup() end
 -- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
 local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
-require("hypr.screens.frames")
+local frames = plugin("frames")
+if frames.setup then frames.setup(require("hypr.screens.frames_options")) end
 require("hypr.screens.wake")
-if type(M.arrow) ~= "function" or type(W.place_all) ~= "function" then
+if type(M.column) ~= "function" or type(W.place_all) ~= "function" then
   local noop = function() return function() end end
-  M = { arrow = noop, column = noop, send = noop, send_to = noop, menu = function() hl.exec_cmd("omarchy-menu toggle") end }
+  M = { column = noop, send = noop, send_to = noop, menu = function() hl.exec_cmd("omarchy-menu toggle") end }
   W = { place_all = function() end }
 end
 local go = F.workspace or function(name) return hl.dsp.focus({ workspace = name }) end
@@ -209,7 +211,7 @@ local snap_labels = {
   down = "Move down / cycle height at bottom",
 }
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
-  hyper("Windows", dir:upper(), snap_labels[dir], M.arrow(dir))
+  hyper("Windows", dir:upper(), snap_labels[dir], S.arrow and S.arrow(dir) or function() end)
   hyper(nil, "SHIFT + " .. dir:upper(), "Send window to the screen " .. dir, M.send(dir))
 end
 note("Windows", HYPER .. " + ARROWS", "Snapping floats the selected window; fullscreen is protected; Hyper + J tiles it again")
@@ -319,6 +321,6 @@ if #stale > 0 then
 end
 
 -- Cmd + Tab arrives as Super + Tab (keyd's cmdtab layer); its submap keeps Super + Esc from opening the system menu.
-require("hypr.alttab").setup()
+if A.setup then A.setup() end
 note("Windows", "SUPER + TAB", "Switch windows (Cmd + Tab; Shift: backwards, Esc: cancel)")
 

@@ -24,14 +24,15 @@ function tray_menu_expected(pid)
     workspace = "unset",
     move = { "(cursor_x-window_w*0.5)", "(cursor_y)" },
   })
-  require("hypr.screens.frames").suspend(class, EXPECT_MS)
+  local frames = require("hypr.plugin")("frames")
+  if frames.suspend then frames.suspend(class, EXPECT_MS) end
   hl.timer(function()
     hl.window_rule({ name = name, enabled = false, match = { class = "^$" } })
     if expected == token then expected = nil end
   end, { timeout = EXPECT_MS, type = "oneshot" })
 end
 
--- The tag keeps frames.lua from saving the menu as the app's frame and the slot logic from placing it.
+-- The tag keeps the Frames plugin from saving the menu as the app's frame and the slot logic from placing it.
 hl.on("window.open_early", function(w)
   if not expected or not w or not w.address or w.pid ~= expected.pid or expected.known[w.address] then return end
   expected = nil

@@ -37,7 +37,7 @@ o.window("^org\\.omarchy\\.markdown$", {
   size = { "(monitor_w*0.4)", "(monitor_h*0.75)" },
 })
 
--- Launchers float (screens/frames.lua restores their frame) and never take focus on their own, which would pull focus away from the fullscreen game.
+-- Launchers float (the Frames plugin restores their frame) and never take focus on their own, which would pull focus away from the fullscreen game.
 o.window("^wowupcf$", { float = true, suppress_event = "maximize activatefocus" })
 o.window({ class = "^(steam_app_battlenet|battle\\.net\\.exe)$", title = "^Battle\\.net$" }, { float = true, suppress_event = "maximize activatefocus" })
 -- Wine makes a window covering its monitor fullscreen and Battle.net saves that size, so chat floats; focus requests stay, as Wine sends no keys otherwise.

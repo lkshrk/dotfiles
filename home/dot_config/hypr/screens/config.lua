@@ -60,10 +60,6 @@ C.floating_workspaces = { ["6"] = true, ["7"] = true, ["9"] = true }
 
 -- A window open this long is no splash; a newer window of a single-window app then counts as an extra.
 C.settle_ms = 1500
--- Only a window open this long may set its app's frame, so a login box cannot become it.
-C.remember_after_ms = 10000
-C.frame_snapshot_ms = 5000
-C.frame_max_age_days = 60
 -- Battle.net's menus share its launcher's title, and the launcher restores its own position.
 C.frameless = { ["steam_app_battlenet|Battle.net"] = true, ["battle.net.exe|Battle.net"] = true }
 

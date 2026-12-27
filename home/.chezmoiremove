@@ -39,3 +39,7 @@
 .config/hypr/screens/pointer.lua
 .config/hypr/screens/raise.lua
 .config/hypr/screens/fullscreen.lua
+.config/hypr/alttab.lua
+.config/hypr/screens/snap.lua
+.config/hypr/screens/frames.lua
+.config/omarchy/shared/MainScreen.qml
