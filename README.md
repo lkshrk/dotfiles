@@ -57,6 +57,8 @@ the same role groups as `topaz` except `macos`, plus `omarchy`
 (keyd, Hyprland and Omarchy shell config) and `audio`; see `home/.chezmoidata/hosts.yaml`.
 The shell plugins `~/Dev/omarchy-stats` and `~/Dev/omarchy-quotatank` are
 cloned if missing by `run_after_62-omarchy-user` (working copies, never pulled);
+`lkshrk.vram-watch` is linked from [omarchy-plugins](https://github.com/lkshrk/omarchy-plugins),
+a chezmoi external;
 the Stream Deck images are `create_` files, written once and then left to OpenDeck.
 
 Omarchy owns most of `~/.config/hypr` and `~/.config/omarchy` and rewrites them
@@ -111,8 +113,8 @@ chezmoi status              # managed files that differ, either direction
   holds snippets the scripts share and the bases of modify templates (files
   an app rewrites): the Zed settings and the OpenDeck profiles, whose live
   toggle and mute state (`current_state`, `mute_profile_index`) survives an
-  apply. `dotpush` skips modify
-  templates: copy profile edits made in OpenDeck into the base by hand.
+  apply. `dotpush` skips modify templates: copy profile edits made in
+  OpenDeck into the base by hand.
 - Source names follow chezmoi: `dot_config/` for `.config/`, `executable_`
   for scripts, `symlink_` for the few links that stay links.
 - `scripts/render-home.sh <host>` writes a host's files into a temp directory;
