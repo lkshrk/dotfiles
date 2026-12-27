@@ -49,25 +49,25 @@ CLIENTS="$(hyprctl clients -j)"
 
 NEXT="$(
   "$jq" -r --arg re "$CLASS_RE" --arg title "$TITLE" --arg exclude "$EXCLUDE_TITLE" \
-        --arg order "$ORDER" --argjson reverse "$REVERSE" --arg active "$ACTIVE" --arg walk "$walk" '
-        . as $all | map(select(
-          .mapped
-          and ((.class | test($re; "i")) or ($title != "" and (.title | test($title))))
-          and ($exclude == "" or (.title | test($exclude) | not))
-        ))
-        | if $order == "stable" then sort_by(.stableId) else sort_by(.address != $active, .focusHistoryID) end
-        | map(.address)
-        | . as $open
-        | ($walk | split(" ") | map(select(IN($open[])))) as $kept
-        | ($kept + ($open - $kept)) as $list
-        | if ($list | length) == 0 then empty
-          else
-            ($list | index($active)) as $i
-            | (if $i == null then 0 elif $reverse then $i - 1 else $i + 1 end) as $n
-            | $list[($n + ($list | length)) % ($list | length)] as $next
-            | "\($next) \($all | any(.address == $next and ((.workspace.name // "") | startswith("special:")))) \($list | join(" "))"
-          end
-      ' <<<"$CLIENTS"
+    --arg order "$ORDER" --argjson reverse "$REVERSE" --arg active "$ACTIVE" --arg walk "$walk" '
+      . as $all | map(select(
+        .mapped
+        and ((.class | test($re; "i")) or ($title != "" and (.title | test($title))))
+        and ($exclude == "" or (.title | test($exclude) | not))
+      ))
+      | if $order == "stable" then sort_by(.stableId) else sort_by(.address != $active, .focusHistoryID) end
+      | map(.address)
+      | . as $open
+      | ($walk | split(" ") | map(select(IN($open[])))) as $kept
+      | ($kept + ($open - $kept)) as $list
+      | if ($list | length) == 0 then empty
+        else
+          ($list | index($active)) as $i
+          | (if $i == null then 0 elif $reverse then $i - 1 else $i + 1 end) as $n
+          | $list[($n + ($list | length)) % ($list | length)] as $next
+          | "\($next) \($all | any(.address == $next and ((.workspace.name // "") | startswith("special:")))) \($list | join(" "))"
+        end
+    ' <<<"$CLIENTS"
 )"
 
 if [ -z "$NEXT" ]; then

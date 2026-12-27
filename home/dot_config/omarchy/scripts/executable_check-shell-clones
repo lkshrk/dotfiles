@@ -32,7 +32,7 @@ enabled() {
 # Successful loads log nothing; a plugin reload retries every failed load, and a retry that fails again logs again.
 load_failed() {
   log_of_current_shell | awk -v id="$1" '
-    index($0, "service plugin load failed for " id ":") || index($0, "Plugin widget " id " failed:") { failed = 1; next }
+    index($0, "service plugin load failed for " id ":") || index($0, "Plugin widget " id " failed:") || index($0, "panel plugin " id " failed to load:") { failed = 1; next }
     index($0, "Local plugin changed, reloading:") { failed = 0 }
     END { exit !failed }'
 }
@@ -66,6 +66,11 @@ fi
 
 if enabled lkshrk.notifications && load_failed lkshrk.notifications; then
   fall_back lkshrk.notifications omarchy.notifications "Notifications"
+fi
+
+# An overlay loads only when it is opened, so a wrapper that lost its stock file has to be caught before that.
+if enabled lkshrk.emojis && { load_failed lkshrk.emojis || [[ ! -f ${EMOJIS_STOCK:-/usr/share/omarchy/shell/plugins/emojis/Emojis.qml} ]]; }; then
+  fall_back lkshrk.emojis omarchy.emojis "Emoji picker"
 fi
 
 if enabled lkshrk.tray && load_failed lkshrk.tray; then

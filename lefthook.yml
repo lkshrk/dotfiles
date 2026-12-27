@@ -22,10 +22,10 @@ pre-push:
       run: bash tests/check-shell-clones.sh
     disk-guard:
       run: bash tests/disk-guard.sh
-    emoji-insert:
-      run: bash tests/emoji-insert.sh
     darwin-ssh-sock:
       run: sh tests/darwin-ssh-sock.sh
+    emoji-insert:
+      run: bash tests/emoji-insert.sh
     env-smoke:
       run: sh tests/env-smoke.sh
     gateway-models:
@@ -47,10 +47,10 @@ pre-push:
       run: bash tests/hypr-focus-app.sh
     hypr-screens-decide:
       run: lua tests/hypr-screens-decide.lua
-    hypr-screens-raise:
-      run: lua tests/hypr-screens-raise.lua
     hypr-screens-pointer:
       run: lua tests/hypr-screens-pointer.lua
+    hypr-screens-raise:
+      run: lua tests/hypr-screens-raise.lua
     hypr-screens-snap:
       run: lua tests/hypr-screens-snap.lua
     hypr-screens-wake:

@@ -331,7 +331,7 @@ Item {
                     text: placeholder.width < Style.space(150) ? "\u{F033E}" : "\u{F033E}  Preview hidden"
                     color: Qt.alpha(root.foreground, 0.6)
                     font.family: root.fontFamily
-                    font.pixelSize: Style.font.body * 0.9
+                    font.pixelSize: Style.font.bodySmall
                   }
                 }
               }

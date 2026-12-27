@@ -22,10 +22,11 @@ For each launch `agent-run`:
    `agents.slice` with `MemoryMax=${AGENT_MEMORY_MAX:-16G}`; at the limit the
    kernel kills one process, preferring what the agent started: `~/.zshenv`
    raises `oom_score_adj` for its zsh shells at once, and unsandboxed a watcher
-   raises it for every other process in the scope within 5 seconds. systemd-oomd still ends a whole
-   session under sustained memory pressure, and `agent_run` then restores the
-   terminal. When a session ends, `bin/agent-kill-report` names every process
-   the limits killed, its size and the limit it hit. `AGENT_SCOPE=0` turns the scope off;
+   raises it for every other process in the scope within 5 seconds.
+   systemd-oomd still ends a whole session under sustained memory pressure, and
+   `agent_run` then restores the terminal. When a session ends,
+   `bin/agent-kill-report` names every process the limits killed, its size and
+   the limit it hit. `AGENT_SCOPE=0` turns the scope off;
 1. points the Claude clients at `LITELLM_BASE_URL` (default
    `https://api.ai.h-cloud.lan`); `claude-sub` clears every gateway variable;
 2. sets `NODE_EXTRA_CA_CERTS` to the LAN CA when one is readable
