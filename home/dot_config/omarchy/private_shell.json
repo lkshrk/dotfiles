@@ -51,8 +51,9 @@
         {
           "id": "gigasolo.omavoice",
           "pinnedSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo",
-          "preset": "podcast",
-          "previousAudioSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo"
+          "preset": "meeting",
+          "previousAudioSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo",
+          "setDefaultSource": false
         },
         {
           "id": "patvuk.warlogger"
