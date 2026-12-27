@@ -52,3 +52,10 @@
 .config/omarchy/shared/FocusedScreen.qml
 .local/bin/ha-doorbell
 .local/share/ha-doorbell/icon.svg
+.config/hypr/screens/decide.lua
+.config/hypr/screens/move.lua
+.config/hypr/screens/side.lua
+.config/hypr/screens/top.lua
+.config/hypr/screens/util.lua
+.config/hypr/screens/wake.lua
+.config/hypr/screens/windows.lua

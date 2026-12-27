@@ -1,19 +1,15 @@
 local C = require("hypr.screens.config")
 local P = require("hypr.screens.wow_protection")
-local U = require("hypr.screens.util")
 local plugin = require("hypr.plugin")
 local F, S, A = plugin("focus"), plugin("snap"), plugin("alttab")
 if F.setup then F.setup() end
 if S.setup then S.setup() end
--- If an update breaks the screens modules, only their bindings go dead; Hyprland's require returns {} on failure.
-local M, W = require("hypr.screens.move"), require("hypr.screens.windows")
+local L = plugin("layout")
 local frames = plugin("frames")
 if frames.setup then frames.setup(require("hypr.screens.frames_options")) end
-require("hypr.screens.wake")
-if type(M.column) ~= "function" or type(W.place_all) ~= "function" then
+if not L.setup then
   local noop = function() return function() end end
-  M = { column = noop, send = noop, send_to = noop, menu = function() hl.exec_cmd("omarchy-menu toggle") end }
-  W = { place_all = function() end }
+  L = { half = noop, send = noop, send_to = noop, put_back = function() end }
 end
 local go = F.workspace or function(name) return hl.dsp.focus({ workspace = name }) end
 
@@ -103,7 +99,7 @@ end
 -- Hyper + key enters the app at its most recent window and then steps through the rest; Shift sends the focused window to the app's workspace.
 local function app(key, name, class, command)
   hyper("Apps", key, name, command)
-  hyper(nil, "SHIFT + " .. key, "Send window to " .. name .. "'s workspace", M.send_to(C.homes[class]))
+  hyper(nil, "SHIFT + " .. key, "Send window to " .. name .. "'s workspace", L.send_to(C.homes[class]))
 end
 
 local function focus(args)
@@ -156,7 +152,9 @@ hyper("Apps", "SLASH", "Bitwarden (again to hide)", function()
     hl.dispatch(hl.dsp.window.move({ workspace = ws.name, window = bw, follow = false }))
     bw = hl.get_window("address:" .. bw.address) or bw
     -- Same size as the window rule in rules.lua.
-    local width = math.floor(math.min(1436, U.bounds(hl.get_active_monitor()).w * 0.85))
+    local m = hl.get_active_monitor()
+    local monitor_width = (m.transform % 2 == 1 and m.height or m.width) / m.scale
+    local width = math.floor(math.min(1436, monitor_width * 0.85))
     hl.dispatch(hl.dsp.window.resize({ x = width, y = 840, window = bw }))
     hl.dispatch(hl.dsp.window.center({ window = bw }))
   end
@@ -213,12 +211,12 @@ local snap_labels = {
 }
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
   hyper("Windows", dir:upper(), snap_labels[dir], S.arrow and S.arrow(dir) or function() end)
-  hyper(nil, "SHIFT + " .. dir:upper(), "Send window to the screen " .. dir, M.send(dir))
+  hyper(nil, "SHIFT + " .. dir:upper(), "Send window to the screen " .. dir, L.send(dir))
 end
 note("Windows", HYPER .. " + ARROWS", "Snapping floats the selected window; fullscreen is protected; Hyper + J tiles it again")
-hyper("Windows", "HOME", "Put window in the top screen's left column (tile/group)", M.column("left"))
-hyper("Windows", "END", "Put window in the top screen's right column (tile/group)", M.column("right"))
-hyper("Windows", "SHIFT + L", "Put every window back in its place", W.place_all)
+hyper("Windows", "HOME", "Put window in the top screen's left column (tile/group)", L.half("left"))
+hyper("Windows", "END", "Put window in the top screen's right column (tile/group)", L.half("right"))
+hyper("Windows", "SHIFT + L", "Put every window back in its place", L.put_back)
 -- keyd leaves no key sending plain Super, so Omarchy's Super+drag is unreachable; Wine title bars cannot be dragged at all.
 local function windowed_mouse(dispatcher)
   return function()
@@ -240,15 +238,15 @@ for workspace = 1, 10 do
   if workspace ~= 7 and workspace ~= 9 then
     local key = "code:" .. tostring(workspace + 9)
     hyper(nil, key, "Switch to workspace " .. workspace, go(tostring(workspace)))
-    hyper(nil, "SHIFT + " .. key, "Send window to workspace " .. workspace, M.send_to(tostring(workspace)))
+    hyper(nil, "SHIFT + " .. key, "Send window to workspace " .. workspace, L.send_to(tostring(workspace)))
   end
 end
 note("Workspaces", HYPER .. " + 1…6, 8, 0", "Go to workspace 1–6, 8, 10")
 note("Workspaces", HYPER .. " + SHIFT + 1…6, 8, 0", "Send window to workspace 1–6, 8, 10")
 hyper("Workspaces", "G", "Go to the gaming workspace (9)", go(C.gaming_workspace))
-hyper("Workspaces", "SHIFT + G", "Send window to the gaming workspace", M.send_to(C.gaming_workspace))
+hyper("Workspaces", "SHIFT + G", "Send window to the gaming workspace", L.send_to(C.gaming_workspace))
 hyper("Workspaces", "U", "Go to the sound workspace (7)", go(C.homes.opendeck))
-hyper("Workspaces", "SHIFT + U", "Send window to the sound workspace", M.send_to(C.homes.opendeck))
+hyper("Workspaces", "SHIFT + U", "Send window to the sound workspace", L.send_to(C.homes.opendeck))
 
 note("Screens", HYPER .. " + SHIFT + ARROWS", "Send window to the screen in that direction")
 
@@ -258,7 +256,12 @@ bind("Capture", "SUPER + SHIFT + code:13", "Screenshot region or window to clipb
 bind("Capture", "SUPER + CTRL + SHIFT + code:12", "Screenshot whole screen to file and clipboard", "omarchy-capture-screenshot fullscreen")
 bind("Capture", "SUPER + CTRL + SHIFT + code:13", "Screenshot region or window to file and clipboard", "omarchy-capture-screenshot smart")
 
-bind("System", "SUPER + SPACE", "Omarchy menu", M.menu)
+-- The shell opens its menu on the focused monitor, so focusing main first keeps it there.
+bind("System", "SUPER + SPACE", "Omarchy menu", function()
+  local main = hl.get_monitor(C.main)
+  if main then hl.dispatch(hl.dsp.focus({ monitor = main.name })) end
+  hl.exec_cmd("omarchy-menu toggle")
+end)
 hyper("System", "H", "Keybindings (this list)", scripts .. "/keybindings")
 -- The Keychron sends Ctrl + Super + Q for Fn + L, the Mac lock key. The lock turns the screens off itself so it can ignore the key that wakes them.
 bind("System", "SUPER + CTRL + Q", "Lock and turn off screens (Fn + L)", "omarchy-system-lock && sleep 1 && { omarchy-shell lock blank || omarchy-brightness-display off; }")

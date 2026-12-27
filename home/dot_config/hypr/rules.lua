@@ -1,18 +1,11 @@
 local C = require("hypr.screens.config")
 
--- One tiled workspace per main app; screens/windows.lua collects tiled apps without a home onto workspace 1.
-for _, app in ipairs(C.apps) do
-  -- Helium opens where it was asked for; screens/windows.lua copies the source window or sends it home.
-  if app[1] ~= "helium" then
-    local classes = {}
-    for i, class in ipairs(app) do classes[i] = class:gsub("%.", "\\.") end
-    -- Portrait-screen apps float into their thirds slot (see screens/side.lua).
-    o.window("(?i)^(" .. table.concat(classes, "|") .. ")$", { workspace = app.workspace, float = C.side_workspaces[app.workspace] })
-  end
-end
+-- Gives each app in screens/config.lua its workspace and place; the rules below come later, so they win.
+local layout = require("hypr.plugin")("layout")
+if layout.setup then layout.setup(require("hypr.screens.layout_options")) end
 -- Helium may open on another screen's workspace; focusing it there would take a fullscreen game's fullscreen (misc.on_focus_under_fullscreen).
 o.window("^helium$", { no_initial_focus = true })
--- Steam games, and Chatterino's X11 class (U.app maps both to their app).
+-- Steam games, and Chatterino's X11 class (C.alias maps both to their app).
 o.window("^steam_app_[0-9]+$", { workspace = C.gaming_workspace })
 o.window("^chatterino$", { workspace = "6", float = true })
 
@@ -73,7 +66,7 @@ o.window("^webapp-.*$", { workspace = "special:webapp-links silent" })
 o.window("^(1[pP]assword|com\\.onepassword\\.OnePassword)$", { tag = "-floating-window", tile = true, workspace = C.homes["1password"] })
 -- Bitwarden floats pinned instead; Hyper + / brings it to the screen in use and hides it again.
 o.window("^bitwarden$", { float = true, center = true, pin = true, size = { "(min(1436,monitor_w*0.85))", "840" } })
--- The Bitwarden extension popout opens where it was triggered; screens/util.lua leaves it alone like a dialog.
+-- The Bitwarden extension popout opens where it was triggered; screens/layout_options.lua leaves it alone like a dialog.
 o.window(".*nngceckbapebfimnlniiiahkandclblb.*", { tag = "+bitwarden-popup", workspace = "unset" })
 
 -- Every window slightly translucent, browsers only when unfocused, and media, games and overlays opaque.

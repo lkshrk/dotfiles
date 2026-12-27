@@ -43,12 +43,6 @@ pre-push:
       run: sh tests/gitleaks-pre-push.sh
     hammerspoon-hotkeys:
       run: lua tests/hammerspoon-hotkeys.lua
-    hypr-screens-decide:
-      run: lua tests/hypr-screens-decide.lua
-    hypr-screens-move:
-      run: lua tests/hypr-screens-move.lua
-    hypr-screens-wake:
-      run: lua tests/hypr-screens-wake.lua
     local-agents-token:
       run: python3 tests/local-agents-token.py
     macos-scripts:

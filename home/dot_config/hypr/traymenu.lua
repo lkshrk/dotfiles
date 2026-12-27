@@ -1,5 +1,4 @@
 -- Wine tray menus open as windows of the app, so the app's workspace and frame rules would pull them away from the bar.
-local D = require("hypr.screens.decide")
 
 local EXPECT_MS = 2000
 local made, expected = 0, nil
@@ -19,7 +18,7 @@ function tray_menu_expected(pid)
   -- Only static effects: they apply when a window maps, so the app's open windows keep their place.
   hl.window_rule({
     name = name,
-    match = { class = "^" .. D.regex_escape(class) .. "$" },
+    match = { class = "^" .. class:gsub("[%.%(%)%[%]%+%?%*%^%$%|%{%}\\]", "\\%0") .. "$" },
     float = true,
     workspace = "unset",
     move = { "(cursor_x-window_w*0.5)", "(cursor_y)" },

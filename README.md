@@ -172,7 +172,7 @@ Each file in `tests/` is standalone and runs against a rendered tree
 bash tests/render-hosts.sh     # every host's scripts render and pass bash -n and shellcheck
 sh tests/env-smoke.sh          # .sh tests: sh or bash per shebang
 python3 tests/local-agents-token.py
-lua tests/hypr-screens-move.lua   # from the repo root
+lua tests/hypr-wow-protection.lua # from the repo root
 lefthook run pre-push          # everything below except the migration test
 ```
 
