@@ -250,11 +250,11 @@ hyper("Workspaces", "SHIFT + U", "Send window to the sound workspace", L.send_to
 
 note("Screens", HYPER .. " + SHIFT + ARROWS", "Send window to the screen in that direction")
 
--- Mac screenshot keys: keyd sends Cmd + Shift + 3/4 as these (code:12/13 are 3/4).
+-- Mac screenshot keys: keyd sends Cmd + Shift + 3/4/5 as these (code:12/13/14).
 bind("Capture", "SUPER + SHIFT + code:12", "Screenshot whole screen to clipboard", "omarchy-capture-screenshot fullscreen copy")
 bind("Capture", "SUPER + SHIFT + code:13", "Screenshot region or window to clipboard", "omarchy-capture-screenshot smart copy")
 bind("Capture", "SUPER + CTRL + SHIFT + code:12", "Screenshot whole screen to file and clipboard", "omarchy-capture-screenshot fullscreen")
-bind("Capture", "SUPER + CTRL + SHIFT + code:13", "Screenshot region or window to file and clipboard", "omarchy-capture-screenshot smart")
+bind("Capture", "SUPER + SHIFT + code:14", "Screenshot region or window to file and clipboard", "omarchy-capture-screenshot smart")
 
 -- The shell opens its menu on the focused monitor, so focusing main first keeps it there.
 bind("System", "SUPER + SPACE", "Omarchy menu", function()
@@ -280,8 +280,7 @@ local from_omarchy = {
   ["CTRL + ALT + SHIFT + TAB"] = { "Screens", nil, "Focus previous screen", "Focus on previous monitor", F.monitor and F.monitor("-1") },
   ["PRINT"] = { "Capture", nil, "Screenshot (pick region, window or screen)", "Screenshot" },
   ["ALT + PRINT"] = { "Capture", nil, "Start or stop screen recording", "Screenrecording" },
-  -- keyd sends Cmd + Shift + 5 here, the macOS capture menu key.
-  ["SUPER + CTRL + C"] = { "Capture", "SUPER + SHIFT + code:14", "Capture menu (screenshot, recording, color picker, OCR)", "Capture menu" },
+  ["SUPER + CTRL + C"] = { "Capture", HYPER .. " + SHIFT + X", "Capture menu (screenshot, recording, color picker, OCR)", "Capture menu" },
   ["SUPER + comma"] = { "Notifications", HYPER .. " + comma", "Dismiss, open or focus the latest notification", "Dismiss, invoke, or focus last notification" },
   ["SUPER + SHIFT + comma"] = { "Notifications", HYPER .. " + SHIFT + comma", "Dismiss all notifications", "Dismiss all notifications" },
   ["SUPER + CTRL + comma"] = { "Notifications", HYPER .. " + semicolon", "Control notifications with the keyboard", "Control notifications with the keyboard" },
