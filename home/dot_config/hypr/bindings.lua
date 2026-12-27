@@ -224,7 +224,7 @@ local function windowed_mouse(dispatcher)
     local monitor = hl.get_monitor_at_cursor()
     if not monitor then return end
     local workspace = monitor.active_special_workspace or monitor.active_workspace
-    if workspace and (workspace.fullscreen_mode or 0) >= 2 then return end
+    if workspace and (workspace.fullscreen_mode or 0) >= 2 and not P.float_at_cursor(workspace) then return end
     hl.dispatch(dispatcher)
   end
 end

@@ -14,4 +14,17 @@ function P.guard(action)
   end
 end
 
+-- True when the pointer is on a floating window drawn above the workspace's fullscreen one.
+function P.float_at_cursor(workspace)
+  local pos = hl.get_cursor_pos()
+  if not pos then return false end
+  for _, w in ipairs(hl.get_workspace_windows(workspace.name)) do
+    if w.mapped and not w.hidden and w.floating and (w.fullscreen or 0) == 0 and (w.pinned or w.allowed_over_fullscreen)
+      and pos.x >= w.at.x and pos.x < w.at.x + w.size.x and pos.y >= w.at.y and pos.y < w.at.y + w.size.y then
+      return true
+    end
+  end
+  return false
+end
+
 return P

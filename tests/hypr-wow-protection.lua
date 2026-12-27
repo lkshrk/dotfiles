@@ -28,4 +28,26 @@ end
 active = nil
 action()
 assert(called == 5, "missing active window must not dispatch")
+local cursor, windows
+hl.get_cursor_pos = function() return cursor end
+hl.get_workspace_windows = function(name)
+  assert(name == "9")
+  return windows
+end
+local function win(fields)
+  local w = { mapped = true, hidden = false, floating = true, fullscreen = 0, pinned = false, allowed_over_fullscreen = true, at = { x = 100, y = 100 }, size = { x = 200, y = 100 } }
+  for k, v in pairs(fields or {}) do w[k] = v end
+  return w
+end
+local game = win({ floating = false, fullscreen = 2, at = { x = 0, y = 0 }, size = { x = 1000, y = 1000 } })
+local function at(x, y, w)
+  cursor, windows = { x = x, y = y }, { game, w }
+  return P.float_at_cursor({ name = "9" })
+end
+assert(at(150, 150, win()), "float over the game can be dragged")
+assert(not at(50, 50, win()), "the game itself stays protected")
+assert(not at(300, 150, win()), "just past the float's edge is the game")
+assert(not at(150, 150, win({ allowed_over_fullscreen = false })), "a float under the game stays protected")
+assert(at(150, 150, win({ allowed_over_fullscreen = false, pinned = true })), "a pinned float can be dragged")
+assert(not at(150, 150), "no float")
 print("WoW protection tests passed")
