@@ -33,3 +33,6 @@
 .config/mise/conf.d/python-macos.toml
 .config/mise/conf.d/ai-macos.toml
 {{- end }}
+.local/bin/vram-watch
+.config/systemd/user/vram-watch.service
+.config/systemd/user/graphical-session.target.wants/vram-watch.service

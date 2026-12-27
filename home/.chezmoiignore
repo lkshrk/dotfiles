@@ -68,7 +68,7 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 .local/bin/omarchy-confirm
 .local/bin/slurp
 .local/bin/vcache-cpus
-.local/bin/vram-watch
+.local/share/omarchy-plugins
 .local/bin/webapp-focus
 .local/bin/webapp-open-url
 .local/share/applications

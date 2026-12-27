@@ -86,7 +86,7 @@ run hyprctl-monitors hyprctl -j monitors
 run hyprctl-clients hyprctl -j clients
 run journal-kernel journalctl -k -b --since=-30min --no-pager -o short-iso
 run journal-all journalctl -b --since=-10min --no-pager -o short-iso
-run vram-watch journalctl --user -u vram-watch -b --since=-2h --no-pager -o short-iso
+run vram-watch journalctl --user -t vram-watch -b --since=-2h --no-pager -o short-iso
 run coredumps coredumpctl list --since=-2h --no-pager
 run pressure sh -c 'free -m; for f in /proc/pressure/*; do echo "== $f"; cat "$f"; done'
 run gpu-mappings sh -c 'for p in /proc/[0-9]*; do n=$(grep -cE "/dev/nvidia" "$p/maps" 2>/dev/null); [ "${n:-0}" -gt 0 ] && echo "$n ${p#/proc/} $(cut -c1-80 "$p/cmdline" | tr "\0" " ")"; done | sort -rn'
