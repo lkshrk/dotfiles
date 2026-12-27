@@ -50,3 +50,5 @@
 .config/hypr/scripts/session
 .config/hypr/scripts/portal-ok
 .config/omarchy/shared/FocusedScreen.qml
+.local/bin/ha-doorbell
+.local/share/ha-doorbell/icon.svg

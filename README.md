@@ -70,6 +70,9 @@ Omarchy update, the `check-dots-links` hook reports managed files that changed;
 `hass` and `ha-doorbell.service` read `HASS_SERVER=https://<host>` from
 `~/.config/hass/server.env`. Write it by hand: this repository is public. Without
 it the doorbell service doesn't start.
+The service runs the doorbell plugin from omarchy-plugins with the settings in
+`~/.config/omarchy/doorbell.json`, so don't enable `lkshrk.doorbell` as well: it
+would ring twice.
 
 ### Audio
 

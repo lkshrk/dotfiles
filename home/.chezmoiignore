@@ -61,7 +61,6 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 .local/bin/equibop
 .local/bin/freeze-capture
 .local/bin/game-run
-.local/bin/ha-doorbell
 .local/bin/obs-config
 .local/bin/omarchy-agent
 .local/bin/omarchy-agent-crash

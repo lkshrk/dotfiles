@@ -1,0 +1,19 @@
+{
+  "doorbell": "binary_sensor.haustur_offner_ring_action",
+  "name": "Haustür",
+  "open": { "action": "lock.open", "entity": "lock.haustur_offner" },
+  "sound": "~/.local/share/ha-doorbell/dingdong.wav",
+  "output": "pipeweaver_ai",
+  "texts": {
+    "app": "Türklingel",
+    "ring": "Ding-Dong! Es klingelt",
+    "rings": "Ding-Dong! Schon {count}× geklingelt",
+    "click": "Klicken zum Öffnen der Tür",
+    "question": "Jemand steht an der Haustür. Soll ich öffnen?",
+    "title": "Ding-Dong!",
+    "open": "Öffnen",
+    "cancel": "Abbrechen",
+    "opened": "Tür wird geöffnet",
+    "failed": "Tür konnte nicht geöffnet werden"
+  }
+}
