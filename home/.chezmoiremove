@@ -59,3 +59,4 @@
 .config/hypr/screens/util.lua
 .config/hypr/screens/wake.lua
 .config/hypr/screens/windows.lua
+.config/hypr/traymenu.lua

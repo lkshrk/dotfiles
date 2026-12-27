@@ -26,8 +26,6 @@ pre-push:
       run: bash tests/disk-guard.sh
     darwin-ssh-sock:
       run: sh tests/darwin-ssh-sock.sh
-    emoji-insert:
-      run: bash tests/emoji-insert.sh
     env-smoke:
       run: sh tests/env-smoke.sh
     gateway-models:

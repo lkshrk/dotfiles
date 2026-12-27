@@ -40,6 +40,47 @@
           "id": "lkshrk.tray",
           "pinned": [
             "wine-0x100f0-0"
+          ],
+          "menus": [
+            {
+              "title": "Battle.net",
+              "click": "~/.config/omarchy/tray/battlenet focus",
+              "items": [
+                {
+                  "text": "WoW: Forever",
+                  "icon": "~/.config/omarchy/tray/icons/wow.png",
+                  "command": "~/.config/omarchy/tray/battlenet launch \"launch_uid wowf\""
+                },
+                {
+                  "text": "World of Warcraft",
+                  "icon": "~/.config/omarchy/tray/icons/wow.png",
+                  "command": "~/.config/omarchy/tray/battlenet launch \"launch WoW\""
+                },
+                {
+                  "text": "Warcraft III",
+                  "icon": "~/.config/omarchy/tray/icons/warcraft-iii.png",
+                  "command": "~/.config/omarchy/tray/battlenet launch \"launch W3\""
+                },
+                {
+                  "text": "Diablo IV",
+                  "icon": "~/.config/omarchy/tray/icons/diablo-iv.png",
+                  "command": "~/.config/omarchy/tray/battlenet launch \"launch Fen\""
+                },
+                {
+                  "text": "Hearthstone",
+                  "icon": "~/.config/omarchy/tray/icons/hearthstone.png",
+                  "command": "~/.config/omarchy/tray/battlenet launch \"launch WTCG\""
+                },
+                {
+                  "separator": true
+                },
+                {
+                  "text": "Exit Battle.net",
+                  "icon": "~/.config/omarchy/tray/icons/battle-net.png",
+                  "command": "~/.config/omarchy/tray/battlenet exit"
+                }
+              ]
+            }
           ]
         },
         {

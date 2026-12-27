@@ -15,9 +15,11 @@ hl.env("PATH", table.concat(path, ":"))
 
 require("hypr.monitors")
 require("hypr.rules")
-require("hypr.traymenu")
 require("hypr.input")
 require("hypr.bindings")
+local plugin = require("hypr.plugin")
+local tray = plugin("tray")
+if tray.setup then tray.setup({ before_menu = plugin("frames").suspend }) end
 require("hypr.looknfeel")
 require("hypr.autostart")
 

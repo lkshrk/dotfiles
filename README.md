@@ -281,8 +281,4 @@ packages/                 # Brewfiles and pacman/AUR lists per role group
 
 ## Licence
 
-[MIT](LICENSE). Not covered:
-
-- `home/dot_config/omarchy/plugins/lkshrk.tray` is a modified copy of an
-  [Omarchy](https://github.com/omacom/omarchy) plugin: MIT, Copyright (c) David Heinemeier Hansson.
-- Product icons and logos belong to their owners.
+[MIT](LICENSE). Product icons and logos are not covered; they belong to their owners.
