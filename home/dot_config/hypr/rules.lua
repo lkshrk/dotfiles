@@ -54,7 +54,8 @@ o.window({
 }, { fullscreen = true, tag = "+game", suppress_event = "fullscreen maximize activatefocus", render_unfocused = true })
 
 o.window({ modal = true }, { tag = "+dialog" })
-o.window("^(xdg-desktop-portal-gtk|hyprland-share-picker|zenity)$", { tag = "+dialog" })
+-- Browsers ignore the mouse while their file picker (folio-chooser) is open, so it must never sit behind them.
+o.window("^(xdg-desktop-portal-gtk|hyprland-share-picker|zenity|folio-chooser)$", { tag = "+dialog" })
 -- pinentry-gnome3 prompts through gcr-prompter; neither is modal to any window, so pin them to stay on the visible workspace.
 o.window(C.password_prompt_rule, { tag = "+dialog", pin = true })
 o.window({ tag = "dialog" }, { float = true, center = true, pin = true })
