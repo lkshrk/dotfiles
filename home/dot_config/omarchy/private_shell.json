@@ -177,13 +177,15 @@
     "lkshrk.lock",
     "lkshrk.polkit",
     "skal.menu",
-    "lkshrk.notifications"
+    "lkshrk.notifications",
+    "lkshrk.emojis"
   ],
   "disabledPlugins": [
     "omarchy.lock",
     "omarchy.polkit",
     "omarchy.menu",
-    "omarchy.notifications"
+    "omarchy.notifications",
+    "omarchy.emojis"
   ],
   "dock": {
     "pinned": [
@@ -221,6 +223,9 @@
     },
     {
       "id": "lkshrk.notifications"
+    },
+    {
+      "id": "lkshrk.emojis"
     }
   ],
   "version": 1

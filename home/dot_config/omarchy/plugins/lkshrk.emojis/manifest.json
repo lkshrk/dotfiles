@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "lkshrk.emojis",
+  "name": "My Emojis",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Omarchy's emoji picker, opened over the window being typed in.",
+  "omarchy": {
+    "clonedFrom": "omarchy.emojis"
+  },
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "Emojis.qml"
+  }
+}
