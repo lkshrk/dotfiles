@@ -4,8 +4,8 @@ set -euo pipefail
 
 action=${1:-}
 case "$action" in
-  reboot | shutdown | logout) ;;
-  *) echo "usage: $0 reboot|shutdown|logout" >&2; exit 1 ;;
+  reboot | firmware | shutdown | logout) ;;
+  *) echo "usage: $0 reboot|firmware|shutdown|logout" >&2; exit 1 ;;
 esac
 
 # Quitting the apps also quits the terminal that may have launched this, so the rest runs in its own user unit.

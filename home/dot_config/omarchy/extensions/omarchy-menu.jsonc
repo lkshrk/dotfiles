@@ -3,7 +3,8 @@
 
   // Quit apps whole instead of closing each window, so browsers keep all their windows.
   "system.logout": {"icon":"󰍃","label":"Logout","action":"~/.config/hypr/scripts/power logout"},
-  "system.reboot": {"icon":"󰜉","label":"Reboot","action":"~/.config/hypr/scripts/power reboot"},
+  "system.reboot": {"icon":"󰜉","label":"Reboot","alt":"system.firmware","action":"~/.config/hypr/scripts/power reboot"},
+  "system.firmware": {"icon":"󰘚","label":"Reboot to BIOS","description":"Restart into the UEFI firmware setup","when":"[[ -d /sys/firmware/efi ]]","action":"~/.config/hypr/scripts/power firmware"},
   "system.shutdown": {"icon":"󰐥","label":"Shutdown","action":"~/.config/hypr/scripts/power shutdown"},
 
   // Omarchy's list shows its Super defaults, which keyd leaves no key for; this one lists bindings.lua.
