@@ -352,8 +352,9 @@ if [ "$(uname -s)" = Linux ] && command -v script >/dev/null 2>&1; then
   mkdir -p "$tmpdir/killed/bin"
   printf '#!/bin/sh\nstty raw\nkill -9 $$\n' >"$tmpdir/killed/bin/agent-run"
   chmod +x "$tmpdir/killed/bin/agent-run"
+  # On a terminal without a width, uutils stty (Ubuntu) prints one setting per line.
   # shellcheck disable=SC2016
-  printf '%s\n' '. "$1"' 'agent_run claude || echo "code=$?"' 'stty -a' >"$tmpdir/killed/session"
+  printf '%s\n' '. "$1"' 'agent_run claude || echo "code=$?"' 'stty -a | tr "\n" " "' >"$tmpdir/killed/session"
   out=$(ENV_DIR="$tmpdir/killed" script -qec "sh '$tmpdir/killed/session' '$ENV_PACKAGE_DIR/functions/agents'" /dev/null </dev/null)
   for want in 'code=137' 'claude was killed (signal 9)' "$(printf '\033[?1003l')" ' icanon'; do
     case $out in
