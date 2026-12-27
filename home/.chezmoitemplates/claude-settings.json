@@ -102,6 +102,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash|mcp__plugin_context-mode_context-mode__ctx_(execute|batch).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/disk-guard",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -111,6 +121,15 @@
             "type": "command",
             "command": "~/.claude/hooks/knowledge-sync",
             "timeout": 30
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/disk-guard",
+            "timeout": 5
           }
         ]
       }

@@ -78,6 +78,11 @@ For each launch `agent-run`:
    `/tmp/agent/do/request.sh`; `agent-do` in a terminal outside shows it,
    runs it after a yes and saves the output for the agent.
 
+   Throwaway files go to `/tmp/agent` (small, cleaned after 24 hours) or
+   `~/.cache/agent` (big, cleaned after 7 days) by `user-tmpfiles.d/agent-tmp.conf`
+   on Linux. Claude's `disk-guard` hook warns below 60 GB free and refuses builds
+   and big downloads below 25 GB (`AGENT_DISK_WARN_GB`, `AGENT_DISK_BLOCK_GB`).
+
 `claude` and `codex` are shell functions (`functions/agents`, loaded by
 `profile.sh`) because Claude's own installer owns `~/.local/bin/claude`. OpenCode
 is reached through a symlink, so launches outside zsh get their secrets too:

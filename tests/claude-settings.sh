@@ -59,6 +59,7 @@ q '.permissions.deny | index("Read(~/.ssh/**)") and index("Edit(//run/user/*/vau
 q '.hooks.PreToolUse[0].hooks[0]._apm_source == "pkg"' "another writer's hook was dropped"
 q '[.hooks.PreToolUse[].hooks[].command] | index("rtk hook claude")' 'the rtk hook is missing'
 q '[.hooks.SessionStart[].hooks[].command] | index("~/.claude/hooks/knowledge-sync")' 'the knowledge-sync hook is missing'
+q '[.hooks.SessionStart, .hooks.PreToolUse | [.[].hooks[].command] | index("~/.claude/hooks/disk-guard")] | all' 'the disk-guard hook is missing'
 q '.hooks.Stop[0].hooks[0].command == "bell"' 'an unrelated hook event was dropped'
 q '.enabledPlugins == {"p@m": true} and .remote.defaultEnvironmentId == "env_x"' 'machine-written keys changed'
 
@@ -75,7 +76,7 @@ cmp -s "$tmp/reordered.json" "$tmp/reordered.out" || fail 'a merged file in anot
 
 : > "$tmp/empty.json"
 render < "$tmp/empty.json" > "$tmp/fresh.json"
-jq -e '.statusLine.command and (.hooks.PreToolUse | length == 1)' "$tmp/fresh.json" >/dev/null ||
+jq -e '.statusLine.command and (.hooks.PreToolUse | length == 2)' "$tmp/fresh.json" >/dev/null ||
   fail 'a missing file is not created with the tracked settings'
 
 printf '%s\n' 'claude settings: merge, idempotence and secret checks passed'

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# SessionStart and PreToolUse: warn the agent when disk space is low, refuse builds and big downloads when it is nearly gone.
+set -uo pipefail
+
+warn_gb=${AGENT_DISK_WARN_GB:-60}
+block_gb=${AGENT_DISK_BLOCK_GB:-25}
+scratch=${XDG_CACHE_HOME:-$HOME/.cache}/agent
+advice="Delete throwaway files you created yourself first; ask the user before deleting anything else. dev-clean (dry run by default) lists caches and merged worktrees that can go."
+
+command -v jq >/dev/null 2>&1 || exit 0
+input=$(cat)
+event=$(jq -r '.hook_event_name // empty' <<<"$input" 2>/dev/null)
+[ "$event" != SessionStart ] || (umask 077 && mkdir -p "$scratch") 2>/dev/null
+
+free_kb=$(df -Pk "$HOME" 2>/dev/null | awk 'NR == 2 { print $4 }')
+[[ $free_kb =~ ^[0-9]+$ ]] || exit 0
+free_gb=$((free_kb / 1048576))
+[ "$free_gb" -lt "$warn_gb" ] || exit 0
+
+if [ "$event" = SessionStart ]; then
+  echo "Low disk space: $free_gb GB free on the home drive. Below $block_gb GB, builds and big downloads are refused. $advice"
+  exit 0
+fi
+[ "$event" = PreToolUse ] || exit 0
+
+heavy='(^|[^[:alnum:]_./-])(docker( +(buildx|compose|image))? +(build|pull|up|run|load)|(cargo|go|gradle|\./gradlew|mvn|cmake|ninja|make|just) +[^|;&]*(build|test|install|assemble|package|all)|(pnpm|npm|yarn|bun) +(i|install|ci|add|build|run +build)|uv +(sync|pip +install)|pip3? +install|git +clone|wget|aria2c|curl +[^|;&]*(-[a-zA-Z]*[oO]|--output|--remote-name)|osmium +(extract|merge|cat)|(playwright|mise) +install)([^[:alnum:]_-]|$)'
+if [ "$free_gb" -lt "$block_gb" ]; then
+  command=$(jq -r '.tool_input | .command // .code // ([.. | strings] | join("\n"))' <<<"$input")
+  if grep -Eq -- "$heavy" <<<"$command"; then
+    jq -n --arg reason "Refused: only $free_gb GB free on the home drive, and this command may write a lot. $advice Then run it again. Do not work around this check; if you cannot free enough, tell the user." \
+      '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
+    exit 0
+  fi
+fi
+
+# One reminder every 10 minutes per session, not one per command.
+session=$(jq -r '.session_id // "none" | gsub("[^A-Za-z0-9-]"; "")' <<<"$input")
+stamp=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/disk-guard-$session
+[ -z "$(find "$stamp" -mmin -10 2>/dev/null)" ] || exit 0
+touch "$stamp" 2>/dev/null
+jq -n --arg text "Low disk space: $free_gb GB free on the home drive. $advice" \
+  '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $text}}'
