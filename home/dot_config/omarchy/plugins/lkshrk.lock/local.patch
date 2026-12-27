@@ -1,15 +1,16 @@
 --- a/LockView.qml
 +++ b/LockView.qml
-@@ -21,6 +21,8 @@
+@@ -21,6 +21,9 @@
    property bool loadBackground: true
    property string passwordText: ""
    property bool syncingPasswordText: false
 +  // Side screens hide the field but keep it focusable, so typing still works wherever the keyboard focus lands.
 +  property bool primary: true
++  property bool displayAsleep: false
    property bool viewReady: false
  
    readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
-@@ -161,6 +163,7 @@
+@@ -161,6 +164,7 @@
        width: root.fieldWidth
        height: root.fieldHeight
        anchors.centerIn: parent
@@ -17,13 +18,32 @@
        color: Commons.Color.lock.background
        borderSpec: root.inputBorderSpec
        radius: Style.cornerRadius
+@@ -227,8 +231,9 @@
+         }
+ 
+         Keys.onPressed: function(event) {
++          var wakeKey = root.displayAsleep
+           root.wakeRequested()
+-          if (event.isAutoRepeat && root.dropsAutoRepeat(event.key)) {
++          if (wakeKey || (event.isAutoRepeat && root.dropsAutoRepeat(event.key))) {
+             event.accepted = true
+             return
+           }
 --- a/Service.qml
 +++ b/Service.qml
-@@ -98,6 +98,13 @@
+@@ -98,6 +98,21 @@
      return realScreenCount() > 0
    }
  
 +  MainScreen { id: mainScreen }
++
++  // The key that lights the screens must not end up in the password. The idle monitor can report the wake before that key arrives.
++  property bool displayAsleep: false
++  Timer {
++    id: wakeKeyTimer
++    interval: 400
++    onTriggered: root.displayAsleep = false
++  }
 +
 +  // Without the main monitor attached no screen matches, so every surface keeps its password field.
 +  function mainScreenName() {
@@ -33,7 +53,24 @@
    function queueSessionLock() {
      pendingSessionLock = true
      if (!sessionLockStabilizeTimer.running) logEvent("lock-pending: screen-stabilizing")
-@@ -534,6 +541,7 @@
+@@ -278,6 +293,7 @@
+       delayMs = Math.max(delayMs || 0, idleBlankTimer.resumeMs)
+     }
+     if (!wakeProcess.running) wakeProcess.running = true
++    if (displayAsleep && !wakeKeyTimer.running) wakeKeyTimer.start()
+     if (lockRequested) armBlankTimer(delayMs)
+     resumeFingerprint()
+     nudgeFingerprint()
+@@ -371,6 +387,8 @@
+   }
+ 
+   function runBlank() {
++    displayAsleep = true
++    wakeKeyTimer.stop()
+     pauseFingerprint()
+     if (!blankProcess.running) blankProcess.running = true
+   }
+@@ -534,6 +552,7 @@
        LockView {
          id: lockView
          anchors.fill: parent
@@ -41,7 +78,15 @@
          readonly property var wallpaperRequest: root.lockWallpaperRequest(lockSurface.screen, width, height)
          backgroundPath: root.backgroundPath
          videoPosterPath: root.videoPosterPath
-@@ -853,7 +861,8 @@
+@@ -546,6 +565,7 @@
+         failureMessage: root.failureMessage
+         failedAttempts: root.failedAttempts
+         inputEnabled: root.lockRequested
++        displayAsleep: root.displayAsleep
+         loadBackground: root.locked
+         passwordText: root.enteredPassword
+         onPasswordTextEdited: function(password) { root.enteredPassword = password }
+@@ -853,7 +873,8 @@
  
    Timer {
      id: idleBlankTimer
@@ -51,3 +96,16 @@
      // A resume reaches this as soon as the kernel thaws, seconds before the
      // panel lights (on NVIDIA it waits out a VT switch and a modeset), so the
      // idle run-up blanked the lock just as it appeared.
+@@ -1005,6 +1026,12 @@
+       return "ok"
+     }
+ 
++    function blank(): string {
++      if (!root.currentlyLocked()) return "unlocked"
++      root.runBlank()
++      return "ok"
++    }
++
+     function status(): string {
+       return JSON.stringify({
+         locked: root.currentlyLocked(),

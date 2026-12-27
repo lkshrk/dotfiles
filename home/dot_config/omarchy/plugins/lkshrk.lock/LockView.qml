@@ -23,6 +23,7 @@ Item {
   property bool syncingPasswordText: false
   // Side screens hide the field but keep it focusable, so typing still works wherever the keyboard focus lands.
   property bool primary: true
+  property bool displayAsleep: false
   property bool viewReady: false
 
   readonly property string placeholderText: Commons.I18n.t("lock.enterPassword")
@@ -230,8 +231,9 @@ Item {
         }
 
         Keys.onPressed: function(event) {
+          var wakeKey = root.displayAsleep
           root.wakeRequested()
-          if (event.isAutoRepeat && root.dropsAutoRepeat(event.key)) {
+          if (wakeKey || (event.isAutoRepeat && root.dropsAutoRepeat(event.key))) {
             event.accepted = true
             return
           }

@@ -100,6 +100,14 @@ Item {
 
   MainScreen { id: mainScreen }
 
+  // The key that lights the screens must not end up in the password. The idle monitor can report the wake before that key arrives.
+  property bool displayAsleep: false
+  Timer {
+    id: wakeKeyTimer
+    interval: 400
+    onTriggered: root.displayAsleep = false
+  }
+
   // Without the main monitor attached no screen matches, so every surface keeps its password field.
   function mainScreenName() {
     return mainScreen.screen ? mainScreen.screen.name : ""
@@ -285,6 +293,7 @@ Item {
       delayMs = Math.max(delayMs || 0, idleBlankTimer.resumeMs)
     }
     if (!wakeProcess.running) wakeProcess.running = true
+    if (displayAsleep && !wakeKeyTimer.running) wakeKeyTimer.start()
     if (lockRequested) armBlankTimer(delayMs)
     resumeFingerprint()
     nudgeFingerprint()
@@ -378,6 +387,8 @@ Item {
   }
 
   function runBlank() {
+    displayAsleep = true
+    wakeKeyTimer.stop()
     pauseFingerprint()
     if (!blankProcess.running) blankProcess.running = true
   }
@@ -554,6 +565,7 @@ Item {
         failureMessage: root.failureMessage
         failedAttempts: root.failedAttempts
         inputEnabled: root.lockRequested
+        displayAsleep: root.displayAsleep
         loadBackground: root.locked
         passwordText: root.enteredPassword
         onPasswordTextEdited: function(password) { root.enteredPassword = password }
@@ -1011,6 +1023,12 @@ Item {
     function wake(): string {
       if (!root.currentlyLocked()) return "unlocked"
       root.runWake()
+      return "ok"
+    }
+
+    function blank(): string {
+      if (!root.currentlyLocked()) return "unlocked"
+      root.runBlank()
       return "ok"
     }
 

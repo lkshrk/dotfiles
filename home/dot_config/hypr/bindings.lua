@@ -257,8 +257,8 @@ bind("Capture", "SUPER + CTRL + SHIFT + code:13", "Screenshot region or window t
 
 bind("System", "SUPER + SPACE", "Omarchy menu", M.menu)
 hyper("System", "H", "Keybindings (this list)", scripts .. "/keybindings")
--- The Keychron sends Ctrl + Super + Q for Fn + L, the Mac lock key.
-bind("System", "SUPER + CTRL + Q", "Lock and turn off screens (Fn + L)", "omarchy-system-lock && sleep 1 && omarchy-brightness-display off")
+-- The Keychron sends Ctrl + Super + Q for Fn + L, the Mac lock key. The lock turns the screens off itself so it can ignore the key that wakes them.
+bind("System", "SUPER + CTRL + Q", "Lock and turn off screens (Fn + L)", "omarchy-system-lock && sleep 1 && { omarchy-shell lock blank || omarchy-brightness-display off; }")
 bind("System", "XF86Calculator", "Calculator", "omacalc")
 
 -- Omarchy's defaults sit on plain Super, which keyd leaves no key for (hyprland.lua turns them off);
