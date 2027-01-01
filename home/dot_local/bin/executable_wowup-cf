@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The AppImage replaces itself on updates; a version in its name would move it and break this path.
+exec "$HOME/Applications/WowUp-CF.AppImage" "$@"

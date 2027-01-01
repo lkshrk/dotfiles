@@ -70,6 +70,7 @@ Library/LaunchAgents/com.lkshrk.sleep-on-lock.plist
 .local/share/omarchy-plugins
 .local/bin/webapp-focus
 .local/bin/webapp-open-url
+.local/bin/wowup-cf
 .local/share/applications
 .local/share/ha-doorbell
 .local/share/icons

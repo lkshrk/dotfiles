@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=WowUp CF
+Comment=World of Warcraft addon updater
+Exec=wowup-cf %U
+Icon=wowup-cf
+Terminal=false
+Categories=Game;
+MimeType=x-scheme-handler/wowup;x-scheme-handler/curseforge;
+StartupWMClass=WowUpCf
