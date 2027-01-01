@@ -50,7 +50,7 @@ assert s["two"] == {"url": "https://x.invalid", "env_http_headers": {"k": "VAR"}
 EOF
 [ -f "$home/.claude/skills/a/SKILL.md" ] && [ -d "$home/.claude/skills/own" ] || fail 'skills were not linked'
 [ -z "$(run "$spec")" ] || fail 'a second run changed something'
-run "${spec/'["*"]'/'["a"]'}" >/dev/null
+run "$(sed 's/\["\*"\]/["a"]/' <<<"$spec")" >/dev/null
 [ ! -L "$home/.claude/skills/b" ] && [ -L "$home/.claude/skills/a" ] || fail 'a dropped skill was kept'
 rm "$home/.claude/skills/a"; mkdir "$home/.claude/skills/a"
 ! run "$spec" >/dev/null 2>&1 && [ ! -L "$home/.claude/skills/a" ] || fail 'a hand-made skill was replaced'

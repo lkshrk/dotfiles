@@ -37,6 +37,8 @@ def lefthook(text):
         key = line.strip()
         if key.startswith("run:") and re.search(r"command -v|\bif\b|\|\||;|&&", key):
             yield f"lefthook.yml:{number} run must be one plain command: {key}"
+        if "tests/" in key and key.startswith("run:") and not key.startswith("run: python3 scripts/run-test.py "):
+            yield f"lefthook.yml:{number} must go through scripts/run-test.py: {key}"
         if re.match(r"(skip|exclude|exclude_tags):", key):
             yield f"lefthook.yml:{number} may not skip: {key}"
         if key.startswith("only:") and (key != "only:" or lines[number].strip() != LINUX_ONLY):

@@ -47,6 +47,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install chezmoi and shellcheck
         run: brew install chezmoi shellcheck
+      - uses: jdx/mise-action@v2
+        with:
+          mise_toml: |
+            [tools]
+            uv = "0.13.12"
+            claude = "2.1.358"
+      - name: Agent setup and the migration from APM
+        run: |
+          python3 scripts/run-test.py /bin/bash tests/agents-sync.sh
+          python3 scripts/run-test.py /bin/bash tests/agents-sync-claude.sh
       - name: Render the Mac hosts on macOS
         run: RENDER_HOSTS="$MAC_HOSTS" RENDER_OS=native bash tests/render-hosts.sh
       - name: Scripts parse under bash 3.2, zsh files parse

@@ -13,89 +13,93 @@ pre-push:
   parallel: true
   commands:
     agent-do:
-      run: sh tests/agent-do.sh
+      run: python3 scripts/run-test.py sh tests/agent-do.sh
     agent-run-smoke:
-      run: sh tests/agent-run-smoke.sh
+      run: python3 scripts/run-test.py sh tests/agent-run-smoke.sh
     check-agent-paths:
-      run: python3 tests/check-agent-paths.py
+      run: python3 scripts/run-test.py python3 tests/check-agent-paths.py
     check-shell-clones:
-      run: bash tests/check-shell-clones.sh
+      run: python3 scripts/run-test.py bash tests/check-shell-clones.sh
     check-system-health:
-      run: bash tests/check-system-health.sh
+      run: python3 scripts/run-test.py bash tests/check-system-health.sh
     sync-shell-clones:
-      run: bash tests/sync-shell-clones.sh
+      run: python3 scripts/run-test.py bash tests/sync-shell-clones.sh
     disk-guard:
-      run: bash tests/disk-guard.sh
+      run: python3 scripts/run-test.py bash tests/disk-guard.sh
     darwin-ssh-sock:
-      run: sh tests/darwin-ssh-sock.sh
+      run: python3 scripts/run-test.py sh tests/darwin-ssh-sock.sh
     env-smoke:
-      run: sh tests/env-smoke.sh
+      run: python3 scripts/run-test.py sh tests/env-smoke.sh
     gateway-models:
-      run: sh tests/gateway-models.sh
+      run: python3 scripts/run-test.py sh tests/gateway-models.sh
     gii-union:
-      run: bash tests/gii-union.sh
+      run: python3 scripts/run-test.py bash tests/gii-union.sh
     hypr-wow-protection:
-      run: lua tests/hypr-wow-protection.lua
+      run: python3 scripts/run-test.py lua tests/hypr-wow-protection.lua
     # Lefthook skips jobs when HEAD has no unpushed files; listing the script itself keeps this one running.
     gitleaks:
       files: echo scripts/gitleaks-pre-push.sh
       use_stdin: true
       run: sh {files}
     gitleaks-pre-push:
-      run: sh tests/gitleaks-pre-push.sh
+      run: python3 scripts/run-test.py sh tests/gitleaks-pre-push.sh
     hammerspoon-hotkeys:
-      run: lua tests/hammerspoon-hotkeys.lua
+      run: python3 scripts/run-test.py lua tests/hammerspoon-hotkeys.lua
     local-agents-token:
-      run: python3 tests/local-agents-token.py
+      run: python3 scripts/run-test.py python3 tests/local-agents-token.py
     macos-scripts:
-      run: bash tests/macos-scripts.sh
+      run: python3 scripts/run-test.py bash tests/macos-scripts.sh
     nvim-omarchy-theme:
-      run: bash tests/nvim-omarchy-theme.sh
+      run: python3 scripts/run-test.py bash tests/nvim-omarchy-theme.sh
     omarchy-agent:
-      run: bash tests/omarchy-agent.sh
+      run: python3 scripts/run-test.py bash tests/omarchy-agent.sh
     omarchy-fstab-validation:
-      run: bash tests/omarchy-fstab-validation.sh
+      run: python3 scripts/run-test.py bash tests/omarchy-fstab-validation.sh
     opendeck-profiles:
-      run: bash tests/opendeck-profiles.sh
+      run: python3 scripts/run-test.py bash tests/opendeck-profiles.sh
     soft-compact:
-      run: claude plugin test agents/plugins/soft-compact
+      run: python3 scripts/run-test.py claude plugin test agents/plugins/soft-compact
     peon-stop-filter:
-      run: bash tests/peon-stop-filter.sh
+      run: python3 scripts/run-test.py bash tests/peon-stop-filter.sh
     claude-settings:
-      run: sh tests/claude-settings.sh
+      run: python3 scripts/run-test.py sh tests/claude-settings.sh
     no-skips:
-      run: python3 tests/no-skips.py
+      run: python3 scripts/run-test.py python3 tests/no-skips.py
+    agents-sync-claude:
+      run: python3 scripts/run-test.py bash tests/agents-sync-claude.sh
+    run-test:
+      run: python3 scripts/run-test.py bash tests/run-test.sh
     agents-sync:
-      run: bash tests/agents-sync.sh
+      run: python3 scripts/run-test.py bash tests/agents-sync.sh
     opencode-config-smoke:
-      run: sh tests/opencode-config-smoke.sh
+      run: python3 scripts/run-test.py sh tests/opencode-config-smoke.sh
     package-lists:
-      run: bash tests/package-lists.sh
+      run: python3 scripts/run-test.py bash tests/package-lists.sh
     render-hosts:
-      run: bash tests/render-hosts.sh
+      run: python3 scripts/run-test.py bash tests/render-hosts.sh
     repository-git-hooks:
-      run: python3 tests/repository-git-hooks.py
+      run: python3 scripts/run-test.py python3 tests/repository-git-hooks.py
     tmux-autosave:
-      run: bash tests/tmux-autosave.sh
+      run: python3 scripts/run-test.py bash tests/tmux-autosave.sh
     tmux-omarchy-theme:
-      run: bash tests/tmux-omarchy-theme.sh
+      run: python3 scripts/run-test.py bash tests/tmux-omarchy-theme.sh
     usb-hang-recover:
-      run: bash tests/usb-hang-recover.sh
+      run: python3 scripts/run-test.py bash tests/usb-hang-recover.sh
     usb-hang-udev:
-      run: bash tests/usb-hang-udev.sh
+      run: python3 scripts/run-test.py bash tests/usb-hang-udev.sh
     h-cloud-renewal:
-      run: bash tests/h-cloud-renewal.sh
+      run: python3 scripts/run-test.py bash tests/h-cloud-renewal.sh
       only:
         - run: '[ "$(uname -s)" = Linux ]'
     vault-env:
-      run: bash tests/vault-env.sh
+      run: python3 scripts/run-test.py bash tests/vault-env.sh
     vault-unlock:
-      run: bash tests/vault-unlock.sh
+      run: python3 scripts/run-test.py bash tests/vault-unlock.sh
     yabai-focus-app:
-      run: bash tests/yabai-focus-app.sh
+      run: python3 scripts/run-test.py bash tests/yabai-focus-app.sh
     yabai-obsidian-layout:
-      run: bash tests/yabai-obsidian-layout.sh
+      run: python3 scripts/run-test.py bash tests/yabai-obsidian-layout.sh
     yabai-pip-placement:
-      run: bash tests/yabai-pip-placement.sh
+      run: python3 scripts/run-test.py bash tests/yabai-pip-placement.sh
     yabai-window-created:
-      run: bash tests/yabai-window-created.sh
+      run: python3 scripts/run-test.py bash tests/yabai-window-created.sh

@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+trap 'if [ -f "$tmp/state.pids" ]; then xargs kill < "$tmp/state.pids" 2>/dev/null || true; fi; rm -rf "$tmp"' EXIT
 unlock="$("$repo/scripts/render-home.sh" towerr "$tmp/render")/.config/env/bin/vault-unlock"
 export XDG_RUNTIME_DIR="$tmp/run" FAKE_VAULT="$tmp/state" DISPLAY=:0
 unset VAULT_ACCOUNT AGENT_VAULT_STATE BITWARDENCLI_APPDATA_DIR
@@ -24,7 +24,8 @@ case $1 in
     echo x >> "$FAKE_VAULT/prompts"
     [ "${FAKE_VAULT_UNLOCK:-ok}" = ok ] || exit 1
     printf 'fake-session-key'
-    sleep 30 ;;
+    echo $$ >> "$FAKE_VAULT.pids"
+    exec sleep 30 ;;
   sync) [ "$BW_SESSION" = fake-session-key ] && [ "$BITWARDEN_DESKTOP_PROXY_PATH" != "" ] && : > "$FAKE_VAULT/synced" ;;
   lock) : > "$FAKE_VAULT/locked" ;;
   *) exit 1 ;;

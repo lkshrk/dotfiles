@@ -182,12 +182,13 @@ throwaway `HOME`; it is slow, so run it by hand.
 
 A test never skips itself: a missing tool is a failure, and a Linux-only feature is
 limited with `only` in `lefthook.yml`. `tests/no-skips.py` enforces this and that
-every test is registered. `nvim-omarchy-theme` downloads pinned themes and plugins
+every test is registered. `scripts/run-test.py` runs each one, stops it after 90
+seconds and fails it if it leaves processes behind, which would stall a push. `nvim-omarchy-theme` downloads pinned themes and plugins
 (`scripts/nvim-test-fixtures.sh`) where they aren't installed.
 
 GitHub Actions (`.github/workflows/ci.yml`) installs the tools, runs the `pre-push`
-list on Ubuntu and fails if anything in its output was skipped. On
-macOS renders the Mac hosts with the real OS, runs `tests/macos-scripts.sh`
+list on Ubuntu and fails if anything in its output was skipped. On macOS it runs
+the agent setup tests, including the migration from APM, renders the Mac hosts with the real OS, runs `tests/macos-scripts.sh`
 (bash 3.2, no bash-4 syntax, `zsh -n`) and `tests/brewfile-entries.sh` (every
 Brewfile entry resolves with `brew info`; needs brew and network).
 
