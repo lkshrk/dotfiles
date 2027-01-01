@@ -120,14 +120,16 @@ chezmoi status              # managed files that differ, either direction
   holds snippets the scripts share and the bases of modify templates (files
   an app rewrites): the Zed settings and the OpenDeck profiles, whose live
   toggle and mute state (`current_state`, `mute_profile_index`) survives an
-  apply. `dotpush` skips modify templates: copy profile edits made in
-  OpenDeck into the base by hand.
+  apply. `dotpush` saves profile edits and key icons made in OpenDeck through
+  `scripts/opendeck-save.py`; run it before an apply, which resets unsaved
+  edits. To apply a profile edited in the repo, quit OpenDeck first: it writes
+  its own copy when it exits. `dotpush` skips the other modify templates.
 - Source names follow chezmoi: `dot_config/` for `.config/`, `executable_`
   for scripts, `symlink_` for the few links that stay links.
 - `scripts/render-home.sh <host>` writes a host's files into a temp directory;
   tests that need deployed names use it.
 - zsh helpers: `dotsync` (`chezmoi update`), `dotcheck` (`chezmoi status`),
-  `dottrack PATH` (`chezmoi add`), `dotpush [PATH]` (`chezmoi re-add`).
+  `dottrack PATH` (`chezmoi add`), `dotpush [PATH]` (`chezmoi re-add` plus the OpenDeck profiles).
 
 **Stow to chezmoi** (the two Macs still on the old links): pull, then
 `scripts/migrate-to-chezmoi.sh --dry-run` shows the plan and

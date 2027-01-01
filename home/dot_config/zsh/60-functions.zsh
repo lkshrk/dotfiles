@@ -99,7 +99,12 @@ csh() {
 alias dotsync='chezmoi update'
 alias dotcheck='chezmoi status'
 alias dottrack='chezmoi add'
-alias dotpush='chezmoi re-add'
+
+# re-add skips modify templates, so the OpenDeck profiles have their own script.
+function dotpush {
+  chezmoi re-add "$@" || return
+  [[ $# -gt 0 && "$*" != *opendeck* ]] || python3 "$(chezmoi source-path)/../scripts/opendeck-save.py"
+}
 
 vaulttoken() {
   local token="${1:-}"

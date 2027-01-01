@@ -53,4 +53,50 @@ toggle["current_state"] = toggle["children"][1]["current_state"] = 0
 assert out == want, "fields other than the live state differ from the repo"
 EOF
 
-echo "PASS: OpenDeck profiles keep live toggle and mute state; everything else comes from the repo"
+src="$tmp/src"
+live="$tmp/opendeck"
+deck=sd-EL18L1A02195
+mkdir -p "$src/.chezmoitemplates" "$src/dot_config" "$live/profiles/$deck" "$live/images/$deck/Default/Keypad.1.0" "$live/images/$deck/Default/Encoder.1.0"
+cp -R "$repo/home/.chezmoitemplates/opendeck" "$src/.chezmoitemplates/"
+cp -R "$repo/home/dot_config/opendeck" "$src/dot_config/"
+cp -R "$src" "$tmp/before"
+save() { python3 -I "$repo/scripts/opendeck-save.py" "$live" "$src"; }
+
+[ -z "$(save)" ] || { echo "FAIL: saving without live profiles reported a change" >&2; exit 1; }
+cp "$repo/home/.chezmoitemplates/opendeck/Alt.json" "$live/profiles/$deck/Alt.json"
+python3 -I - "$repo/home/.chezmoitemplates/opendeck/Default.json" "$live/profiles/$deck/Default.json" <<'EOF'
+import json, sys
+p = json.load(open(sys.argv[1]))
+p["keys"][0]["current_state"] = 1 - p["keys"][0]["current_state"]
+knob = p["sliders"][1]["settings"]
+knob["mute_profile_index"] = 1 - knob["mute_profile_index"]
+json.dump(p, open(sys.argv[2], "w"), indent=2, ensure_ascii=False)
+EOF
+echo drawn > "$live/images/$deck/Default/Encoder.1.0/0.png"
+if [ -n "$(save)" ] || ! diff -r "$tmp/before" "$src"; then echo "FAIL: toggle state, mute state or a drawn dial image was saved" >&2; exit 1; fi
+
+python3 -I - "$live/profiles/$deck/Default.json" <<'EOF'
+import json, sys
+p = json.load(open(sys.argv[1]))
+p["keys"][1]["settings"]["down"] = "edited in OpenDeck ♪"
+json.dump(p, open(sys.argv[1], "w"), indent=2, ensure_ascii=False)
+EOF
+echo '<svg/>' > "$live/images/$deck/Default/Keypad.1.0/0.svg"
+save > "$tmp/saved"
+[ "$(wc -l < "$tmp/saved")" -eq 2 ] || { echo "FAIL: expected one profile and one icon to be saved" >&2; cat "$tmp/saved" >&2; exit 1; }
+cmp "$live/images/$deck/Default/Keypad.1.0/0.svg" "$src/dot_config/opendeck/images/$deck/Default/Keypad.1.0/create_0.svg"
+python3 -I - "$tmp/before" "$src" <<'EOF'
+import json, sys
+before, after = (json.load(open(f"{d}/.chezmoitemplates/opendeck/Default.json")) for d in sys.argv[1:])
+assert after["keys"][1]["settings"]["down"] == "edited in OpenDeck ♪", "the edit was not saved"
+after["keys"][1]["settings"] = before["keys"][1]["settings"]
+assert after == before, "more than the edit was saved"
+EOF
+[ -z "$(save)" ] || { echo "FAIL: a second save reported a change" >&2; exit 1; }
+
+cp "$src/.chezmoitemplates/opendeck/Default.json" "$tmp/kept.json"
+echo '{' > "$live/profiles/$deck/Default.json"
+if save 2>/dev/null; then echo "FAIL: a broken live profile was accepted" >&2; exit 1; fi
+cmp "$tmp/kept.json" "$src/.chezmoitemplates/opendeck/Default.json"
+
+echo "PASS: applying keeps live toggle and mute state; saving takes edits and icons, not state or drawn images"
