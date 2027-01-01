@@ -10,7 +10,7 @@ trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
 ENV_PACKAGE_DIR="$("$repo/scripts/render-home.sh" towerr "$tmpdir/render")/.config/env"
 mkdir -p "$tmpdir/env/bin" "$tmpdir/bin" "$tmpdir/rbw" "$tmpdir/shim" "$tmpdir/sys"
 # A PATH without a real bw or rbw, so no test can read the vault.
-for tool in sh sed readlink tr cat uname dirname env mkdir id find grep base64 cp mv rm date; do
+for tool in sh sed readlink tr cat uname dirname env mkdir id find grep base64 cp mv rm date mktemp sleep ln; do
   ln -s "$(command -v "$tool")" "$tmpdir/sys/$tool"
 done
 env_dir=$tmpdir/env
@@ -65,6 +65,23 @@ field() { printf '%s\n' "$1" | sed -n "s/^$2=//p"; }
 expect() {
   [ "$(field "$1" "$2")" = "$3" ] || fail "$4: unexpected $2"
 }
+
+# shellcheck disable=SC2016
+printf '#!/bin/sh\nprintf "%%s\\n" "$TMPDIR"\n: >"$TMPDIR/left"\n: >"$TMPDIR/node-compile-cache/entry"\n' >"$tmpdir/scratch-client"
+chmod +x "$tmpdir/scratch-client"
+echo 1 >"$tmpdir/procs"
+scratch=$(PATH=$without_rbw HOME=$tmpdir/home XDG_CACHE_HOME=$tmpdir/cache AGENT_SANDBOX=0 AGENT_OOM_GUARD=1 \
+  AGENT_SCOPE_PROCS=$tmpdir/procs CLAUDE_BIN=$tmpdir/scratch-client "$env_dir/bin/agent-run" --launch claude 2>/dev/null)
+case $scratch in
+  "$tmpdir/cache/agent/s."*) ;;
+  *) fail "a session got no scratch folder of its own: $scratch" ;;
+esac
+sleep 7
+[ -f "$scratch/left" ] || fail 'the scratch folder was deleted while a process of the session was running'
+: >"$tmpdir/procs"
+for _ in 1 2 3 4 5 6 7 8; do [ -d "$scratch" ] || break; sleep 1; done
+[ ! -e "$scratch" ] || fail 'the scratch folder outlived its session'
+[ -f "$tmpdir/cache/agent/node-compile-cache/entry" ] || fail 'the shared Node cache was lost with the session'
 
 shortcut_test=$(PATH=$with_rbw ENV_DIR=$ENV_PACKAGE_DIR sh -ic '
   . "$ENV_DIR/functions/agents"

@@ -8,7 +8,7 @@ fail() { printf 'disk guard: %s\n' "$1" >&2; exit 1; }
 
 mkdir "$tmp/bin" "$tmp/run"
 # shellcheck disable=SC2016
-printf '#!/bin/sh\n[ "$2" != "$HOME" ] || exit 1\necho header\necho "disk 1 1 $((FREE_GB * 1048576)) 1%% /"\n' > "$tmp/bin/df"
+printf '#!/bin/sh\n[ "$2" != "$HOME" ] || exit 1\necho header\ncase "$2" in /tmp) echo "${TMP_FS:-tmpfs} 1 1 1 ${TMP_PCT:-10}%% /tmp" ;; *) echo "disk 1 1 $((FREE_GB * 1048576)) 1%% /" ;; esac\n' > "$tmp/bin/df"
 chmod +x "$tmp/bin/df"
 
 # usage: guard <free GB> <event> <session> [command] [input field]
@@ -45,5 +45,14 @@ for command in 'rm -rf ~/.cache/agent/x' 'docker system prune' 'docker image rm 
   'go run ./cmd/firewall' 'make clean'; do
   ! guard 10 PreToolUse e "$command" | denied || fail "refused: $command"
 done
+
+export TMP_PCT=70
+[[ $(guard 100 SessionStart f) == *'/tmp is 70% full'* ]] || fail 'a full /tmp gave no warning at session start'
+guard 100 PreToolUse f 'ls' | jq -e '.hookSpecificOutput | (.additionalContext | test("/tmp is 70% full")) and (has("permissionDecision") | not)' >/dev/null ||
+  fail 'a full /tmp did not warn without blocking'
+[ -z "$(guard 100 PreToolUse f 'ls')" ] || fail 'the /tmp warning was repeated within 10 minutes'
+guard 10 PreToolUse g 'docker build .' | denied || fail 'a full /tmp hid the refusal for the home drive'
+[ -z "$(TMP_FS=disk guard 100 PreToolUse h 'ls')" ] || fail 'a /tmp that is not in RAM gave a warning'
+unset TMP_PCT
 
 printf '%s\n' 'disk guard: warning, throttling and blocking checks passed'

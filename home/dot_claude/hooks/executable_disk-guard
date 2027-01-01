@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# SessionStart and PreToolUse: warn the agent when disk space is low, refuse builds and big downloads when it is nearly gone.
+# SessionStart and PreToolUse: warn the agent when disk space or /tmp is low, refuse builds and big downloads when it is nearly gone.
 set -uo pipefail
 
 warn_gb=${AGENT_DISK_WARN_GB:-60}
 block_gb=${AGENT_DISK_BLOCK_GB:-25}
+tmp_warn_pct=${AGENT_TMP_WARN_PCT:-60}
 cache=${XDG_CACHE_HOME:-$HOME/.cache}
 advice="Delete throwaway files you created yourself first; ask the user before deleting anything else. dev-clean (dry run by default) lists caches and merged worktrees that can go."
 
@@ -16,10 +17,17 @@ event=$(jq -r '.hook_event_name // empty' <<<"$input" 2>/dev/null)
 free_kb=$(df -Pk "$cache" 2>/dev/null | awk 'NR == 2 { print $4 }')
 [[ $free_kb =~ ^[0-9]+$ ]] || exit 0
 free_gb=$((free_kb / 1048576))
-[ "$free_gb" -lt "$warn_gb" ] || exit 0
+low=
+[ "$free_gb" -ge "$warn_gb" ] || low="Low disk space: $free_gb GB free on the home drive. Below $block_gb GB, builds and big downloads are refused. $advice"
+# A user can fill only 80% of a RAM /tmp, and then every session fails.
+tmp_pct=$(df -Pk /tmp 2>/dev/null | awk 'NR == 2 && $1 == "tmpfs" { sub("%", "", $5); print $5 }')
+if [[ $tmp_pct =~ ^[0-9]+$ ]] && [ "$tmp_pct" -ge "$tmp_warn_pct" ]; then
+  low="${low:+$low }/tmp is $tmp_pct% full; it is RAM shared by all sessions, and writes fail at 80%. Delete what you created there and use \$TMPDIR for throwaway files."
+fi
+[ -n "$low" ] || exit 0
 
 if [ "$event" = SessionStart ]; then
-  echo "Low disk space: $free_gb GB free on the home drive. Below $block_gb GB, builds and big downloads are refused. $advice"
+  echo "$low"
   exit 0
 fi
 [ "$event" = PreToolUse ] || exit 0
@@ -40,5 +48,5 @@ session=$(jq -r '.session_id // "none" | gsub("[^A-Za-z0-9-]"; "")' <<<"$input")
 stamp=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/disk-guard-$session
 [ -z "$(find "$stamp" -mmin -10 2>/dev/null)" ] || exit 0
 touch "$stamp" 2>/dev/null
-jq -n --arg text "Low disk space: $free_gb GB free on the home drive. $advice" \
+jq -n --arg text "$low" \
   '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $text}}'
