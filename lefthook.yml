@@ -20,6 +20,8 @@ pre-push:
       run: python3 tests/check-agent-paths.py
     check-shell-clones:
       run: bash tests/check-shell-clones.sh
+    check-system-health:
+      run: bash tests/check-system-health.sh
     sync-shell-clones:
       run: bash tests/sync-shell-clones.sh
     disk-guard:

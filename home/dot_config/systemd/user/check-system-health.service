@@ -1,0 +1,8 @@
+[Unit]
+Description=Report customizations and AUR apps that broke
+
+[Service]
+Type=oneshot
+# Omarchy's post-update hook runs before AUR packages, so wait here until the whole update is done.
+ExecStartPre=/usr/bin/sh -c 'while sleep 10; [ -e /var/lib/pacman/db.lck ] || pgrep -x yay >/dev/null; do :; done'
+ExecStart=%h/.config/omarchy/scripts/check-system-health

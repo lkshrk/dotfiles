@@ -1,0 +1,8 @@
+[Unit]
+Description=Check system health after package changes
+
+[Path]
+PathChanged=/var/lib/pacman/local
+
+[Install]
+WantedBy=graphical-session.target

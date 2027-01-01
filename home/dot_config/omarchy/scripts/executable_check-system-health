@@ -21,4 +21,28 @@ if grep -q '^LABEL=STUFF ' /etc/fstab && [[ -e /dev/disk/by-label/STUFF ]] && ! 
   problems+=("STUFF is attached but not mounted on /mnt/stuff")
 fi
 
+missing_aur_libs() {
+  local pkg files file magic lib
+  for pkg in $(pacman -Qmq); do
+    files=$(pacman -Qlq "$pkg")
+    while IFS= read -r file; do
+      # Plugins may lack optional libraries; whatever the app itself needs shows up on its executable.
+      [[ -f $file && -x $file && ! -L $file && ${file##*/} != *.so* ]] || continue
+      IFS= read -r -n4 magic 2>/dev/null <"$file"
+      [[ $magic == $'\x7fELF' ]] || continue
+      while IFS= read -r lib; do
+        # ldd can't see the private library path a bundled app sets up in its launcher.
+        [[ $files$'\n' == *"/$lib"$'\n'* ]] || printf '%s needs %s\n' "$pkg" "$lib"
+      done < <(LC_ALL=C ldd "$file" 2>/dev/null | awk '/=> not found/ {print $1}')
+    done <<<"$files"
+  done | sort -u
+}
+
+# Mid-update, AUR apps can lag behind the libraries; check-system-health.path runs this again afterwards.
+if ! [[ -e /var/lib/pacman/db.lck ]] && ! pgrep -x yay >/dev/null; then
+  while IFS= read -r line; do
+    [[ -z $line ]] || problems+=("$line, which is not installed (rebuild or downgrade it)")
+  done < <(missing_aur_libs)
+fi
+
 ((${#problems[@]} == 0)) || notify-send -u critical "System customizations need attention" "$(printf '• %s\n' "${problems[@]}")"
