@@ -180,8 +180,13 @@ The `pre-push` hook runs all of them in parallel, a few seconds in total.
 `tests/migrate-to-chezmoi.sh` clones the repo and runs the migration in a
 throwaway `HOME`; it is slow, so run it by hand.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the `pre-push` list on Ubuntu
-(`nvim-omarchy-theme` skips there: no Omarchy themes or lazy plugins), and on
+A test never skips itself: a missing tool is a failure, and a Linux-only feature is
+limited with `only` in `lefthook.yml`. `tests/no-skips.py` enforces this and that
+every test is registered. `nvim-omarchy-theme` downloads pinned themes and plugins
+(`scripts/nvim-test-fixtures.sh`) where they aren't installed.
+
+GitHub Actions (`.github/workflows/ci.yml`) installs the tools, runs the `pre-push`
+list on Ubuntu and fails if anything in its output was skipped. On
 macOS renders the Mac hosts with the real OS, runs `tests/macos-scripts.sh`
 (bash 3.2, no bash-4 syntax, `zsh -n`) and `tests/brewfile-entries.sh` (every
 Brewfile entry resolves with `brew info`; needs brew and network).

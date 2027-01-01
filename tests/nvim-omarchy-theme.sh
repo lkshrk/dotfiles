@@ -5,21 +5,23 @@ set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
 lazy=${NVIM_TEST_LAZY:-$HOME/.local/share/nvim/lazy}
-skip() { printf 'SKIP: %s\n' "$1"; exit 0; }
-command -v nvim >/dev/null 2>&1 || skip "nvim is not installed"
-for t in catppuccin catppuccin-latte gruvbox lumon; do
-  [ -f "$omarchy/themes/$t/neovim.lua" ] || skip "no Omarchy theme $t"
-done
-for p in lazy.nvim tokyonight.nvim catppuccin gruvbox.nvim; do
-  [ -d "$lazy/$p" ] || skip "plugin $p is not installed in $lazy"
-done
+command -v nvim >/dev/null 2>&1 || { echo 'FAIL: nvim is required' >&2; exit 1; }
+have_fixtures() {
+  for t in catppuccin catppuccin-latte gruvbox lumon; do [ -f "$omarchy/themes/$t/neovim.lua" ] || return 1; done
+  for p in lazy.nvim tokyonight.nvim catppuccin gruvbox.nvim; do [ -d "$lazy/$p" ] || return 1; done
+}
+if ! have_fixtures; then
+  fixtures=$("$repo/scripts/nvim-test-fixtures.sh")
+  omarchy=$fixtures/omarchy lazy=$fixtures/lazy
+  have_fixtures || { echo 'FAIL: the downloaded themes or plugins are incomplete' >&2; exit 1; }
+fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 render=$("$repo/scripts/render-home.sh" towerr "$tmp/render")
 mkdir -p "$tmp/data/nvim/lazy" "$tmp/omarchy/themes" "$tmp/state" "$tmp/cache"
 for p in lazy.nvim tokyonight.nvim catppuccin gruvbox.nvim; do
-  cp -r "$lazy/$p" "$tmp/data/nvim/lazy/"
+  cp -R "$lazy/$p" "$tmp/data/nvim/lazy/"
 done
 for t in catppuccin catppuccin-latte gruvbox lumon; do
   mkdir -p "$tmp/omarchy/themes/$t"

@@ -86,7 +86,7 @@ for backend in bw rbw; do
   [ "$rc" = 2 ] || fail "$backend: no terminal and no display did not exit 2 (got $rc)"
   case $out in *'vault: locked, and no terminal or display'*) ;; *) fail "$backend: no terminal and no display gave no reason: $out" ;; esac
 
-  if command -v flock >/dev/null 2>&1; then
+  if [ "$(uname -s)" = Linux ]; then
     reset; mkdir -p "$dir"
     exec 8>"$dir/unlock.lock"
     flock 8

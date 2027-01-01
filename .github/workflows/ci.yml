@@ -28,8 +28,14 @@ jobs:
             lefthook = "2.2.2"
             shellcheck = "0.11.0"
             gitleaks = "8.30.1"
+            uv = "0.13.12"
+            neovim = "0.12.6"
+            claude = "2.1.358"
       - name: Pre-push tests
-        run: lefthook run pre-push --force
+        run: |
+          lefthook run pre-push --force | tee "$RUNNER_TEMP/tests.log"
+          if grep -E '\bSKIP\b|skipped|\(skip\)' "$RUNNER_TEMP/tests.log"; then echo "::error::a test was skipped"; exit 1; fi
+        shell: bash
 
   macos:
     runs-on: macos-latest

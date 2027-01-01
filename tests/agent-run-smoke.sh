@@ -348,7 +348,7 @@ status=$?
 set -e
 [ "$status" = 127 ] || fail "missing opencode binary exited $status, want 127"
 
-if [ "$(uname -s)" = Linux ] && command -v script >/dev/null 2>&1; then
+if [ "$(uname -s)" = Linux ]; then
   mkdir -p "$tmpdir/killed/bin"
   printf '#!/bin/sh\nstty raw\nkill -9 $$\n' >"$tmpdir/killed/bin/agent-run"
   chmod +x "$tmpdir/killed/bin/agent-run"

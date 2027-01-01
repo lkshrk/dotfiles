@@ -6,8 +6,8 @@ config=$(mktemp)
 trap 'rm -f "$config"' EXIT HUP INT TERM
 chezmoi --source "$repo" --override-data '{"host":"towerr"}' execute-template \
   < "$repo/home/dot_config/opencode/opencode.jsonc.tmpl" > "$config"
-if command -v node >/dev/null 2>&1; then
-  node - "$config" <<'EOF'
+command -v node >/dev/null 2>&1 || { echo 'FAIL: node is required' >&2; exit 1; }
+node - "$config" <<'EOF'
 const fs = require("fs");
 const text = fs.readFileSync(process.argv[2], "utf8");
 const json = text.replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*/g, (m, s) => s ?? "");
@@ -29,7 +29,6 @@ for (const [id, m] of Object.entries(p.models)) {
 if (c.mcp?.["litellm-tools"]?.headers["x-litellm-api-key"] !== "{env:LITELLM_API}") fail("litellm-tools must reference LITELLM_API");
 if (c.mcp?.github?.headers.Authorization !== "Bearer {env:GITHUB_PERSONAL_ACCESS_TOKEN}") fail("github must reference its token");
 EOF
-fi
 if grep -Eq 'sk-[A-Za-z0-9]{8,}' "$config"; then
   printf '%s\n' 'opencode.jsonc: contains a literal key' >&2
   exit 1

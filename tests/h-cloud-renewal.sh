@@ -2,7 +2,7 @@
 # shellcheck disable=SC2016
 set -euo pipefail
 
-grep -q util-linux <<< "$(script --version 2>/dev/null)" || { echo 'h-cloud-renewal: skipped, needs util-linux script'; exit 0; }
+grep -q util-linux <<< "$(script --version 2>/dev/null)" || { echo 'FAIL: util-linux script is required' >&2; exit 1; }
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

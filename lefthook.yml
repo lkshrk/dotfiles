@@ -58,11 +58,13 @@ pre-push:
     opendeck-profiles:
       run: bash tests/opendeck-profiles.sh
     soft-compact:
-      run: if command -v claude >/dev/null; then claude plugin test agents/plugins/soft-compact; else echo "skipped, claude is not installed"; fi
+      run: claude plugin test agents/plugins/soft-compact
     peon-stop-filter:
       run: bash tests/peon-stop-filter.sh
     claude-settings:
       run: sh tests/claude-settings.sh
+    no-skips:
+      run: python3 tests/no-skips.py
     agents-sync:
       run: bash tests/agents-sync.sh
     opencode-config-smoke:
@@ -83,6 +85,8 @@ pre-push:
       run: bash tests/usb-hang-udev.sh
     h-cloud-renewal:
       run: bash tests/h-cloud-renewal.sh
+      only:
+        - run: '[ "$(uname -s)" = Linux ]'
     vault-env:
       run: bash tests/vault-env.sh
     vault-unlock:

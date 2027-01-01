@@ -13,6 +13,7 @@ bash4='\b(mapfile|readarray)\b|\b(declare|local|typeset) -[a-zA-Z]*A|\$\{[A-Za-z
 
 scripts=0
 zfiles=0
+command -v zsh >/dev/null 2>&1 || { echo 'FAIL: zsh is required' >&2; exit 1; }
 for h in $hosts; do
   for f in "$repo"/home/.chezmoiscripts/*; do
     out="$tmp/$h-$(basename "$f")"
@@ -23,13 +24,11 @@ for h in $hosts; do
     if grep -nE "$bash4" "$out" >&2; then fail "host $h: $(basename "$f") uses bash-4-only syntax"; fi
     scripts=$((scripts + 1))
   done
-  if command -v zsh >/dev/null 2>&1; then
-    home=$("$repo/scripts/render-home.sh" "$h" "$tmp/render-$h")
-    while IFS= read -r z; do
-      zsh -n "$z" || fail "host $h: ${z#"$home"/} fails zsh -n"
-      zfiles=$((zfiles + 1))
-    done < <(find "$home/.config/zsh" -type f \( -name '*.zsh' -o -path '*/completions/*' \); for z in .zshrc .zshenv .zprofile; do [ ! -f "$home/$z" ] || echo "$home/$z"; done)
-  fi
+  home=$("$repo/scripts/render-home.sh" "$h" "$tmp/render-$h")
+  while IFS= read -r z; do
+    zsh -n "$z" || fail "host $h: ${z#"$home"/} fails zsh -n"
+    zfiles=$((zfiles + 1))
+  done < <(find "$home/.config/zsh" -type f \( -name '*.zsh' -o -path '*/completions/*' \); for z in .zshrc .zshenv .zprofile; do [ ! -f "$home/$z" ] || echo "$home/$z"; done)
 done
 
 printf 'PASS: %s, %s scripts parse under %s without bash-4 syntax, %s zsh files parse\n' \

@@ -10,7 +10,7 @@ pins=$("$repo/scripts/agent-pins.sh")
 ! grep -vE '^[^ /]+/[^ /]+ [0-9a-f]{40}$' <<<"$pins" || fail 'a repository is not pinned to a full commit'
 [ -z "$(cut -d' ' -f1 <<<"$pins" | uniq -d)" ] || fail 'a repository is pinned to two commits'
 
-command -v uv >/dev/null 2>&1 || { echo 'PASS: agent pins (sync skipped, uv is not installed)'; exit 0; }
+command -v uv >/dev/null 2>&1 || { echo 'FAIL: uv is required' >&2; exit 1; }
 home=$tmp/home
 mkdir -p "$tmp/bin" "$home/.codex" "$home/.claude/skills/own" "$home/.local/share/agent-skills/r/skills/"{a,b}
 touch "$home/.local/share/agent-skills/r/skills/"{a,b}/SKILL.md

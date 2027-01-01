@@ -4,7 +4,7 @@ set -euo pipefail
 export LC_ALL=C
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
-command -v brew >/dev/null 2>&1 || { echo 'SKIP: brew is not installed'; exit 0; }
+command -v brew >/dev/null 2>&1 || { echo 'FAIL: brew is required' >&2; exit 1; }
 hosts=${MAC_HOSTS:-topaz apm3ljhmvg7xgcf}
 # Private or retired formulae and casks that are expected not to resolve.
 allowed_missing=" xcodebuildmcp flux-markdown depflush sbx "

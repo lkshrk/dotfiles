@@ -11,8 +11,7 @@ fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 hosts=${RENDER_HOSTS:-$(sed -n '/^hosts:/,$ s/^  \([A-Za-z0-9_.-][A-Za-z0-9_.-]*\):.*/\1/p' "$repo/home/.chezmoidata/hosts.yaml")}
 oses=${RENDER_OS:-linux darwin}
 [ -n "$hosts" ] || fail "no hosts found in hosts.yaml"
-have_shellcheck=0
-command -v shellcheck >/dev/null 2>&1 && have_shellcheck=1
+command -v shellcheck >/dev/null 2>&1 || { echo 'FAIL: shellcheck is required' >&2; exit 1; }
 
 count=0
 for h in $hosts; do
@@ -27,9 +26,7 @@ for h in $hosts; do
         || { cat "$tmp/err" >&2; fail "host $h ($os): $name does not render"; }
       [ -s "$out" ] && grep -q '[^[:space:]]' "$out" || continue
       bash -n "$out" 2>"$tmp/err" || { cat "$tmp/err" >&2; fail "host $h ($os): $name fails bash -n"; }
-      if [ "$have_shellcheck" = 1 ]; then
-        shellcheck -S warning -s bash "$out" >"$tmp/err" 2>&1 || { cat "$tmp/err" >&2; fail "host $h ($os): $name fails shellcheck"; }
-      fi
+      shellcheck -S warning -s bash "$out" >"$tmp/err" 2>&1 || { cat "$tmp/err" >&2; fail "host $h ($os): $name fails shellcheck"; }
       count=$((count + 1))
     done
   done
@@ -48,4 +45,4 @@ for os in $oses; do
   done
 done
 
-printf 'PASS: %s hosts, %s rendered scripts checked (bash -n%s), %s mise layers parsed\n' "$(echo "$hosts" | wc -w)" "$count" "$([ "$have_shellcheck" = 1 ] && echo ', shellcheck')" "$layers"
+printf 'PASS: %s hosts, %s rendered scripts checked (bash -n, shellcheck), %s mise layers parsed\n' "$(echo "$hosts" | wc -w)" "$count" "$layers"

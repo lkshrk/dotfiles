@@ -33,7 +33,7 @@ class RepositoryHooks(unittest.TestCase):
     def install(self, repo):
         binary = shutil.which('lefthook')
         if not binary:
-            self.skipTest('lefthook not installed')
+            self.fail('lefthook is required')
         self.run_cmd(binary, 'install', cwd=repo)
 
     def configure(self, repo, marker):
