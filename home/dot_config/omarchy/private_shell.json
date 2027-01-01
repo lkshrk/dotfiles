@@ -94,7 +94,8 @@
           "pinnedSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo",
           "preset": "meeting",
           "previousAudioSource": "alsa_input.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo",
-          "setDefaultSource": true
+          "setDefaultSource": true,
+          "engine": "auto"
         },
         {
           "id": "patvuk.warlogger"
