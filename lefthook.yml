@@ -58,7 +58,7 @@ pre-push:
     opendeck-profiles:
       run: bash tests/opendeck-profiles.sh
     soft-compact:
-      run: claude plugin test agents/plugins/soft-compact
+      run: if command -v claude >/dev/null; then claude plugin test agents/plugins/soft-compact; else echo "skipped, claude is not installed"; fi
     peon-stop-filter:
       run: bash tests/peon-stop-filter.sh
     claude-settings:

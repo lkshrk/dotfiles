@@ -1,4 +1,5 @@
-{{- if has "ai" (index .hosts .host | default (list)) }}
+{{- /* chezmoi fetches archives even with externals excluded, so scripts/render-home.sh sets renderOnly. */ -}}
+{{- if and (has "ai" (index .hosts .host | default (list))) (not (get . "renderOnly")) }}
 {{- range $name, $s := .agents.skills }}
 [{{ printf ".local/share/agent-skills/%s" $name | quote }}]
 type = "archive"

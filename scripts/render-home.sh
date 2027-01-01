@@ -7,7 +7,7 @@ host=${1:?usage: render-home.sh <host> [dir]}
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 out=${2:-$(mktemp -d)}
 mkdir -p "$out/home"
-printf 'sourceDir = "%s"\n[data]\nhost = "%s"\n' "$repo" "$host" > "$out/chezmoi.toml"
+printf 'sourceDir = "%s"\n[data]\nhost = "%s"\nrenderOnly = true\n' "$repo" "$host" > "$out/chezmoi.toml"
 chezmoi --config "$out/chezmoi.toml" --source "$repo" --destination "$out/home" \
   --persistent-state "$out/state.boltdb" --no-tty apply --force --exclude=scripts,externals >/dev/null
 printf '%s\n' "$out/home"
