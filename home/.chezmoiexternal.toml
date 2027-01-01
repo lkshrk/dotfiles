@@ -54,8 +54,11 @@ url = "https://raw.githubusercontent.com/PeonPing/peon-ping/c9e8dadaede5a303209d
 checksum.sha256 = "aebffe575a90a2c00639f49601a4f1600dcd510d6deb70dbfd42a0413236fa7b"
 executable = true
 
+{{- /* Test renders set renderOnly: chezmoi fetches archives even with externals excluded. */}}
+{{ if not (get . "renderOnly") }}
 [".local/share/peon-ping/packs/wow-tauren"]
 type = "archive"
 url = "https://github.com/taylan/openpeon-wow-tauren/archive/refs/tags/v1.0.0.tar.gz"
 checksum.sha256 = "65e8d777b1b304f9e593e98826a0b0815b9fb754a47b022db532a0ddd509114d"
 stripComponents = 1
+{{ end }}
