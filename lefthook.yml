@@ -55,6 +55,8 @@ pre-push:
       run: bash tests/omarchy-fstab-validation.sh
     opendeck-profiles:
       run: bash tests/opendeck-profiles.sh
+    peon-stop-filter:
+      run: bash tests/peon-stop-filter.sh
     claude-settings:
       run: sh tests/claude-settings.sh
     opencode-config-smoke:
