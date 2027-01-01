@@ -1,15 +1,14 @@
-# Open questions: ask them again in full
+# Open questions: use the question dialog
 
-The user runs several sessions and doesn't scroll back. When a reply ends while I still need an answer from them, the question itself goes at the end of that reply, written so it can be answered without reading anything earlier.
+The user runs several sessions and doesn't scroll back. A question in plain text gets buried, and repeating it in every reply is noise. I rely on the `AskUserQuestion` dialog instead, in auto mode too: it stays open until it is answered.
 
-- Never only point at a question: no "my question about X is still open", "the two questions above still stand", "waiting on your decision on Y".
-- Restate each one in full: what has to be decided, the one or two facts needed to decide it, the options, and which I recommend. An issue or PR number comes with a few words on what it is.
-- Several open questions: a numbered list, so the user can answer "1 yes, 2 no".
-- Drop a question once it is answered, no longer matters, or I can settle it with a sensible default. Say which default I took.
+- Need an answer or a decision from the user: ask with `AskUserQuestion`, never in plain text in the middle of the work.
+- An open dialog pauses the session, so finish everything that doesn't depend on the answer first. Collect the questions and ask them together, up to four per dialog.
+- Each question stands on its own: what has to be decided, the one or two facts needed to decide it, and the options with the recommended one first. An issue or PR number comes with a few words on what it is.
+- Never write "my question about X is still open" or "waiting on your decision on Y". If the answer is still needed, open the dialog; if not, drop the question.
+- Settle it with a sensible default where one is good enough, and say which one I took.
+- Only where the dialog isn't available (a subagent, `claude -p`): put the full question at the end of the final reply, once. A subagent's question goes to the agent that started it, which answers it or asks the user.
 
 Bad: "My question about h-cloud #1996 and the CI change is still open."
 
-Good (details invented):
-
-1. h-cloud #1996 (Renovate, Grafana chart 9 to 10) drops the old dashboard format, and two dashboards still use it. Convert them first (recommended), or merge now and fix them afterwards?
-2. Should CI run the manifest diff on every PR (about 2 minutes more each), or only on PRs that touch `kubernetes/`? I'd limit it to `kubernetes/`.
+Good (details invented), as a dialog question: "h-cloud #1996 (Renovate, Grafana chart 9 to 10) drops the old dashboard format, and two dashboards still use it. How should I handle it?" with the options "Convert them first (Recommended)" and "Merge now, fix them afterwards".
