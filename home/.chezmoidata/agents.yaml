@@ -50,8 +50,5 @@ agents:
       args: ["-y", "@shiplightai/mcp@latest"]
       env: {PWDEBUG: console}
       codex_defaults: {startup_timeout_sec: 60}
-    wow-seer:
-      clients: [claude, codex]
-      command: wow-seer-mcp
   # Servers to remove from Claude and Codex; anything else not listed above is left alone.
-  retired_mcp: []
+  retired_mcp: [wow-seer]

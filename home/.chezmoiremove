@@ -4,6 +4,7 @@
 .config/env/secrets/omp.envmap
 .config/env/tests
 .local/bin/omp
+.local/bin/wow-seer-mcp
 .config/zsh/40-lazy.zsh
 .config/zsh/55-flux-completions.zsh
 .config/zsh/55-kubectl-completions.zsh
