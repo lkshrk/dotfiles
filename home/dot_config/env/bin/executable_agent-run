@@ -210,7 +210,7 @@ if [ -n "$oom_guard" ]; then
   else
     scratch=
   fi
-  # The extra fork keeps the watcher from being the client's child.
-  (watch_session "$$" "$scratch" </dev/null >/dev/null 2>&1 &)
+  # Redirect the outer subshell: a redirect on the call makes dash keep the caller's stdout open.
+  (watch_session "$$" "$scratch" &) </dev/null >/dev/null 2>&1
 fi
 exec "$real" "$@"
