@@ -157,6 +157,7 @@
   },
   "defaults": {
     "askUserQuestionTimeout": "10m",
+    "autoCompactWindow": 800000,
     "model": "opus",
     "effortLevel": "high",
     "theme": "dark-daltonized",

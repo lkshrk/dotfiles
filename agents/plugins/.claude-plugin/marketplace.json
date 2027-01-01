@@ -13,6 +13,10 @@
       "source": "./wiki-hooks"
     },
     {
+      "name": "soft-compact",
+      "source": "./soft-compact"
+    },
+    {
       "name": "claude-md-management",
       "source": {
         "source": "git-subdir",

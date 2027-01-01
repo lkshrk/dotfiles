@@ -1,0 +1,14 @@
+{
+  "name": "soft-compact",
+  "description": "Compacts a long conversation between turns, before automatic compaction interrupts one",
+  "version": "1.0.0",
+  "license": "MIT",
+  "userConfig": {
+    "softLimit": {
+      "type": "number",
+      "title": "Soft limit",
+      "description": "Context tokens from which the conversation is compacted when a turn ends",
+      "default": 400000
+    }
+  }
+}
