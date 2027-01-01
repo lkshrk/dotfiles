@@ -25,7 +25,15 @@ BarWidget {
   })
 
   property var rules: []
-  readonly property var monitor: QsWindow.window ? Hyprland.monitorFor(QsWindow.window.screen) : null
+  // Hyprland.monitorFor() looks up once and stays null when a reconnecting monitor gets a new object.
+  readonly property var monitor: {
+    var screen = QsWindow.window ? QsWindow.window.screen : null
+    var all = Hyprland.monitors.values
+    for (var i = 0; screen && i < all.length; i++) {
+      if (all[i].name === screen.name) return all[i]
+    }
+    return null
+  }
   readonly property var owned: {
     var mine = [], main = [], mainMonitor = ""
     for (var i = 0; i < rules.length; i++) {
