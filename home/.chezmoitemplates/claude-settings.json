@@ -156,6 +156,7 @@
     ]
   },
   "defaults": {
+    "askUserQuestionTimeout": "10m",
     "model": "opus",
     "effortLevel": "high",
     "theme": "dark-daltonized",

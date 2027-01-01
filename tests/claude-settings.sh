@@ -49,6 +49,7 @@ q() { jq -e "$1" "$tmp/out.json" >/dev/null || fail "$2"; }
 
 q '.model == "sonnet" and .theme == "light"' 'a preference set in the app was overwritten'
 q '.effortLevel == "high"' 'a missing preference was not seeded'
+q '.askUserQuestionTimeout == "10m"' 'the question timeout was not seeded'
 q '.env | has("STALE") | not' 'env was not replaced'
 q '.attribution == {"commit": "", "pr": ""}' 'attribution is not enforced'
 q 'has("includeCoAuthoredBy") | not' 'a retired key was kept'
