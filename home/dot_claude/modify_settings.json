@@ -26,6 +26,9 @@
 {{-   $_ := set $h $event $cur -}}
 {{- end -}}
 {{- $_ := set $s "hooks" $h -}}
+{{- $m := dig "extraKnownMarketplaces" (dict) $s -}}
+{{- range $name, $spec := $t.marketplaces }}{{ $_ := set $m $name $spec }}{{ end -}}
+{{- $_ := set $s "extraKnownMarketplaces" $m -}}
 {{- /* The other writers order and format keys their own way: an already merged file is left byte for byte. */ -}}
 {{- if deepEqual $s $found -}}
 {{ .chezmoi.stdin }}

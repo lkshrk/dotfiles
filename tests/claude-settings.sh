@@ -39,6 +39,7 @@ cat > "$tmp/live.json" <<'JSON'
     "Stop": [{"hooks": [{"type": "command", "command": "bell"}]}]
   },
   "enabledPlugins": {"p@m": true},
+  "extraKnownMarketplaces": {"own": {"source": {"source": "github", "repo": "a/b"}}},
   "remote": {"defaultEnvironmentId": "env_x"}
 }
 JSON
@@ -67,6 +68,7 @@ q '[.hooks.PreToolUse[].hooks[].command] | index("rtk hook claude")' 'the rtk ho
 q '[.hooks.SessionStart[].hooks[].command] | index("~/.claude/hooks/knowledge-sync")' 'the knowledge-sync hook is missing'
 q '[.hooks.SessionStart, .hooks.PreToolUse | [.[].hooks[].command] | index("~/.claude/hooks/disk-guard")] | all' 'the disk-guard hook is missing'
 q '.hooks.Stop[0].hooks[0].command == "bell"' 'an unrelated hook event was dropped'
+q '.extraKnownMarketplaces | has("own") and .["openai-codex"].autoUpdate' 'the marketplaces were not merged'
 q '.enabledPlugins == {"p@m": true} and .remote.defaultEnvironmentId == "env_x"' 'machine-written keys changed'
 
 [ "$(tail -c 1 "$tmp/out.json" | od -An -c | tr -d ' ')" = '\n' ] || fail 'the final newline of the input was dropped'

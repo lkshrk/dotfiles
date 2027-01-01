@@ -197,12 +197,12 @@ Run `python3 scripts/check-agent-paths.py` to check the current index manually.
 
 ### Agent skills
 
-Everything is pinned in two files, and `50-agents` installs it when they change:
+Two files hold what dotfiles manage, and `50-agents` installs it when they change:
 
 - `home/.chezmoidata/agents.yaml`: shared skills (repository, commit, names,
   clients) and the MCP servers of Claude and Codex.
 - `agents/plugins/.claude-plugin/marketplace.json`: the local Claude
-  marketplace `dotfiles`, with our own plugins and commit-pinned upstream ones.
+  marketplace `dotfiles`, with our own plugins and the pinned `useful-skills`.
 
 chezmoi downloads the skill repositories to `~/.local/share/agent-skills`, and
 `agents/sync.py` links each skill into `~/.claude/skills` (Claude) and
@@ -226,9 +226,10 @@ prints a comparison link for each. Review them, run `chezmoi apply` and commit.
   Claude reads it and `peon-hooks` straight from this checkout.
 - Codex gets the superpowers skills from its own `superpowers@openai-curated`
   plugin.
-- `40-agent-extras` installs the plugins that follow their marketplace instead of
-  a pin: context-mode (Claude and Codex), `github`, `feature-dev`,
-  `frontend-design`, `pr-review-toolkit` and six language servers.
+- `40-agent-extras` installs every other Claude plugin from its own marketplace,
+  and Claude keeps them up to date. Anthropic's and OpenAI's update themselves;
+  for `superpowers`, `harness` and `context-mode` run
+  `claude plugin marketplace update` and `claude plugin update <plugin>`.
 
 OpenCode's MCP servers (`github`, `litellm-tools`) are in
 `home/dot_config/opencode/opencode.jsonc.tmpl`. Secrets are references in every

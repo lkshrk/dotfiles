@@ -1,22 +1,26 @@
 {{- $groups := index .hosts .host | default (list) -}}
 {{- if has "ai" $groups -}}
 #!/bin/bash
-# Plugins that follow their marketplace. The pinned ones are in agents/plugins/.claude-plugin/marketplace.json.
+# Plugins that Claude updates itself: Anthropic's and OpenAI's automatically, the others on `claude plugin update`.
 set -uo pipefail
 # This may run before a shell has put the mise shims on PATH (first setup).
 {{ template "tool-path.sh" -}}
-if command -v claude >/dev/null 2>&1 && ! grep -q 'context-mode@context-mode' < <(claude plugin list 2>/dev/null); then
-  claude plugin marketplace add mksglu/context-mode && claude plugin install context-mode@context-mode
-fi
 if command -v claude >/dev/null 2>&1; then
-  grep -q 'claude-plugins-official' < <(claude plugin marketplace list 2>/dev/null) ||
-    claude plugin marketplace add anthropics/claude-plugins-official
+  known=$(claude plugin marketplace list 2>/dev/null)
+  while read -r name source; do
+    grep -qw -- "$name" <<<"$known" || claude plugin marketplace add "$source" </dev/null
+  done <<'EOF'
+claude-plugins-official anthropics/claude-plugins-official
+context-mode mksglu/context-mode
+harness-marketplace revfactory/harness
+openai-codex openai/codex-plugin-cc
+superpowers-marketplace obra/superpowers-marketplace
+EOF
   installed=$(claude plugin list 2>/dev/null)
-  for plugin in feature-dev@anthropic-plugin-directory frontend-design@claude-plugins-official \
-    github@claude-plugins-official \
-    pr-review-toolkit@claude-plugins-official clangd-lsp@claude-plugins-official gopls-lsp@claude-plugins-official \
-    lua-lsp@claude-plugins-official pyright-lsp@claude-plugins-official rust-analyzer-lsp@claude-plugins-official \
-    typescript-lsp@claude-plugins-official; do
+  for plugin in feature-dev@anthropic-plugin-directory \
+    {claude-md-management,code-simplifier,frontend-design,github,plugin-dev,pr-review-toolkit}@claude-plugins-official \
+    {clangd,gopls,lua,pyright,rust-analyzer,typescript}-lsp@claude-plugins-official \
+    codex@openai-codex context-mode@context-mode harness@harness-marketplace superpowers@superpowers-marketplace; do
     grep -qF "$plugin" <<<"$installed" || claude plugin install "$plugin"
   done
 fi

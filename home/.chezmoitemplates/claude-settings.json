@@ -60,6 +60,12 @@
       "MCP_TIMEOUT": "90000"
     }
   },
+  "marketplaces": {
+    "openai-codex": {
+      "source": {"source": "github", "repo": "openai/codex-plugin-cc"},
+      "autoUpdate": true
+    }
+  },
   "remove": {
     "keys": ["includeCoAuthoredBy", "skipAutoPermissionPrompt", "feedbackDrafts"],
     "allow": ["Bash(git:*)", "Bash(rtk git:*)", "mcp__plugin_context-mode_context-mode__*"]
