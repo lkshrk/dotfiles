@@ -46,4 +46,5 @@ if ! $inline; then
 fi
 
 bin_var=${agent^^}_BIN
-exec env "$bin_var=$self" "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$agent" --via-agent-run "$bin_var" "$@"
+# Unsandboxed like `claude` in a shell: the sandbox hides Omarchy's default agent and the crash dumps.
+exec env AGENT_SANDBOX=0 "$bin_var=$self" "${ENV_DIR:-$HOME/.config/env}/bin/agent-run" "$agent" --via-agent-run "$bin_var" "$@"

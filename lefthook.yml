@@ -51,6 +51,8 @@ pre-push:
       run: bash tests/macos-scripts.sh
     nvim-omarchy-theme:
       run: bash tests/nvim-omarchy-theme.sh
+    omarchy-agent:
+      run: bash tests/omarchy-agent.sh
     omarchy-fstab-validation:
       run: bash tests/omarchy-fstab-validation.sh
     opendeck-profiles:
