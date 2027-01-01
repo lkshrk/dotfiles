@@ -15,6 +15,19 @@
     "~/.claude/rules/sandbox.md",
     "~/.claude/rules/storage.md"
   ],
+  // Header values are references; agent-run supplies the variables.
+  "mcp": {
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "Bearer {env:GITHUB_PERSONAL_ACCESS_TOKEN}" }
+    },
+    "litellm-tools": {
+      "type": "remote",
+      "url": "{{ .gateway.url }}/mcp/",
+      "headers": { "x-litellm-api-key": "{env:LITELLM_API}" }
+    }
+  },
   "providers": {
     "local-agents": {
       "name": "Local agents",

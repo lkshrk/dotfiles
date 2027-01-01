@@ -59,6 +59,8 @@ pre-push:
       run: bash tests/peon-stop-filter.sh
     claude-settings:
       run: sh tests/claude-settings.sh
+    agents-sync:
+      run: bash tests/agents-sync.sh
     opencode-config-smoke:
       run: sh tests/opencode-config-smoke.sh
     package-lists:

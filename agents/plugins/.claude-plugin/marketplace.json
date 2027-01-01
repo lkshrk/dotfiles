@@ -1,0 +1,76 @@
+{
+  "name": "dotfiles",
+  "owner": {
+    "name": "lkshrk"
+  },
+  "plugins": [
+    {
+      "name": "peon-hooks",
+      "source": "./peon-hooks"
+    },
+    {
+      "name": "wiki-hooks",
+      "source": "./wiki-hooks"
+    },
+    {
+      "name": "claude-md-management",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/claude-md-management",
+        "sha": "669039194fe272fe458c3c112cb6441b6dcc25a2"
+      }
+    },
+    {
+      "name": "code-simplifier",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/code-simplifier",
+        "sha": "669039194fe272fe458c3c112cb6441b6dcc25a2"
+      }
+    },
+    {
+      "name": "plugin-dev",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/plugin-dev",
+        "sha": "669039194fe272fe458c3c112cb6441b6dcc25a2"
+      }
+    },
+    {
+      "name": "codex",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/openai/codex-plugin-cc.git",
+        "path": "plugins/codex",
+        "sha": "db52e28f4d9ded852ab3942cea316258ae4ef346"
+      }
+    },
+    {
+      "name": "harness",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/revfactory/harness.git",
+        "sha": "92d9f1b29e7af81acebf51a9fcd1832e739a1414"
+      }
+    },
+    {
+      "name": "superpowers",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "22f0b463e7a5e579904dd6211a520321035526f7"
+      }
+    },
+    {
+      "name": "useful-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/lkshrk/useful-skills.git",
+        "sha": "8f3f9e241a4e5873f650e17145229f662d21acfe"
+      }
+    }
+  ]
+}

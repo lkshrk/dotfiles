@@ -1,14 +1,13 @@
 {{- $groups := index .hosts .host | default (list) -}}
 {{- if has "ai" $groups -}}
 #!/bin/bash
-# context-mode rewrites its own config, so it is a native plugin rather than an APM package.
+# Plugins that follow their marketplace. The pinned ones are in agents/plugins/.claude-plugin/marketplace.json.
 set -uo pipefail
 # This may run before a shell has put the mise shims on PATH (first setup).
 {{ template "tool-path.sh" -}}
 if command -v claude >/dev/null 2>&1 && ! grep -q 'context-mode@context-mode' < <(claude plugin list 2>/dev/null); then
   claude plugin marketplace add mksglu/context-mode && claude plugin install context-mode@context-mode
 fi
-# Marketplace plugins stay native: APM-installed plugins do not load in git worktrees or claude -p.
 if command -v claude >/dev/null 2>&1; then
   grep -q 'claude-plugins-official' < <(claude plugin marketplace list 2>/dev/null) ||
     claude plugin marketplace add anthropics/claude-plugins-official

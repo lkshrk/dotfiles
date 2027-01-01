@@ -28,7 +28,7 @@ rerun by `chezmoi apply` when its inputs change:
 
 | Script | Hosts | Does |
 |---|---|---|
-| `10-packages`, `20-mise`, `30-rust`, `40-agent-extras`, `50-apm`, `51-codex-mcp` | per group | packages, mise tools, agents |
+| `10-packages`, `20-mise`, `30-rust`, `40-agent-extras`, `50-agents` | per group | packages, mise tools, agents |
 | `55-lan-ca` | personal | LAN root CA from the vault to `~/.local/share/certs/lan-ca.pem` once the vault is unlocked |
 | `60-omarchy-system` | omarchy | `/etc` from `omarchy/` (keyd, fstab mounts, units, cloudflared, irqbalance, ufw, CA trust, keyd group, zsh login shell) in one pkexec call, only when something differs |
 | `61-omarchy-apps` | omarchy | removes `omarchy/remove.*`, installs `omarchy/webapps`, Helium and File Roller as defaults |
@@ -113,8 +113,8 @@ chezmoi status              # managed files that differ, either direction
 
 - Hosts and their groups are listed in `home/.chezmoidata/hosts.yaml`. A
   group's files are skipped on hosts without it (`home/.chezmoiignore`).
-- `work-ai` is the work Mac's agent tooling: Copilot CLI, opencode, rtk and the
-  APM CLI, with no managed agent config. `ai` is the personal setup.
+- `work-ai` is the work Mac's agent tooling: Copilot CLI, opencode and rtk,
+  with no managed agent config. `ai` is the personal setup.
 - Host differences are `{{ if }}` blocks in the file's own template
   (`dot_config/git/config.tmpl`, `dot_zshrc.tmpl`); `home/.chezmoitemplates/`
   holds snippets the scripts share and the bases of modify templates (files
@@ -197,60 +197,47 @@ Run `python3 scripts/check-agent-paths.py` to check the current index manually.
 
 ### Agent skills
 
-Agent dependencies are declared in `apm/ai-plugins/apm.yml`, never installed
-into live skill directories by hand. chezmoi writes the global manifest
-`~/.apm/apm.yml`, which points at it, and its APM script runs
-`apm install -g` when a manifest changes. Every git
-dependency is pinned with `ref: <commit>`; `scripts/update.sh` installs the
-pins and never moves them (`apm update` would not either: it only moves SHA pins
-to annotated release tags, which most of these repositories lack, and skips
-local packages like `ai-plugins`). To bump, run `scripts/update.sh --bump-apm`
-in `~/Dev/dotfiles`: it sets each pin to its upstream's `HEAD`, installs, and
-leaves the manifest for you to review and commit; to bump one dependency, edit
-its `ref:` by hand. Local `path:` dependencies cannot be pinned. APM's own version
-is pinned in `home/.chezmoiscripts/run_onchange_after_50-apm.sh.tmpl`.
-APM does not manage Codex's MCP servers: Codex saves tool approvals into the
-same entries, and APM refuses to install over them. `51-codex-mcp` adds the
-missing ones to `~/.codex/config.toml` and never changes existing ones.
-The `codex` target deploys shared skills into `~/.agents/skills`.
+Everything is pinned in two files, and `50-agents` installs it when they change:
+
+- `home/.chezmoidata/agents.yaml`: shared skills (repository, commit, names,
+  clients) and the MCP servers of Claude and Codex.
+- `agents/plugins/.claude-plugin/marketplace.json`: the local Claude
+  marketplace `dotfiles`, with our own plugins and commit-pinned upstream ones.
+
+chezmoi downloads the skill repositories to `~/.local/share/agent-skills`, and
+`agents/sync.py` links each skill into `~/.claude/skills` (Claude) and
+`~/.agents/skills` (Codex and OpenCode), installs and removes the plugins
+through the `claude` CLI and writes the MCP servers. Removing an entry from a
+file uninstalls it; an MCP server must also be named in `retired_mcp`, because
+servers it doesn't know are left alone. In Codex's config only the connection
+keys are written, so approvals and timeouts set there stay.
+
+`scripts/update.sh --bump-agents` moves every pin to its upstream's `HEAD` and
+prints a comparison link for each. Review them, run `chezmoi apply` and commit.
 
 - `lkshrk/useful-skills` supplies the `linear-*`, `wow-*`, `upgrade-deps`,
-  `project-tool-allowlist`, `ai-context-generator` and other personal skills.
+  `project-tool-allowlist`, `ai-context-generator` and other personal skills:
+  as a plugin for Claude, as plain skills for Codex and OpenCode.
 - `Ar9av/obsidian-wiki` supplies the eight skills the knowledge vault's
-  `AGENTS.md` allows (`llm-wiki`, `wiki-*`, `cross-linker`), one `path:` entry each.
-- `apm/wiki-hooks` is a Claude plugin with obsidian-wiki's PreCompact hook,
-  changed to point at `~/knowledge` instead of `/wiki-capture`. The other
+  `AGENTS.md` allows (`llm-wiki`, `wiki-*`, `cross-linker`).
+- `agents/plugins/wiki-hooks` is a Claude plugin with obsidian-wiki's PreCompact
+  hook, changed to point at `~/knowledge` instead of `/wiki-capture`. The other
   obsidian-wiki hooks (session recap, Stop capture, prompt recall) are left out.
+  Claude reads it and `peon-hooks` straight from this checkout.
 - Codex gets the superpowers skills from its own `superpowers@openai-curated`
   plugin.
+- `40-agent-extras` installs the plugins that follow their marketplace instead of
+  a pin: context-mode (Claude and Codex), `github`, `feature-dev`,
+  `frontend-design`, `pr-review-toolkit` and six language servers.
 
-For MCP, the host enables `claude`, `codex` and `opencode`. Per-server
-`targets` keep `codebase-memory-mcp`, `openaiDeveloperDocs`, and `shiplight` on
-Claude/Codex. `litellm-tools` goes to all three with a reference to `LITELLM_API`, never the
-value (`${LITELLM_API}`, `{env:LITELLM_API}` for OpenCode), supplied at launch
-by `agent-run`. context-mode is installed as native Claude and Codex
-plugins, not through APM, because it rewrites its own config.
-
-Nine marketplace plugins (`feature-dev`, `frontend-design`, `pr-review-toolkit`
-and six language servers) are installed natively by `40-agent-extras` as well:
-APM-installed plugins do not load in git worktrees or `claude -p` runs.
-
-OpenCode discovers shared skills from `~/.agents/skills` and `~/.claude/skills`;
-APM also copies untargeted packages into `~/.config/opencode/skills`, and
-OpenCode keeps one skill per name. See
-[env](home/dot_config/env/README.md) for the wrapper and provider layout.
-
-Do not dotfile-manage the deployed shared skills; APM owns their deployment.
+OpenCode's MCP servers (`github`, `litellm-tools`) are in
+`home/dot_config/opencode/opencode.jsonc.tmpl`. Secrets are references in every
+client (`${LITELLM_API}`, `{env:LITELLM_API}` for OpenCode), never values;
+`agent-run` supplies them at launch. See [env](home/dot_config/env/README.md)
+for the wrapper and provider layout.
 
 Polly's `investigate`, `cross-review`, and `fanout` bundle is not deployed here:
 it requires the Omnigent server's orchestration tools.
-
-APM 0.34 refreshes cached local packages after resolving dependencies. When
-adding dependencies inside a local package, the first `apm install -g` can
-refresh that manifest without installing its new children; a second run
-resolves the refreshed graph. Its dry-run compares only root dependencies
-against the lock and can incorrectly report transitive packages as removals.
-Verify the applied dependency graph, not just exit status.
 
 ## Layout
 
@@ -268,7 +255,7 @@ templates/obs/            # OBS scenes, applied by obs-config
 scripts/                  # update.sh, render-home.sh, migrate-to-chezmoi.sh, check-agent-paths.py
 tests/                    # standalone tests; pre-push runs them (see Tests)
 types/                    # Lua type stubs for the Hammerspoon and Omarchy configs
-apm/                      # APM manifests: ai-plugins (agent dependencies), wiki-hooks (Claude plugin)
+agents/                   # sync.py and the local Claude marketplace (plugins/) with our own plugins
 .chezmoiroot              # "home": chezmoi's source state
 home/                     # files chezmoi writes into $HOME
   .chezmoidata/hosts.yaml # hosts and their groups

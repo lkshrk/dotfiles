@@ -41,7 +41,7 @@ refreshPeriod = "168h"
 clone.args = ["--depth", "1"]
 pull.args = ["--ff-only"]
 
-# peon-ping (sound + notification hooks, registered by apm/peon-hooks): the script and one sound pack, pinned.
+# peon-ping (sound + notification hooks, registered by agents/plugins/peon-hooks): the script and one sound pack, pinned.
 [".local/share/peon-ping/peon.sh"]
 type = "file"
 url = "https://raw.githubusercontent.com/PeonPing/peon-ping/c9e8dadaede5a303209d2ef7180f46f0e18ce5ac/peon.sh"

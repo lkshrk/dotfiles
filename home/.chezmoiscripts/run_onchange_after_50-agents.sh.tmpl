@@ -1,0 +1,17 @@
+{{- $groups := index .hosts .host | default (list) -}}
+{{- if or (has "ai" $groups) (has "work-ai" $groups) -}}
+#!/bin/bash
+# Installs shared skills, Claude plugins and MCP servers, and removes what APM used to manage.
+# inputs: {{ include "../agents/sync.py" | sha256sum }} {{ include "../agents/plugins/.claude-plugin/marketplace.json" | sha256sum }}
+set -euo pipefail
+# This may run before a shell has put the mise shims on PATH (first setup).
+{{ template "tool-path.sh" -}}
+command -v uv >/dev/null 2>&1 || { echo "agents: uv is not installed" >&2; exit 1; }
+{{- if has "ai" $groups }}
+uv run --quiet --no-project --script {{ joinPath .chezmoi.workingTree "agents/sync.py" | quote }} <<'EOF'
+{{ .agents | toPrettyJson }}
+EOF
+rm -rf "$HOME/.apm"
+{{- end }}
+if grep -q '^apm-cli ' < <(uv tool list 2>/dev/null); then uv tool uninstall apm-cli; fi
+{{- end }}

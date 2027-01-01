@@ -98,7 +98,7 @@ background service, which keeps the environment it started with:
 `agent-run codex app-server daemon restart` for Codex; OpenCode's service is
 described below.
 
-`~/.claude/settings.json` is shared with Claude Code and APM, so chezmoi merges
+`~/.claude/settings.json` is shared with Claude Code, so chezmoi merges
 into it (`home/dot_claude/modify_settings.json`) from
 `home/.chezmoitemplates/claude-settings.json`: `replace` keys (auto mode rules,
 attribution, status line, `env`) are overwritten, `permissions` rules and
@@ -113,8 +113,8 @@ its own sandbox would only nest inside ours. Approvals stay as configured.
 Codex uses the LiteLLM Responses provider with its existing Astra default.
 Its native token command calls `bin/local-agents-token`.
 
-APM generates each client's MCP configuration from the tracked
-`apm/ai-plugins/apm.yml` declarations. The `litellm-tools` gateway exposes
+`agents/sync.py` writes Claude's and Codex's MCP servers from
+`home/.chezmoidata/agents.yaml`; OpenCode's are in its config template. The `litellm-tools` gateway exposes
 Linear, Context7, and SearXNG. Every client gets the `x-litellm-api-key` header
 as the reference `${LITELLM_API}`, never the value: `agent-run` supplies it
 from the client's envmap in `secrets/`. Skill sources are documented under
@@ -124,7 +124,7 @@ OpenCode has no subscription escape hatch: OpenCode holds no subscription creden
 config allows only the `local-agents` provider.
 
 OpenCode merges every global config document instead of replacing one with
-another. APM owns `~/.config/opencode/opencode.json` (MCP only); dots own `opencode.jsonc` and `instructions/gateway-tools.md`.
+another. Dotfiles own `opencode.jsonc` and `instructions/gateway-tools.md`.
 `opencode.jsonc` declares `local-agents` against `https://api.ai.h-cloud.lan/v1`:
 Claude models use `@opencode/ai/providers/anthropic`, GPT models
 `openai/responses`, and the rest `openai-compatible` chat. The default is
@@ -135,11 +135,10 @@ gateway models: add one to `home/.chezmoidata/models.yaml` (gateway id, family
 and the limits from LiteLLM's `/model/info`) and chezmoi renders it into
 OpenCode and Zed; `tests/gateway-models.sh` checks they agree.
 
-APM writes `litellm-tools` there as well, with the header
+It also declares the `github` and `litellm-tools` MCP servers, the latter with the header
 `x-litellm-api-key: {env:LITELLM_API}`: a reference `agent-run` fills at launch. Global instructions come from
 `instructions/gateway-tools.md` plus the shared
-`~/.claude/rules/h-cloud-kubectl.md`; no `AGENTS.md` is tracked, so APM can
-still generate one.
+`~/.claude/rules/h-cloud-kubectl.md`; no `AGENTS.md` is tracked.
 
 OpenCode v2 runs one background service that every client attaches to, and it
 inherits the environment of whichever client starts it. Credentials resolve in

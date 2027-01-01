@@ -26,16 +26,12 @@ for (const [id, m] of Object.entries(p.models)) {
     : base.startsWith("gpt-") ? "@opencode/ai/providers/openai/responses" : undefined;
   if (m.package !== want) fail(`${id} uses ${m.package ?? "the provider default"}`);
 }
-if ("mcp" in c) fail("APM owns every MCP server; none belongs here");
+if (c.mcp?.["litellm-tools"]?.headers["x-litellm-api-key"] !== "{env:LITELLM_API}") fail("litellm-tools must reference LITELLM_API");
+if (c.mcp?.github?.headers.Authorization !== "Bearer {env:GITHUB_PERSONAL_ACCESS_TOKEN}") fail("github must reference its token");
 EOF
 fi
 if grep -Eq 'sk-[A-Za-z0-9]{8,}' "$config"; then
   printf '%s\n' 'opencode.jsonc: contains a literal key' >&2
-  exit 1
-fi
-
-if ! awk '/- name: litellm-tools/{f=1;next} f&&/- name:/{f=0} f&&/targets:/' "$repo/apm/ai-plugins/apm.yml" | grep -qw opencode; then
-  printf '%s\n' 'apm.yml: litellm-tools must target opencode' >&2
   exit 1
 fi
 

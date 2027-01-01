@@ -4,7 +4,7 @@
 Library
 {{- end }}
 {{- if not (has "ai" $groups) }}
-.apm
+.local/share/agent-skills
 .claude
 .codex
 .config/opencode

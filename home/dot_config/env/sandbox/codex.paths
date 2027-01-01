@@ -19,6 +19,7 @@ copy ~/.local/share/pnpm
 # Interpreters behind the pipx tools that mise installs (obsidian-wiki).
 ro ~/.local/share/uv/python
 ro ~/.agents
+ro ~/.local/share/agent-skills
 ro ~/.local/bin
 ro ~/.config/env
 ro ~/.config/mise

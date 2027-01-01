@@ -14,7 +14,7 @@ fail=0
 check() {
   local name=$1 want=$2 input=$3 got
   rm -f "$tmp/out"
-  printf '%s' "$input" | HOME=$tmp "$repo/apm/peon-hooks/hooks/peon.sh"
+  printf '%s' "$input" | HOME=$tmp "$repo/agents/plugins/peon-hooks/hooks/peon.sh"
   got=$(jq -r '[.hook_event_name, .notification_type // empty] | join("/")' "$tmp/out" 2>/dev/null) || got=silent
   if [[ $got == "$want" ]]; then
     echo "ok: $name"
@@ -48,7 +48,7 @@ check "other events unchanged" PermissionRequest '{"hook_event_name":"Permission
 check "unreadable input is passed on" silent 'not json'
 [[ $(cat "$tmp/out") == 'not json' ]] || { echo "FAIL: unreadable input was dropped"; fail=1; }
 
-matcher=$(jq -r '.hooks.Notification[0].matcher' "$repo/apm/peon-hooks/hooks/hooks.json")
+matcher=$(jq -r '.hooks.Notification[0].matcher' "$repo/agents/plugins/peon-hooks/hooks/hooks.json")
 [[ $matcher == 'permission_prompt|elicitation_dialog' ]] || { echo "FAIL: Notification matcher is $matcher"; fail=1; }
 
 exit "$fail"

@@ -1,5 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- /* Claude Code and APM write this file too: only the keys named in claude-settings.json are touched. */ -}}
+{{- /* Claude Code writes this file too: only the keys named in claude-settings.json are touched. */ -}}
 {{- $t := includeTemplate "claude-settings.json" . | fromJson -}}
 {{- $s := dict -}}
 {{- $found := dict -}}

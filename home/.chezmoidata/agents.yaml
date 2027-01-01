@@ -1,0 +1,57 @@
+# Shared agent skills and MCP servers, installed by agents/sync.py. Claude plugins: agents/plugins/.claude-plugin/marketplace.json.
+agents:
+  skills:
+    deepwiki-rs:
+      repo: sopaco/deepwiki-rs
+      ref: 0935056cf5fe881f55474450f86876b71f61249a
+      dir: skills
+      names: [smart-docs]
+      clients: [claude]
+    obsidian-wiki:
+      repo: Ar9av/obsidian-wiki
+      ref: 727cf4cfe463272c09c6e92d9770223d3dd5db2b
+      dir: skills
+      names: [cross-linker, llm-wiki, wiki-context-pack, wiki-ingest, wiki-lint, wiki-query, wiki-setup, wiki-update]
+      clients: [claude, agents]
+    shiplight:
+      repo: ShiplightAI/agent-skills-v2
+      ref: 98b77bd5b69f9848f535602628e2f800711a438c
+      dir: ""
+      names: [shiplight]
+      clients: [claude, agents]
+    # Claude gets these as the useful-skills plugin.
+    useful-skills:
+      repo: lkshrk/useful-skills
+      ref: 8f3f9e241a4e5873f650e17145229f662d21acfe
+      dir: skills
+      names: ["*"]
+      clients: [agents]
+  # OpenCode's servers are in home/dot_config/opencode/opencode.jsonc.tmpl; header_env and bearer_env name environment variables.
+  mcp:
+    codebase-memory-mcp:
+      clients: [claude, codex]
+      command: codebase-memory-mcp
+      codex_defaults: {default_tools_approval_mode: approve}
+    # Claude gets this one from the github plugin.
+    github:
+      clients: [codex]
+      url: https://api.githubcopilot.com/mcp/
+      bearer_env: GITHUB_PERSONAL_ACCESS_TOKEN
+    litellm-tools:
+      clients: [claude, codex]
+      url: https://api.ai.h-cloud.lan/mcp/
+      header_env: {x-litellm-api-key: LITELLM_API}
+    openaiDeveloperDocs:
+      clients: [claude, codex]
+      url: https://developers.openai.com/mcp
+    shiplight:
+      clients: [claude, codex]
+      command: npx
+      args: ["-y", "@shiplightai/mcp@latest"]
+      env: {PWDEBUG: console}
+      codex_defaults: {startup_timeout_sec: 60}
+    wow-seer:
+      clients: [claude, codex]
+      command: wow-seer-mcp
+  # Servers to remove from Claude and Codex; anything else not listed above is left alone.
+  retired_mcp: []

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Usage: scripts/update.sh [--check | --bump-apm]
+# Usage: scripts/update.sh [--check | --bump-agents]
 # Upgrades OS packages, mise tools and the dotfiles, then reports drift. --check only reports.
-# --bump-apm moves the APM git pins in apm/ai-plugins/apm.yml to each upstream's HEAD and installs them.
+# --bump-agents moves the skill and Claude plugin pins to each upstream's HEAD and prints what to review; it installs nothing.
 set -euo pipefail
 export LC_ALL=C
 
@@ -10,27 +10,25 @@ check=0
 bump=0
 case ${1:-} in
   --check) check=1 ;;
-  --bump-apm) bump=1 ;;
+  --bump-agents) bump=1 ;;
   "") ;;
-  *) printf 'usage: %s [--check | --bump-apm]\n' "$0" >&2; exit 2 ;;
+  *) printf 'usage: %s [--check | --bump-agents]\n' "$0" >&2; exit 2 ;;
 esac
 
 say() { printf '==> %s\n' "$*"; }
 
 if ((bump)); then
-  manifest="$repo/apm/ai-plugins/apm.yml"
-  say "APM pins"
-  while IFS= read -r dep; do
-    sha=$(git ls-remote "https://github.com/$dep.git" HEAD | cut -f1)
-    [ -n "$sha" ] || { printf 'no HEAD for %s\n' "$dep" >&2; exit 1; }
-    awk -v dep="$dep" -v sha="$sha" '
-      /^  - / { cur = ($0 == "  - git: " dep) }
-      cur && /^    ref: / { $0 = "    ref: " sha }
-      { print }' "$manifest" > "$manifest.tmp" && mv "$manifest.tmp" "$manifest"
-  done < <(sed -n 's/^  - git: //p' "$manifest" | sort -fu)
-  git -C "$repo" diff --stat -- "$manifest"
-  apm install -g
-  echo "Review and commit $manifest; other hosts install the new pins on their next chezmoi apply."
+  files=("$repo/home/.chezmoidata/agents.yaml" "$repo/agents/plugins/.claude-plugin/marketplace.json")
+  say "agent pins"
+  while read -r dep old; do
+    new=$(git ls-remote "https://github.com/$dep.git" HEAD | cut -f1)
+    [ -n "$new" ] || { printf 'no HEAD for %s\n' "$dep" >&2; exit 1; }
+    [ "$old" != "$new" ] || continue
+    for f in "${files[@]}"; do sed "s/$old/$new/g" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm "$f.tmp"; done
+    printf 'https://github.com/%s/compare/%s...%s\n' "$dep" "${old:0:12}" "${new:0:12}"
+  done < <("$repo/scripts/agent-pins.sh")
+  git -C "$repo" diff --stat -- "${files[@]}"
+  echo "Review the comparisons, then run chezmoi apply and commit."
   exit 0
 fi
 
@@ -46,9 +44,6 @@ if ((!check)); then
   say "mise"; mise upgrade --yes
   "${XDG_CONFIG_HOME:-$HOME/.config}/env/bin/zsh-completions"
   say "dotfiles and git externals"; chezmoi update --no-tty --refresh-externals
-  if command -v apm >/dev/null 2>&1 && [ -f "$HOME/.apm/apm.yml" ]; then
-    say "agents (APM, pinned; bump with --bump-apm)"; apm install -g
-  fi
 fi
 
 say "drift on $host ($groups)"

@@ -1,0 +1,10 @@
+{{- if has "ai" (index .hosts .host | default (list)) }}
+{{- range $name, $s := .agents.skills }}
+[{{ printf ".local/share/agent-skills/%s" $name | quote }}]
+type = "archive"
+url = "https://github.com/{{ $s.repo }}/archive/{{ $s.ref }}.tar.gz"
+stripComponents = 1
+exact = true
+include = [{{ if $s.dir }}{{ printf "*/%s/**" $s.dir | quote }}{{ else }}{{ range $i, $n := $s.names }}{{ if $i }}, {{ end }}{{ printf "*/%s/**" $n | quote }}{{ end }}{{ end }}]
+{{ end }}
+{{- end }}
