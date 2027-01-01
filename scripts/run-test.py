@@ -8,6 +8,7 @@ import tempfile
 import time
 
 LIMIT = float(os.environ.get("TEST_LIMIT", "90"))
+GIT_LOCATION = {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY"}
 
 
 def alive(group):
@@ -27,7 +28,9 @@ def main():
     problem = None
     # A file, not a pipe: lefthook waits until every process holding its pipe has exited.
     with tempfile.TemporaryFile() as output:
-        test = subprocess.Popen(sys.argv[1:], stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True)
+        # In a linked worktree git points hooks at the real repository, and a test's own git commands would change it.
+        env = {k: v for k, v in os.environ.items() if k not in GIT_LOCATION}
+        test = subprocess.Popen(sys.argv[1:], stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, env=env)
         try:
             code = test.wait(LIMIT)
         except subprocess.TimeoutExpired:

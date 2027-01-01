@@ -15,4 +15,6 @@ run 'sleep 41 & echo done'
 run 'echo before; sleep 42'
 [ "$rc" = 1 ] && grep -q 'still running after 2s' <<<"$out" && grep -q before <<<"$out" || fail "a stuck test was not stopped: $out"
 (( SECONDS - start < 15 )) || fail 'the runner waited for the leaked process'
-echo 'PASS: results, time limit and leaked processes'
+GIT_DIR=/nonexistent/repo GIT_INDEX_FILE=/nonexistent/index run 'echo "${GIT_DIR:-none} ${GIT_INDEX_FILE:-none}"'
+[ "$rc:$out" = '0:none none' ] || fail "a test inherited the hook's git repository: $out"
+echo 'PASS: results, time limit, leaked processes and git environment'
