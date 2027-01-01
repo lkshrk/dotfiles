@@ -1,0 +1,54 @@
+{{- $groups := index .hosts .host | default (list) -}}
+{{- if has "ai" $groups -}}
+#!/bin/bash
+# Adds missing MCP servers to Codex's config. Codex saves tool approvals into these entries, so existing ones are never changed.
+set -euo pipefail
+{{ template "tool-path.sh" -}}
+command -v codex >/dev/null 2>&1 || exit 0
+config="$HOME/.codex/config.toml"
+umask 077
+mkdir -p "$HOME/.codex"
+touch "$config"
+
+add() {
+  local block
+  block=$(cat)
+  ! grep -qF "[mcp_servers.$1]" "$config" || return 0
+  printf '\n%s\n' "$block" >> "$config"
+}
+
+add codebase-memory-mcp <<'EOF'
+[mcp_servers.codebase-memory-mcp]
+command = "codebase-memory-mcp"
+default_tools_approval_mode = "approve"
+EOF
+add github <<'EOF'
+[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"
+EOF
+add litellm-tools <<'EOF'
+[mcp_servers.litellm-tools]
+url = "{{ .gateway.url }}/mcp/"
+
+[mcp_servers.litellm-tools.env_http_headers]
+x-litellm-api-key = "LITELLM_API"
+EOF
+add openaiDeveloperDocs <<'EOF'
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+EOF
+add shiplight <<'EOF'
+[mcp_servers.shiplight]
+command = "npx"
+args = ["-y", "@shiplightai/mcp@latest"]
+startup_timeout_sec = 60
+
+[mcp_servers.shiplight.env]
+PWDEBUG = "console"
+EOF
+add wow-seer <<'EOF'
+[mcp_servers.wow-seer]
+command = "wow-seer-mcp"
+EOF
+{{- end }}

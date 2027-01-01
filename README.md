@@ -28,7 +28,7 @@ rerun by `chezmoi apply` when its inputs change:
 
 | Script | Hosts | Does |
 |---|---|---|
-| `10-packages`, `20-mise`, `30-rust`, `40-agent-extras`, `50-apm` | per group | packages, mise tools, agents |
+| `10-packages`, `20-mise`, `30-rust`, `40-agent-extras`, `50-apm`, `51-codex-mcp` | per group | packages, mise tools, agents |
 | `55-lan-ca` | personal | LAN root CA from the vault to `~/.local/share/certs/lan-ca.pem` once the vault is unlocked |
 | `60-omarchy-system` | omarchy | `/etc` from `omarchy/` (keyd, fstab mounts, units, cloudflared, irqbalance, ufw, CA trust, keyd group, zsh login shell) in one pkexec call, only when something differs |
 | `61-omarchy-apps` | omarchy | removes `omarchy/remove.*`, installs `omarchy/webapps`, Helium and File Roller as defaults |
@@ -114,7 +114,7 @@ chezmoi status              # managed files that differ, either direction
 - Hosts and their groups are listed in `home/.chezmoidata/hosts.yaml`. A
   group's files are skipped on hosts without it (`home/.chezmoiignore`).
 - `work-ai` is the work Mac's agent tooling: Copilot CLI, opencode, rtk and the
-  patched APM build, with no managed agent config. `ai` is the personal setup.
+  APM CLI, with no managed agent config. `ai` is the personal setup.
 - Host differences are `{{ if }}` blocks in the file's own template
   (`dot_config/git/config.tmpl`, `dot_zshrc.tmpl`); `home/.chezmoitemplates/`
   holds snippets the scripts share and the bases of modify templates (files
@@ -200,16 +200,18 @@ Run `python3 scripts/check-agent-paths.py` to check the current index manually.
 Agent dependencies are declared in `apm/ai-plugins/apm.yml`, never installed
 into live skill directories by hand. chezmoi writes the global manifest
 `~/.apm/apm.yml`, which points at it, and its APM script runs
-`apm install -g --trust-transitive-mcp` when a manifest changes. Every git
+`apm install -g` when a manifest changes. Every git
 dependency is pinned with `ref: <commit>`; `scripts/update.sh` installs the
 pins and never moves them (`apm update` would not either: it only moves SHA pins
 to annotated release tags, which most of these repositories lack, and skips
 local packages like `ai-plugins`). To bump, run `scripts/update.sh --bump-apm`
 in `~/Dev/dotfiles`: it sets each pin to its upstream's `HEAD`, installs, and
 leaves the manifest for you to review and commit; to bump one dependency, edit
-its `ref:` by hand. Local `path:` dependencies cannot be pinned. APM is the patched build from
-`lkshrk/apm` (branch `lk`: MCP secrets stay references), pinned by
-version and sha256 in `home/.chezmoiscripts/run_onchange_after_50-apm.sh.tmpl`.
+its `ref:` by hand. Local `path:` dependencies cannot be pinned. APM's own version
+is pinned in `home/.chezmoiscripts/run_onchange_after_50-apm.sh.tmpl`.
+APM does not manage Codex's MCP servers: Codex saves tool approvals into the
+same entries, and APM refuses to install over them. `51-codex-mcp` adds the
+missing ones to `~/.codex/config.toml` and never changes existing ones.
 The `codex` target deploys shared skills into `~/.agents/skills`.
 
 - `lkshrk/useful-skills` supplies the `linear-*`, `wow-*`, `upgrade-deps`,

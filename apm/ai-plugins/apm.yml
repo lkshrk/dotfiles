@@ -8,11 +8,6 @@ dependencies:
     path: shiplight
   - git: anthropics/claude-plugins-official
     ref: 669039194fe272fe458c3c112cb6441b6dcc25a2
-    path: external_plugins/github
-    targets:
-    - claude
-  - git: anthropics/claude-plugins-official
-    ref: 669039194fe272fe458c3c112cb6441b6dcc25a2
     path: plugins/claude-md-management
     targets:
     - claude
@@ -78,24 +73,31 @@ dependencies:
     - claude
   mcp:
   - name: codebase-memory-mcp
-    targets: [claude, codex]
+    targets: [claude]
     registry: false
     transport: stdio
     command: codebase-memory-mcp
+  - name: github
+    targets: [opencode]
+    registry: false
+    transport: http
+    url: https://api.githubcopilot.com/mcp/
+    headers:
+      Authorization: Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}
   - name: litellm-tools
-    targets: [claude, codex, opencode]
+    targets: [claude, opencode]
     registry: false
     transport: http
     url: https://api.ai.h-cloud.lan/mcp/
     headers:
       x-litellm-api-key: ${LITELLM_API}
   - name: openaiDeveloperDocs
-    targets: [claude, codex]
+    targets: [claude]
     registry: false
     transport: http
     url: https://developers.openai.com/mcp
   - name: shiplight
-    targets: [claude, codex]
+    targets: [claude]
     registry: false
     transport: stdio
     command: npx
@@ -105,7 +107,7 @@ dependencies:
     env:
       PWDEBUG: console
   - name: wow-seer
-    targets: [claude, codex]
+    targets: [claude]
     registry: false
     transport: stdio
     command: wow-seer-mcp

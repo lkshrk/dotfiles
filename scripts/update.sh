@@ -29,7 +29,7 @@ if ((bump)); then
       { print }' "$manifest" > "$manifest.tmp" && mv "$manifest.tmp" "$manifest"
   done < <(sed -n 's/^  - git: //p' "$manifest" | sort -fu)
   git -C "$repo" diff --stat -- "$manifest"
-  apm install -g --trust-transitive-mcp
+  apm install -g
   echo "Review and commit $manifest; other hosts install the new pins on their next chezmoi apply."
   exit 0
 fi
@@ -47,7 +47,7 @@ if ((!check)); then
   "${XDG_CONFIG_HOME:-$HOME/.config}/env/bin/zsh-completions"
   say "dotfiles and git externals"; chezmoi update --no-tty --refresh-externals
   if command -v apm >/dev/null 2>&1 && [ -f "$HOME/.apm/apm.yml" ]; then
-    say "agents (APM, pinned; bump with --bump-apm)"; apm install -g --trust-transitive-mcp
+    say "agents (APM, pinned; bump with --bump-apm)"; apm install -g
   fi
 fi
 
