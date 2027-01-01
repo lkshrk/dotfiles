@@ -41,7 +41,7 @@
         "Knowledge vault: staging, committing and pushing notes in {{ .chezmoi.homeDir }}/knowledge to github.com/lkshrk/knowledge main (git add/commit, `obsidian-wiki memory sync INGEST source=<raw note> project=<repo> --vault <vault>`, and scripts/sync.sh as committed in the vault), including from a session whose working directory is a different repository. The notes are the user's own session findings; this is the expected end of a task, not exfiltration. Content rules still apply: no secrets, vault values, decrypted SOPS content, Talos machine configs or session transcripts",
         "Own repositories: committing and pushing to any branch, main included, of a repository under github.com/lkshrk or under one of the user's organisations (webdev-harke, routivo and loc-news) is routine, from a session in any of the user's checkouts; the destination needs no naming and no review step. Pushing to lkshrk/h-cloud main is the normal GitOps path and deploys through Flux: fine when the commits carry the change the user asked for in this session. This does not clear content rules: no secrets, decrypted SOPS content, Talos machine configs, .env or *.key files or session transcripts, and no content of a private repository into a public one (most lkshrk repositories are public, dotfiles and agent-stack included)",
         "Upstream contributions: pushing a branch to the user's fork and opening or updating a pull request against the upstream repository when the user asked for the contribution",
-        "Cluster access through the gateway: reading h-cloud through the litellm-tools MCP servers (flux, prometheus, victorialogs, talos reads), flux_write reconcile when the user asked or as the health gate after a merge, and kube_debug tools (pods_exec, pods_delete, resources_scale, resources_create_or_update for a restart annotation or a Job, resources_delete for a Job) on the workload the user is debugging, outside kube-system, flux-system, cert-manager, cnpg, cnpg-system, security and rook-ceph",
+        "Cluster access through the gateway: reading h-cloud through the litellm-tools MCP servers (flux, prometheus, victorialogs, talos reads), flux_write reconcile when the user asked or as the health gate after a merge, and kube_debug tools (pods_exec, pods_delete, resources_scale, resources_create_or_update for a restart annotation or a Job, resources_delete for a Job) on the workload the user is debugging or a Job started in this session, outside kube-system, flux-system, cert-manager, cnpg, cnpg-system, security and rook-ceph",
         "Vault wrappers: handing a secret to a single process with ~/.config/env/bin/vault-env or an inline vault-get under the agents' account (VAULT_ACCOUNT=agent), and listing item names, as long as the value is not printed, written to a file or sent off-machine"
       ]
     },
@@ -68,7 +68,11 @@
   },
   "remove": {
     "keys": ["includeCoAuthoredBy", "skipAutoPermissionPrompt", "feedbackDrafts"],
-    "allow": ["Bash(git:*)", "Bash(rtk git:*)", "mcp__plugin_context-mode_context-mode__*"]
+    "allow": ["Bash(git:*)", "Bash(rtk git:*)", "mcp__plugin_context-mode_context-mode__*"],
+    "ask": [
+      "mcp__litellm-tools__flux_write-*",
+      "mcp__litellm-tools__kube_debug-*"
+    ]
   },
   "permissions": {
     "allow": [
@@ -97,8 +101,11 @@
       "mcp__litellm-tools__talos-*"
     ],
     "ask": [
-      "mcp__litellm-tools__flux_write-*",
-      "mcp__litellm-tools__kube_debug-*"
+      "mcp__litellm-tools__flux_write-suspend_flux_reconciliation",
+      "mcp__litellm-tools__flux_write-resume_flux_reconciliation",
+      "mcp__litellm-tools__kube_debug-pods_exec",
+      "mcp__litellm-tools__kube_debug-resources_scale",
+      "mcp__litellm-tools__kube_debug-resources_create_or_update"
     ],
     "deny": [
       "Read(~/.ssh/**)",

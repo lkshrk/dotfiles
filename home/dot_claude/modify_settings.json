@@ -10,7 +10,7 @@
 {{- $p := dig "permissions" (dict) $s -}}
 {{- range $kind, $rules := $t.permissions -}}
 {{-   $cur := dig $kind (list) $p -}}
-{{-   if eq $kind "allow" }}{{ range $t.remove.allow }}{{ $cur = without $cur . }}{{ end }}{{ end -}}
+{{-   range (dig $kind (list) $t.remove) }}{{ $cur = without $cur . }}{{ end -}}
 {{-   range $rules }}{{ if not (has . $cur) }}{{ $cur = append $cur . }}{{ end }}{{ end -}}
 {{-   $_ := set $p $kind $cur -}}
 {{- end -}}

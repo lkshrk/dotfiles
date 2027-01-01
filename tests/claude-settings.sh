@@ -33,7 +33,7 @@ cat > "$tmp/live.json" <<'JSON'
   "env": {"STALE": "1"},
   "attribution": {"commit": "x", "pr": "y"},
   "autoMode": {"allow": ["mine"]},
-  "permissions": {"allow": ["Bash(clicked:*)", "Bash(git:*)", "Bash(git status:*)", "mcp__plugin_context-mode_context-mode__*"], "deny": ["Bash(nope)"]},
+  "permissions": {"allow": ["Bash(clicked:*)", "Bash(git:*)", "Bash(git status:*)", "mcp__plugin_context-mode_context-mode__*"], "ask": ["mine", "mcp__litellm-tools__flux_write-*", "mcp__litellm-tools__kube_debug-*"], "deny": ["Bash(nope)"]},
   "hooks": {
     "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "other-tool", "_apm_source": "pkg"}]}],
     "Stop": [{"hooks": [{"type": "command", "command": "bell"}]}]
@@ -60,7 +60,7 @@ q '.permissions.allow | index("Bash(clicked:*)")' 'an always-allow click was dro
 q '[.permissions.allow[] | select(. == "Bash(git status:*)")] | length == 1' 'an allow rule was duplicated'
 q '.permissions.allow | index("Bash(git:*)") | not' 'the blanket git rule was kept'
 q '[.permissions.allow[] | select(test("context-mode__(\\*|ctx_(execute|batch))"))] == []' 'context-mode may run commands without review'
-q '.permissions.ask | index("mcp__litellm-tools__kube_debug-*")' 'the kube_debug prompt rule is missing'
+q '.permissions.ask | index("mine") and ([.[] | select(test("_debug-|flux_write-"))] | sort == ["mcp__litellm-tools__flux_write-resume_flux_reconciliation", "mcp__litellm-tools__flux_write-suspend_flux_reconciliation", "mcp__litellm-tools__kube_debug-pods_exec", "mcp__litellm-tools__kube_debug-resources_create_or_update", "mcp__litellm-tools__kube_debug-resources_scale"])' 'the cluster prompt rules are not the expected ones'
 q '.permissions.deny | index("Bash(nope)")' 'a deny rule was dropped'
 q '.permissions.deny | index("Read(~/.ssh/**)") and index("Edit(//run/user/*/vault/**)") and index("Read(//run/user/*/h-cloud/**)")' 'a tracked deny rule is missing'
 q '.hooks.PreToolUse[0].hooks[0]._apm_source == "pkg"' "another writer's hook was dropped"
